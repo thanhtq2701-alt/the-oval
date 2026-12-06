@@ -90,6 +90,9 @@ Cập nhật lần cuối: 15/11/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | #23 | `balance_solo_2`: 15 lựa chọn "rời ghế" trong tuyến Revolution kết thúc ván bằng The Resignation; "Offer your resignation" xét Approval lúc đề nghị (+1 test) |
 | #24 | Đổi tên repo `Hackathon` → `the-oval`: README, hashtag chia sẻ `#TheOval`, ghi quyết định; ghi nhận đã gỡ Vercel |
 | #25 | Chơi đơn: lựa chọn Deputy (tuyến Convergence) đổi câu chữ thành giao quyền điều hành, không rời ghế; lời kể The Resignation dùng chung cho mọi lý do rời ghế |
+| #26 | Fleet Council: thêm 3 khủng hoảng (Water Contamination, Crop Blight, Navigation Blackout), mỗi lựa chọn -3 như các khủng hoảng khác |
+| #27 | Fleet Council: thêm 3 tình huống thường (Dockworkers' Festival, Beacon Auction, Hydroponics Show) |
+| #28 | Fleet Council: 3 tình huống của #27 nâng từ +2 lên +3 như mọi tình huống thường; sửa vài câu dịch ("hội chợ của trạm", "đội bến cảng"); "Power down nonessential systems" bỏ Morale +1 không khớp lời kể (vẫn -3) |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 
@@ -141,7 +144,7 @@ Còn mở: không có.
 - Cân bằng lại theo dữ liệu thật (branch `balance_solo_N` cho chơi đơn, `balance_multi_N` cho Fleet Council).
 
 **Giai đoạn 2 — Chiều sâu nội dung (1–2 tháng)**
-- Fleet Council: vai trò cho từng pilot (không thêm phiếu); thêm tình huống/khủng hoảng (hiện 37 tình huống, 10 khủng hoảng); công trình Lv4–5; ngoại giao có cấu trúc (trao đổi, liên minh).
+- Fleet Council: vai trò cho từng pilot (không thêm phiếu); thêm tình huống/khủng hoảng (hiện 37 thẻ tình huống, trong đó 10 khủng hoảng); công trình Lv4–5; ngoại giao có cấu trúc (trao đổi, liên minh).
 - Chơi đơn: ~~đồng bộ bối cảnh vũ trụ~~ (đã làm: 698 đoạn chữ viết lại, số liệu giữ nguyên); ~~cơ chế kế nhiệm~~ (chốt: không có); ~~chọn độ dài ván 20/30/40~~ (đã làm; điều kiện tuyến truyện cho ván ngắn chỉnh ở `balance_solo_1`).
 - Kết nối hai chế độ: kết quả The Oval mở khóa danh hiệu/giao diện trong hồ sơ pilot.
 
