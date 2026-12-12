@@ -20,6 +20,8 @@ Language: the game is written in English and shown in Vietnamese by default. `ap
 
 First-game tips: `app/tips.js` (`TheOvalTips.show(id)`, texts in `TIPS`, Vietnamese in `data/vi-common.js`) shows each tip once; seen tips are remembered in the browser (`oval.tips`). Both clients call it through a guarded `tip(id)` helper so the simulators run without it.
 
+Thanh's City: The Oval is the Công viên giải trí building of Thanh's City (`https://thanhcity.onrender.com`). `app/city.js` puts a small sign in every `[data-city]` element (solo title screen, Fleet Council footer): the link back to the city and the city's other products, listed only in its `CITY` constant; Vietnamese in `data/vi-common.js`. Links only: no tracking, cookies or network calls.
+
 ## Commands
 
 - Run everything: `npm start` → `http://localhost:8080/` (Node 18+).

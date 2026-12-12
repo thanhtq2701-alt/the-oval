@@ -98,7 +98,7 @@ test('root web entry point references existing organized assets', function () {
     .map(function (reference) { return reference.match(/="([^"]+)"/)[1]; })
     .filter(function (reference) { return /\.(?:js|css)$/.test(reference); });
 
-  assert.equal(localAssets.length, 10);
+  assert.equal(localAssets.length, 11);
   localAssets.forEach(function (asset) {
     assert.ok(fs.existsSync(path.join(repositoryRoot, asset)), 'Missing web asset: ' + asset);
   });
@@ -408,6 +408,15 @@ test('every first-game tip and its buttons have Vietnamese', function () {
   const tips = require('../app/tips.js');
   Object.values(tips.TIPS).concat(['First game tip', 'Got it', 'Turn off tips', 'Show tips again', 'Tips are on again'])
     .forEach(text => assert.ok(i18n.has(text), text));
+});
+
+test("the Thanh's City sign links back to this building and to the other products, in Vietnamese", function () {
+  i18n._setLangForTests('vi');
+  const city = require('../app/city.js');
+  ["Part of Thanh's City", "Also in Thanh's City"].forEach(text => assert.ok(i18n.has(text), text));
+  assert.equal(city.cityLink, 'https://thanhcity.onrender.com/#cong-vien-giai-tri');
+  assert.equal(city.others.length, city.CITY.products.length - 1);
+  assert.ok(city.others.every(p => p.name !== 'The Oval' && /^https:\/\//.test(p.url)));
 });
 
 test('the solo rules messages and endings read in Vietnamese', function () {
