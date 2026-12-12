@@ -98,7 +98,7 @@ test('root web entry point references existing organized assets', function () {
     .map(function (reference) { return reference.match(/="([^"]+)"/)[1]; })
     .filter(function (reference) { return /\.(?:js|css)$/.test(reference); });
 
-  assert.equal(localAssets.length, 11);
+  assert.equal(localAssets.length, 12);
   localAssets.forEach(function (asset) {
     assert.ok(fs.existsSync(path.join(repositoryRoot, asset)), 'Missing web asset: ' + asset);
   });
@@ -408,6 +408,18 @@ test('every first-game tip and its buttons have Vietnamese', function () {
   const tips = require('../app/tips.js');
   Object.values(tips.TIPS).concat(['First game tip', 'Got it', 'Turn off tips', 'Show tips again', 'Tips are on again'])
     .forEach(text => assert.ok(i18n.has(text), text));
+});
+
+test('every card topic, gift and story arc has its own illustration, and the window follows the run', function () {
+  const art = require('../app/oval-art.js');
+  Object.keys(content.CARDS).concat('gift', content.ARCS.map(a => a.id)).forEach(kind => {
+    assert.ok(art.SCENES[kind], kind);
+    assert.match(art.sceneArt(kind, 'Any title'), /^<svg [\s\S]*<\/svg>$/);
+    assert.doesNotMatch(art.sceneArt(kind, 'Any title'), /NaN|undefined/);
+  });
+  const calm = art.windowState({ bars: { internationalTension: 10, economicState: 80, publicApproval: 90 }, energy: 100 });
+  const crisis = art.windowState({ bars: { internationalTension: 95, economicState: 10, publicApproval: 5 }, energy: 15 });
+  assert.ok(crisis.hostile > calm.hostile && crisis.traders < calm.traders && crisis.lights < calm.lights && crisis.lamps < calm.lamps);
 });
 
 test("the Thanh's City sign links back to this building and to the other products, in Vietnamese", function () {

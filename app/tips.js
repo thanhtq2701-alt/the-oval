@@ -7,8 +7,8 @@
   const TIPS = {
     // Solo story
     'solo-bars': 'These five bars must stay in balance; a bar flashing red is in danger. If the Energy Core reaches 0, the station collapses and the run ends.',
-    'solo-card': 'Each turn brings one card. Tap an option to reveal it, then tap it again to confirm your choice.',
-    'solo-result': 'The card now shows what actually changed. Press Continue for the next turn.',
+    'solo-card': 'Each turn brings one hard call. Tap an option to select it, then tap it again to confirm.',
+    'solo-result': 'The result and the bars show what actually changed. Press Continue for the next turn.',
     'solo-crisis': 'A warning gives you one turn to recover. Fix that bar now, or the penalty hits next turn.',
     'solo-arc': 'A story arc has started: its acts replace the normal cards until it ends, and its choices weigh heavily.',
     // Fleet Council

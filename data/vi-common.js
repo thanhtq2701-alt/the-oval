@@ -54,10 +54,10 @@
     'Tips are on again': 'Đã bật lại gợi ý',
     'These five bars must stay in balance; a bar flashing red is in danger. If the Energy Core reaches 0, the station collapses and the run ends.':
       'Hãy giữ năm chỉ số này cân bằng; chỉ số nhấp nháy đỏ là đang nguy hiểm. Nếu Lõi năng lượng về 0, trạm sụp đổ và ván kết thúc.',
-    'Each turn brings one card. Tap an option to reveal it, then tap it again to confirm your choice.':
-      'Mỗi lượt có một thẻ. Chạm vào một lựa chọn để lật xem, rồi chạm lần nữa để xác nhận.',
-    'The card now shows what actually changed. Press Continue for the next turn.':
-      'Thẻ đang hiện đúng những gì đã thay đổi. Bấm Tiếp tục để sang lượt mới.',
+    'Each turn brings one hard call. Tap an option to select it, then tap it again to confirm.':
+      'Mỗi lượt là một quyết định khó. Chạm vào một lựa chọn để chọn, rồi chạm lần nữa để xác nhận.',
+    'The result and the bars show what actually changed. Press Continue for the next turn.':
+      'Kết quả và các chỉ số hiện đúng những gì đã thay đổi. Bấm Tiếp tục để sang lượt mới.',
     'A warning gives you one turn to recover. Fix that bar now, or the penalty hits next turn.':
       'Cảnh báo cho bạn một lượt để gỡ. Hãy cứu chỉ số đó ngay, nếu không lượt sau sẽ bị phạt.',
     'A story arc has started: its acts replace the normal cards until it ends, and its choices weigh heavily.':
