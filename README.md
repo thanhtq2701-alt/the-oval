@@ -1,6 +1,8 @@
 # 🚀 THE OVAL: A Space Governance Simulator
 **An Interactive Survival dApp, originally built for the EVE Frontier SUI Hackathon.**
 
+Part of [Thanh's City](https://thanhcity.onrender.com/#cong-vien-giai-tri): Công viên giải trí
+
 ![Network](https://img.shields.io/badge/Network-SUI%20Testnet-blueviolet?style=for-the-badge&logo=sui)
 ![Category](https://img.shields.io/badge/Category-Game%20%26%20Utility-cyan?style=for-the-badge)
 ![Grade](https://img.shields.io/badge/Developer-Grade%2011-orange?style=for-the-badge)

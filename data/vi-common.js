@@ -12,6 +12,10 @@
     'Feedback · The Oval': 'Góp ý · The Oval',
     'Language': 'Ngôn ngữ',
 
+    // Thanh's City sign (app/city.js)
+    "Part of Thanh's City": "Một công trình của Thanh's City",
+    "Also in Thanh's City": "Trong Thanh's City còn có",
+
     // Feedback page
     'Something confusing, unfair, broken or fun? Tell us. Every message is read.': 'Có gì khó hiểu, bất công, bị lỗi hay thú vị? Hãy kể cho chúng mình. Góp ý nào cũng được đọc.',
     'About': 'Về',

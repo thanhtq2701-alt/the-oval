@@ -1,7 +1,7 @@
 # The Oval & Fleet Council — Hồ sơ dự án
 
 Tài liệu sống duy nhất của dự án: quyết định đã chốt, trạng thái, lịch sử, việc còn mở và lộ trình.
-Cập nhật lần cuối: 15/11/2026. Tài liệu cũ (tháng 10/2026) nằm trong `old/` — xem mục 8.
+Cập nhật lần cuối: 12/12/2026. Tài liệu cũ (tháng 10/2026) nằm trong `old/` — xem mục 8.
 
 ---
 
@@ -35,6 +35,7 @@ Cập nhật lần cuối: 15/11/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | Dữ liệu người chơi (chốt 15/11/2026) | Chỉ lưu tối thiểu: tên + PIN đã băm + xếp hạng (pilot có PIN), phòng đang chơi, **số đếm ẩn danh** (không tên/ID/IP) và **góp ý ẩn danh** (giữ 200 tin mới nhất). Trang `feedback.html#privacy` liệt kê mọi thứ được lưu; xóa dữ liệu khi có yêu cầu (chủ dự án xóa tay). Để sau: lịch sử trận/hồ sơ gắn tài khoản chỉ cho pilot có PIN, kèm nút xóa. Không làm: lưu email/số điện thoại/Zalo, công cụ phân tích bên thứ ba (Google Analytics…). Khôi phục PIN: **không làm lúc này** (chốt 15/11/2026; nếu làm sau thì dùng mã khôi phục một lần, không cần dữ liệu cá nhân). Ghi hình playtest chỉ khi đã hỏi và được đồng ý. Thêm dữ liệu mới → cập nhật trang `feedback.html#privacy` |
 | Hạ tầng | Miễn phí: Render Web Service (free) + Upstash Redis (free); không mua tên miền |
 | Tên repo (chốt 17/11/2026) | Repo GitHub đổi từ `Hackathon` thành **`the-oval`** (tên game; Fleet Council là một chế độ). Địa chỉ chơi giữ nguyên `fleet-council.onrender.com` (đổi phải tạo service Render mới). Câu chia sẻ của demo ví dùng hashtag `#TheOval` |
+| Thanh's City (chốt 11/12/2026) | The Oval là công trình **Công viên giải trí** của [Thanh's City](https://thanhcity.onrender.com), thành phố 3D giới thiệu các sản phẩm của Thanh. Cuối màn hình tiêu đề chơi đơn và chân trang Fleet Council có biển dẫn về `https://thanhcity.onrender.com/#cong-vien-giai-tri` và link sang các sản phẩm khác. Danh sách sản phẩm nằm ở một chỗ duy nhất (`CITY` trong `app/city.js`), sau này thay bằng danh sách chung của thành phố. Chỉ là liên kết: không theo dõi, không cookie, không gọi mạng ra ngoài. Đổi tên, đổi link hay có đường dẫn thẳng mới thì báo chủ dự án để cập nhật bên thành phố |
 | Quy trình | Làm trên branch, commit; **hỏi chủ dự án trước mỗi lần push**; chỉ merge khi chủ dự án xác nhận. Đợt cân bằng dùng branch riêng cho từng chế độ: `balance_solo_1`, `balance_solo_2`… (chơi đơn) và `balance_multi_1`, `balance_multi_2`… (Fleet Council); chỉ push khi chủ dự án nói cân bằng đã ổn. `main` được bảo vệ (cấm xóa, cấm force push, job CI `checks` phải qua mới merge được) nên mọi thay đổi đi qua PR |
 
 ## 3. Trạng thái hiện tại
@@ -44,7 +45,7 @@ Cập nhật lần cuối: 15/11/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 - **Lưu trữ:** Upstash Redis (Singapore) — phòng chơi lưu mỗi 15 giây và khi server tắt; tài khoản và bảng xếp hạng lưu vĩnh viễn; số đếm ẩn danh (`stats`) và góp ý (`feedback`) ghi cùng lượt lưu phòng, chỉ khi có thay đổi.
 - **Ngôn ngữ:** toàn bộ game (giao diện + nội dung cả hai chế độ, trang góp ý) có tiếng Việt và tiếng Anh; mặc định tiếng Việt, nút Tiếng Việt / English ở màn hình chính chơi đơn, trang chủ Fleet Council và trang góp ý; lựa chọn nhớ trên máy. Cách làm: game vẫn viết bằng tiếng Anh, `app/i18n.js` dịch chữ khi hiện lên trang bằng từ điển `data/vi-*.js` (khoảng 2.100 đoạn nội dung + giao diện + mẫu cho câu có số/tên). Test bắt buộc mọi nội dung và mọi thông báo của trận bot có bản tiếng Việt. Thuật ngữ: thế giới, phi công, đội, đột kích, viện trợ, Sức mạnh, Lõi Chỉ huy; chơi đơn: Chỉ huy trưởng, thuộc địa, Dân ủng hộ, Căng thẳng liên sao, Quyền kiểm soát, Lòng trung thành của Đảng, Lõi năng lượng.
 - **Góp ý & thống kê:** trang `/feedback.html` (link từ cả hai chế độ) — gửi góp ý ẩn danh + mục "What this game stores". Số đếm xem ở `/api/stats`; góp ý đọc trong Upstash (key `fc:feedback`) hoặc `var/feedback.json` khi chạy local. The Oval đếm số ván bắt đầu/kết thúc, màn kết thúc, lượt kết thúc, thời lượng; Fleet Council đếm trận bắt đầu/kết thúc, số world, số lượt, số người thật, thời lượng (chỉ trận online). Trận bỏ dở = bắt đầu − kết thúc.
-- **Kiểm thử:** 52 test (`tools\run-checks.cmd`): 25 cho chế độ chơi đơn, 27 cho Fleet Council và server.
+- **Kiểm thử:** 53 test (`tools\run-checks.cmd`): 26 cho chế độ chơi đơn, 27 cho Fleet Council và server.
 - **Tóm tắt cuối ván (chơi đơn):** màn kết thúc hiện "Bước ngoặt" (3 lựa chọn làm các chỉ số và Lõi năng lượng thay đổi nhiều nhất, tính trên thay đổi đã áp dụng, xếp theo lượt) thay cho 5 lựa chọn cuối cùng như trước, và "Tuyến truyện đã gặp" (ghi "chưa xong" nếu ván kết thúc giữa tuyến). Luật trong `runSummary` (`app/game-core.js`).
 - **Tóm tắt sau trận (Fleet Council):** màn kết thúc có khung "Tóm tắt trận": bước ngoặt của thế giới mình (quyết định hội đồng làm thay đổi nhiều nhất, tính trên thay đổi đã áp dụng), trận đột kích thắng lấy được nhiều vàng + quặng nhất, và đóng góp của từng phi công trong đội (phiếu, kế hoạch được thực hiện, thẻ đã dùng, số lần đột kích tham gia). Nút "Sao chép tóm tắt" chép một đoạn chữ theo ngôn ngữ đang dùng để dán vào nhóm chat. Luật trong `matchSummary` (`app/world-core.js`), lưu ở `results.summary`.
 - **Cấu trúc code chế độ chơi đơn:** luật của một ván (áp lựa chọn, sang lượt, khủng hoảng, tuyến truyện, màn kết thúc) nằm trong `app/game-core.js` dưới dạng hàm nhận trạng thái ván; `app/client.js` chỉ hiển thị — giống cách Fleet Council tách `world-core.js` khỏi `world-client.js`.
@@ -93,6 +94,7 @@ Cập nhật lần cuối: 15/11/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | #26 | Fleet Council: thêm 3 khủng hoảng (Water Contamination, Crop Blight, Navigation Blackout), mỗi lựa chọn -3 như các khủng hoảng khác |
 | #27 | Fleet Council: thêm 3 tình huống thường (Dockworkers' Festival, Beacon Auction, Hydroponics Show) |
 | #28 | Fleet Council: 3 tình huống của #27 nâng từ +2 lên +3 như mọi tình huống thường; sửa vài câu dịch ("hội chợ của trạm", "đội bến cảng"); "Power down nonessential systems" bỏ Morale +1 không khớp lời kể (vẫn -3) |
+| #29 | Biển hiệu Thanh's City ở cả hai chế độ: link về công trình Công viên giải trí và sang các sản phẩm khác của thành phố (`app/city.js`); README (+1 test) |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 
