@@ -23,11 +23,11 @@
     // Title screen
     'Every decision has a cost.': 'Quyết định nào cũng có cái giá của nó.',
     '🔗 CONNECT SUI WALLET · DEMO': '🔗 KẾT NỐI VÍ SUI · DEMO',
-    'Normal Mode': 'Chế độ thường',
-    'Pure moral choices. Discover what your decisions say about you. Choose 20, 30 or 40 turns:': 'Những lựa chọn đạo đức thuần túy. Khám phá quyết định của bạn nói gì về bạn. Chọn 20, 30 hoặc 40 lượt:',
-    'Play 20 turns': 'Chơi 20 lượt',
-    'Play 30 turns': 'Chơi 30 lượt',
-    'Play 40 turns': 'Chơi 40 lượt',
+    'Solo story · 20, 30 or 40 turns': 'Chơi đơn · 20, 30 hoặc 40 lượt',
+    'You command a station at the edge of the sector. Each turn brings one hard call, and your choices decide how you will be remembered.':
+      'Bạn chỉ huy một trạm vũ trụ ở rìa khu vực. Mỗi lượt là một quyết định khó, và lựa chọn của bạn quyết định người đời sẽ nhớ về bạn thế nào.',
+    'Choose your term': 'Chọn độ dài nhiệm kỳ',
+    'turns': 'lượt',
     'Team multiplayer. Each team is a world: vote together, build your planet, harvest, raid rivals and climb the pilot ranking.':
       'Chơi đội nhiều người. Mỗi đội là một thế giới: cùng bỏ phiếu, xây hành tinh, thu hoạch, đột kích đối thủ và leo bảng xếp hạng phi công.',
     'Archives': 'Kho lưu trữ',
@@ -38,6 +38,7 @@
 
     // HUD
     'TURN': 'LƯỢT',
+    'Settings': 'Cài đặt',
     'ARC ACTIVE': 'ĐANG CÓ TUYẾN TRUYỆN',
     '♩ Music': '♩ Nhạc',
     '♩ On': '♩ Bật',
@@ -56,11 +57,8 @@
     'Auth <30: Bleeding 1 Party Loyalty/turn.': 'Kiểm soát <30: mất 1 Trung thành của Đảng mỗi lượt.',
 
     // Cards
-    '⚡ STORY ARC': '⚡ TUYẾN TRUYỆN',
-    'Tap to reveal': 'Chạm để lật',
-    'Confirm Selection': 'Xác nhận lựa chọn',
     'Tap again to confirm': 'Chạm lần nữa để xác nhận',
-    'Outcome:': 'Kết quả:',
+    'Your decision': 'Quyết định của bạn',
     'No immediate stat movement.': 'Các chỉ số chưa thay đổi ngay.',
     'The policy stabilizes supply quickly, but environmental and community costs spark new backlash.': 'Chính sách ổn định nguồn cung nhanh chóng, nhưng cái giá về môi trường và cộng đồng gây ra làn sóng phản đối mới.',
     'Impact is limited for now, but stakeholders will watch implementation closely.': 'Tác động trước mắt còn hạn chế, nhưng các bên liên quan sẽ theo dõi sát việc thực hiện.',
@@ -168,6 +166,7 @@
   }), [
     [/^(Public Approval|Interstellar Tension|Economic State|State Control|Party Loyalty|Energy Core) ([+-]?\d+(?:\.\d+)?)$/, m => `${BAR[m[1]]} ${m[2]}`],
     [/^\/ (\d+)$/, m => `/ ${m[1]}`],
+    [/^(\d+–\d+) min$/, m => `${m[1]} phút`],
     [/^Turn (\d+)$/, m => `Lượt ${m[1]}`],
     [/^(Approval|Tension|Economy|Authority|Loyalty):$/, (m, t) => t(m[1]) + ':'],
     [/^Short-term gains for (.+) come with pressure on (.+)\.$/, (m, t) => `Lợi ích trước mắt cho ${list(m[1], t)} đi kèm áp lực lên ${list(m[2], t)}.`],

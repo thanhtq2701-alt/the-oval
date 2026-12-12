@@ -2,6 +2,12 @@
 
 Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
 
+## Sắp có
+
+- **Chơi đơn:** giao diện mới cho màn hình chính và lúc chơi: bạn ngồi trong khoang chỉ huy, và cảnh ngoài cửa sổ đổi theo tình hình. Căng thẳng tăng thì tàu địch kéo tới, hết năng lượng thì đèn tắt dần. (#31)
+- **Chơi đơn:** mỗi chủ đề và mỗi tuyến truyện có tranh minh họa riêng. (#31)
+- **Chơi đơn:** đọc được cả bốn lựa chọn cùng lúc, không phải lật từng lá; chọn xong thì thấy ngay chỉ số nào tăng, chỉ số nào giảm. (#31)
+
 ## 12/12/2026
 
 - **Cả hai chế độ:** The Oval là một công trình của Thanh's City (Công viên giải trí). Cuối trang có biển dẫn về thành phố và link sang Cờ Chill, Khoa học 12, Quote Sim, Dual Face. (#29)

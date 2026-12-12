@@ -111,6 +111,7 @@ the-oval/
 | --- | --- |
 | `index.html` | Stable entry point for static hosting; loads the browser assets in order. |
 | `app/client.js` | Browser UI, rendering, and game flow. |
+| `app/oval-art.js` | Solo story illustrations, generated as SVG: the window of the Oval and one scene per card topic and story arc. |
 | `app/game-core.js` | DOM-independent initial state and choice rules. |
 | `app/audio.js` | Generated soundtrack and sound effects. |
 | `data/content.js` | Card, story-arc, and ending data, including dynamic callbacks. |

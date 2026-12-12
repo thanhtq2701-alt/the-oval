@@ -7,7 +7,7 @@
   <title>The Oval - V1.5</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="web/styles.css">
 </head>
 
@@ -16,129 +16,130 @@
 
     <!-- TITLE -->
     <div id="title-screen">
-      <div class="seal">🦅</div>
-      <h1 class="game-title">The Oval</h1>
-      <div class="subtitle">Every decision has a cost.</div>
-      <div class="divider"></div>
-      <div id="wallet-wrap" style="margin-bottom: 1rem;">
-        <button id="connect-wallet" onclick="mockConnect()" 
-                style="background: #6fbcf0; color: white; border: none; padding: 10px 20px; border-radius: 20px; font-family: 'Orbitron', sans-serif; cursor: pointer; box-shadow: 0 0 15px rgba(111, 188, 240, 0.4);">
-          🔗 CONNECT SUI WALLET · DEMO
-        </button>
-      </div>
-      <div class="lang-switch" role="group" aria-label="Language">
-        <button type="button" data-set-lang="vi">Tiếng Việt</button>
-        <button type="button" data-set-lang="en">English</button>
-      </div>
-      <div class="mode-cards">
-        <div class="mode-card" onclick="startGame('normal')">
-          <h3>Normal Mode</h3>
-          <p>Pure moral choices. Discover what your decisions say about you. Choose 20, 30 or 40 turns:</p>
-          <div class="length-row">
-            <button class="length-btn" aria-label="Play 20 turns" onclick="event.stopPropagation(); startGame('normal', 20)">20</button>
-            <button class="length-btn" aria-label="Play 30 turns" onclick="event.stopPropagation(); startGame('normal', 30)">30</button>
-            <button class="length-btn" aria-label="Play 40 turns" onclick="event.stopPropagation(); startGame('normal', 40)">40</button>
+      <header class="topbar">
+        <a class="brand" href="index.html"><span data-emblem></span>THE OVAL</a>
+        <nav class="topnav">
+          <a href="world.html" class="link-muted">Fleet Council</a>
+          <a href="feedback.html" class="link-muted">Feedback</a>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" data-set-lang="vi" aria-label="Tiếng Việt">VI</button>
+            <button type="button" data-set-lang="en" aria-label="English">EN</button>
           </div>
+        </nav>
+      </header>
+      <div class="title-main">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Solo story · 20, 30 or 40 turns</p>
+            <h1 class="game-title">The Oval</h1>
+            <p class="tagline">Every decision has a cost.</p>
+            <p class="lead">You command a station at the edge of the sector. Each turn brings one hard call, and your choices decide how you will be remembered.</p>
+            <p class="label" id="length-label">Choose your term</p>
+            <div class="length-row" role="group" aria-labelledby="length-label">
+              <button type="button" class="length-btn" onclick="startGame('normal', 20)"><span><b>20</b> <span>turns</span></span><small>7–11 min</small></button>
+              <button type="button" class="length-btn" onclick="startGame('normal', 30)"><span><b>30</b> <span>turns</span></span><small>11–16 min</small></button>
+              <button type="button" class="length-btn primary" onclick="startGame('normal', 40)"><span><b>40</b> <span>turns</span></span><small>14–21 min</small></button>
+            </div>
+          </div>
+          <div class="hero-art" id="title-window"></div>
+        </section>
+        <div class="mode-cards">
+          <a class="mode-card" href="world.html">
+            <h2>Fleet Council</h2>
+            <p>Team multiplayer. Each team is a world: vote together, build your planet, harvest, raid rivals and climb the pilot ranking.</p>
+          </a>
+          <button type="button" class="mode-card" onclick="showGallery()">
+            <h2>Archives</h2>
+            <p>Explore all the different endings, cards, and classified story files.</p>
+          </button>
         </div>
-        <div class="mode-card" onclick="location.href='world.html'">
-          <h3>Fleet Council</h3>
-          <p>Team multiplayer. Each team is a world: vote together, build your planet, harvest, raid rivals and climb the pilot ranking.</p>
-        </div>
-        <div class="mode-card" onclick="showGallery()">
-          <h3>Archives</h3>
-          <p>Explore all the different endings, cards, and classified story files.</p>
+        <details class="how-to guide">
+          <summary><span data-guide-text="vi">Cách chơi</span><span data-guide-text="en">How to play</span></summary>
+          <ol data-guide-text="vi" lang="vi">
+            <li><b>Mỗi lượt một thẻ.</b> Đọc bốn lựa chọn, chạm để chọn, chạm lần nữa để xác nhận. Kết quả hiện đúng mức thay đổi thực sự.</li>
+            <li><b>Giữ cân bằng năm chỉ số:</b> Dân ủng hộ, Căng thẳng liên sao (càng thấp càng an toàn), Kinh tế, Quyền kiểm soát và Lòng trung thành của Đảng. Chỉ số nhấp nháy đỏ khi đang nguy hiểm.</li>
+            <li><b>Để ý Lõi năng lượng.</b> Lựa chọn có thể tốn hoặc hồi năng lượng, mỗi lượt tự hồi +1. Về 0 là trạm sụp đổ và ván kết thúc (Giao thức Lazarus).</li>
+            <li><b>Khủng hoảng luôn báo trước.</b> Khi Dân ủng hộ hoặc Kinh tế sụp đổ, bạn có một lượt để gỡ trước khi bị phạt. Lòng trung thành của Đảng dưới 10 suốt bốn lượt thì chính Đảng sẽ phế truất bạn.</li>
+            <li><b>Tuyến truyện</b> (chiến tranh, bê bối, cách mạng, bài phát biểu chia tay) tự mở khi đủ điều kiện và dẫn dắt ván chơi một thời gian.</li>
+            <li><b>Chọn 20, 30 hoặc 40 lượt.</b> Cuối ván, các chỉ số và lựa chọn của bạn quyết định một trong 12 màn kết thúc; Hồ sơ đạo đức cho thấy lựa chọn của bạn nói gì về bạn.</li>
+          </ol>
+          <ol data-guide-text="en" lang="en">
+            <li><b>One card per turn.</b> Read the four options, tap one to select it, tap again to confirm. The result shows what actually changed.</li>
+            <li><b>Keep five bars in balance:</b> Public Approval, Interstellar Tension (lower is safer), Economic State, State Control and Party Loyalty. A bar flashes red when it is in danger.</li>
+            <li><b>Watch the Energy Core.</b> Choices spend or restore it and it recovers +1 each turn. At 0 the station collapses and the run ends (The Lazarus Protocol).</li>
+            <li><b>Crises give one warning.</b> If Approval or the Economy collapses you get one turn to recover before the penalty. Party Loyalty under 10 for four turns and your own party removes you.</li>
+            <li><b>Story arcs</b> (war, scandal, revolution, the final address) take over when their conditions are met.</li>
+            <li><b>Choose 20, 30 or 40 turns.</b> At the end your bars and choices decide one of twelve endings, and the Moral Profile shows what your decisions say about you.</li>
+          </ol>
+        </details>
+        <div class="title-foot">
+          <p><a href="feedback.html">Feedback</a> · <a href="feedback.html#privacy">What this game stores</a> · <button type="button" class="link-btn" data-tips-reset>Show tips again</button></p>
+          <p>Press <kbd>F</kbd> at any time to enter a cheat code</p>
+          <button type="button" id="connect-wallet" class="btn small" onclick="mockConnect()">🔗 CONNECT SUI WALLET · DEMO</button>
+          <footer data-city></footer>
         </div>
       </div>
-      <details class="how-to guide">
-        <summary><span data-guide-text="vi">Cách chơi</span><span data-guide-text="en">How to play</span></summary>
-        <ol data-guide-text="vi" lang="vi">
-          <li><b>Mỗi lượt một thẻ.</b> Chạm vào một lựa chọn để lật xem, chạm lần nữa để xác nhận. Thẻ sẽ hiện đúng mức thay đổi thực sự.</li>
-          <li><b>Giữ cân bằng năm chỉ số:</b> Dân ủng hộ, Căng thẳng liên sao (càng thấp càng an toàn), Kinh tế, Quyền kiểm soát và Lòng trung thành của Đảng. Chỉ số nhấp nháy đỏ khi đang nguy hiểm.</li>
-          <li><b>Để ý Lõi năng lượng.</b> Lựa chọn có thể tốn hoặc hồi năng lượng, mỗi lượt tự hồi +1. Về 0 là trạm sụp đổ và ván kết thúc (Giao thức Lazarus).</li>
-          <li><b>Khủng hoảng luôn báo trước.</b> Khi Dân ủng hộ hoặc Kinh tế sụp đổ, bạn có một lượt để gỡ trước khi bị phạt. Lòng trung thành của Đảng dưới 10 suốt bốn lượt thì chính Đảng sẽ phế truất bạn.</li>
-          <li><b>Tuyến truyện</b> (chiến tranh, bê bối, cách mạng, bài phát biểu chia tay) tự mở khi đủ điều kiện và dẫn dắt ván chơi một thời gian.</li>
-          <li><b>Chọn 20, 30 hoặc 40 lượt.</b> Cuối ván, các chỉ số và lựa chọn của bạn quyết định một trong 12 màn kết thúc; Hồ sơ đạo đức cho thấy lựa chọn của bạn nói gì về bạn.</li>
-        </ol>
-        <ol data-guide-text="en" lang="en">
-          <li><b>One card per turn.</b> Tap an option to reveal it, tap again to confirm. The card then shows what actually changed.</li>
-          <li><b>Keep five bars in balance:</b> Public Approval, Interstellar Tension (lower is safer), Economic State, State Control and Party Loyalty. A bar flashes red when it is in danger.</li>
-          <li><b>Watch the Energy Core.</b> Choices spend or restore it and it recovers +1 each turn. At 0 the station collapses and the run ends (The Lazarus Protocol).</li>
-          <li><b>Crises give one warning.</b> If Approval or the Economy collapses you get one turn to recover before the penalty. Party Loyalty under 10 for four turns and your own party removes you.</li>
-          <li><b>Story arcs</b> (war, scandal, revolution, the final address) take over when their conditions are met.</li>
-          <li><b>Choose 20, 30 or 40 turns.</b> At the end your bars and choices decide one of twelve endings, and the Moral Profile shows what your decisions say about you.</li>
-        </ol>
-      </details>
-      <div class="cheat-hint">Press <strong style="color:var(--gold-dim)">F</strong> at any time to enter a cheat code
-      </div>
-      <div class="cheat-hint"><a href="feedback.html" style="color:var(--text-dim)">Feedback</a> · <a href="feedback.html#privacy" style="color:var(--text-dim)">What this game stores</a> · <button type="button" class="link-btn" data-tips-reset>Show tips again</button></div>
-      <footer data-city></footer>
     </div>
 
     <!-- GAME -->
     <div id="game-screen" style="display:none;">
-      <div id="hud">
-        <div class="hud-top">
-          <div class="hud-left">
-            <div class="turn-info">TURN <span class="turn-num" id="turn-display">1</span><span
-                id="turn-total" style="color:var(--text-dim)"> / 40</span></div>
-            <span id="arc-label-hud" class="arc-label" style="display:none;">ARC ACTIVE</span>
-          </div>
-          <div class="hud-right">
-            <button class="music-btn" id="music-btn" onclick="toggleMusic()">♩ Music</button>
-            <button class="settings-btn" id="settings-btn" onclick="openSettings()">⚙</button>
-          </div>
+      <header class="play-top">
+        <span class="brand"><span data-emblem></span><span class="brand-name">THE OVAL</span></span>
+        <div class="turn-info"><span>TURN</span> <span class="turn-num" id="turn-display">1</span><span id="turn-total"> / 40</span></div>
+        <span id="arc-label-hud" class="arc-label" style="display:none;">ARC ACTIVE</span>
+        <div class="play-actions">
+          <button type="button" class="btn small" id="music-btn" onclick="toggleMusic()">♩ Music</button>
+          <button type="button" class="btn small" id="settings-btn" aria-label="Settings" onclick="openSettings()">⚙</button>
         </div>
-        <div class="progress-wrap">
-          <div class="progress-bar">
-            <div class="progress-fill" id="progress-fill" style="width:0%"></div>
-          </div>
-        </div>
-        <div id="active-directives"></div>
-        <div class="bars-grid">
-          <div class="bar-row bar-approval" id="brow-approval">
-            <div class="bar-label"><span>Approval</span><span class="bar-val" id="val-approval">50</span></div>
-            <div class="bar-bg">
-              <div class="bar-fill" id="bar-approval" style="width:50%"></div>
-            </div>
-          </div>
-          <div class="bar-row bar-tension" id="brow-tension">
-            <div class="bar-label"><span>Tension</span><span class="bar-val" id="val-tension">20</span></div>
-            <div class="bar-bg">
-              <div class="bar-fill" id="bar-tension" style="width:20%"></div>
-            </div>
-          </div>
-          <div class="bar-row bar-eco" id="brow-eco">
-            <div class="bar-label"><span>Economic</span><span class="bar-val" id="val-eco">70</span></div>
-            <div class="bar-bg">
-              <div class="bar-fill" id="bar-eco" style="width:70%"></div>
-            </div>
-          </div>
-          <div class="bar-row bar-unrest" id="brow-unrest">
-            <div class="bar-label"><span>Control</span><span class="bar-val" id="val-unrest">15</span></div>
-            <div class="bar-bg">
-              <div class="bar-fill" id="bar-unrest" style="width:15%"></div>
-            </div>
-          </div>
-          <div class="bar-row bar-party" id="brow-party">
-            <div class="bar-label"><span>Loyalty</span><span class="bar-val" id="val-party">60</span></div>
-            <div class="bar-bg">
-              <div class="bar-fill" id="bar-party" style="width:60%"></div>
-            </div>
-          </div>
-          
-          <div class="bar-row bar-energy" id="brow-energy">
-            <div class="bar-label">
-              <span style="color: var(--gold-light);">Energy</span>
-              <span class="bar-val" id="val-energy" style="color: var(--gold-light);">100</span>
-            </div>
-            <div class="bar-bg" style="border-color: var(--gold-light);">
-              <div class="bar-fill" id="bar-energy" style="width:100%; background: var(--gold-light);"></div>
-            </div>
-          </div>
-          
-        </div>
-      </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </header>
 
+      <div class="play-grid">
+        <section class="station">
+          <div id="window-scene"></div>
+          <div id="hud">
+            <div class="bars-grid">
+              <div class="bar-row bar-approval" id="brow-approval">
+                <div class="bar-label"><span>Approval</span><span class="bar-delta" id="delta-approval"></span><span class="bar-val" id="val-approval">50</span></div>
+                <div class="bar-bg"><div class="bar-fill" id="bar-approval"></div></div>
+              </div>
+              <div class="bar-row bar-tension" id="brow-tension">
+                <div class="bar-label"><span>Tension</span><span class="bar-delta" id="delta-tension"></span><span class="bar-val" id="val-tension">50</span></div>
+                <div class="bar-bg"><div class="bar-fill" id="bar-tension"></div></div>
+              </div>
+              <div class="bar-row bar-eco" id="brow-eco">
+                <div class="bar-label"><span>Economic</span><span class="bar-delta" id="delta-eco"></span><span class="bar-val" id="val-eco">50</span></div>
+                <div class="bar-bg"><div class="bar-fill" id="bar-eco"></div></div>
+              </div>
+              <div class="bar-row bar-unrest" id="brow-unrest">
+                <div class="bar-label"><span>Control</span><span class="bar-delta" id="delta-unrest"></span><span class="bar-val" id="val-unrest">50</span></div>
+                <div class="bar-bg"><div class="bar-fill" id="bar-unrest"></div></div>
+              </div>
+              <div class="bar-row bar-party" id="brow-party">
+                <div class="bar-label"><span>Loyalty</span><span class="bar-delta" id="delta-party"></span><span class="bar-val" id="val-party">50</span></div>
+                <div class="bar-bg"><div class="bar-fill" id="bar-party"></div></div>
+              </div>
+              <div class="bar-row bar-energy" id="brow-energy">
+                <div class="bar-label"><span>Energy</span><span class="bar-delta" id="delta-energy"></span><span class="bar-val" id="val-energy">50</span></div>
+                <div class="bar-bg"><div class="bar-fill" id="bar-energy"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="desk">
+          <article id="card">
+            <div id="card-art"></div>
+            <div class="card-text">
+              <div class="card-tag" id="card-tag"></div>
+              <h2 class="card-title" id="card-title" tabindex="-1"></h2>
+              <p class="card-body" id="card-body"></p>
+            </div>
+          </article>
+          <div id="choices"></div>
+          <div id="result" aria-live="polite" hidden></div>
+          <div id="active-directives"></div>
+        </section>
+      </div>
     </div>
 
     <!-- MODALS & OVERLAYS -->
@@ -192,23 +193,6 @@
       </div>
     </div>
 
-    <div id="arc-banner">
-      <div class="arc-tag" id="arc-tag"></div>
-      <div class="arc-title" id="arc-title"></div>
-      <div class="arc-body" id="arc-body"></div>
-    </div>
-
-    <div id="card-wrap">
-      <div id="card">
-        <div class="card-tag" id="card-tag"></div>
-        <div class="card-title" id="card-title"></div>
-        <div class="card-body" id="card-body"></div>
-      </div>
-    </div>
-
-    <div id="result-flash"></div>
-    <div id="choices"></div>
-    <div id="continue-wrap"><button id="continue-btn" onclick="continueAfterChoice()">Continue →</button></div>
   </div>
 
   <!-- END -->
@@ -216,9 +200,8 @@
 
   <!-- GALLERY -->
   <div id="gallery"></div>
-  </div>
 
-  <div id="notif"></div>
+  <div id="notif" role="status" aria-live="polite"></div>
   <input id="cheat-input" placeholder="Enter cheat code…" onkeydown="handleCheat(event)" />
 
   <script src="app/i18n.js"></script>
@@ -227,6 +210,7 @@
   <script src="data/vi-solo-content.js"></script>
   <script src="app/tips.js"></script>
   <script src="app/city.js"></script>
+  <script src="app/oval-art.js"></script>
   <script src="data/content.js"></script>
   <script src="app/audio.js"></script>
   <script src="app/game-core.js"></script>
