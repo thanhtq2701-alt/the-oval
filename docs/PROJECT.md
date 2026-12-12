@@ -95,6 +95,7 @@ Cập nhật lần cuối: 12/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | #27 | Fleet Council: thêm 3 tình huống thường (Dockworkers' Festival, Beacon Auction, Hydroponics Show) |
 | #28 | Fleet Council: 3 tình huống của #27 nâng từ +2 lên +3 như mọi tình huống thường; sửa vài câu dịch ("hội chợ của trạm", "đội bến cảng"); "Power down nonessential systems" bỏ Morale +1 không khớp lời kể (vẫn -3) |
 | #29 | Biển hiệu Thanh's City ở cả hai chế độ: link về công trình Công viên giải trí và sang các sản phẩm khác của thành phố (`app/city.js`); README (+1 test) |
+| #30 | Tài liệu: `CHANGELOG.md` (những gì người chơi thấy, để chọn tin cho bản tin Thanh's City) và lộ trình The Oval theo bốn chặng của thành phố (mục 7) |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 
@@ -160,6 +161,21 @@ Còn mở: không có.
 - Nâng gói Render nếu đông người.
 - Web3/Sui thật chỉ khi có lợi ích rõ cho người chơi; không bắt buộc ví để chơi.
 - Nếu kiếm tiền: chỉ đồ trang trí, không bán sức mạnh.
+
+**The Oval trong Thanh's City** (định hướng 11/12/2026; các mốc là dự kiến, mỗi bước vẫn cần kế hoạch và chủ dự án duyệt)
+
+Vai trò: trò chiến lược của Công viên giải trí, và là mầm của bộ máy bỏ phiếu dùng chung của thành phố.
+
+| Chặng của thành phố | Việc của The Oval |
+|---|---|
+| 1. Gắn kết (12/2026–1/2027) | ~~Biển hiệu và link sang các sản phẩm khác~~ (PR #29); `CHANGELOG.md` cho bản tin tuần; playtest với người thật (Giai đoạn 1) |
+| 2. Bộ máy dùng chung (2–4/2027) | Cân bằng lại theo dữ liệu playtest; khi playtest đã ổn (khoảng 3–4/2027) thì tách luật bỏ phiếu; chiều sâu nội dung (Giai đoạn 2) |
+| 3. Người dùng thật (tới 6/2027) | Các buổi chơi chung báo qua bản tin tuần; cộng đồng (Giai đoạn 3) khi đã có người chơi đều |
+| 4. Một thành phố (sau 6/2027) | Nối hai chế độ; sản phẩm ở Tòa thị chính dùng lại luật bỏ phiếu |
+
+- **Tách bộ máy bỏ phiếu:** trước hết chỉ tách luật thuần: đếm phiếu (`tallyPoll`), thông qua (`crewApproves`), vòng đời đề xuất. Mô phỏng cùng seed phải ra đúng số cũ. Nhịp phiên họp, danh sách người được bầu và bầu kín để khi bắt đầu sản phẩm ở Tòa thị chính.
+- **Buổi chơi chung:** bản tin ghi giờ chơi và link `/world.html`; gần giờ mới tạo phòng và gửi link phòng, vì phòng bị xóa sau 2 giờ không hoạt động. Chưa làm phòng hẹn giờ.
+- **Danh sách sản phẩm chung:** khi thành phố có, cập nhật `CITY` trong `app/city.js` bằng công cụ chạy tay, không tải lúc người chơi mở trang.
 
 ## 8. Thư mục `old/` (lưu trữ, không chỉnh sửa)
 

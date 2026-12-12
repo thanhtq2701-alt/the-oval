@@ -1,0 +1,35 @@
+# Nhật ký thay đổi
+
+Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
+
+## 12/12/2026
+
+- **Cả hai chế độ:** The Oval là một công trình của Thanh's City (Công viên giải trí). Cuối trang có biển dẫn về thành phố và link sang Cờ Chill, Khoa học 12, Quote Sim, Dual Face. (#29)
+
+## 07/12/2026
+
+- **Fleet Council:** lựa chọn trong ba tình huống mới (Lễ hội Công nhân Bến cảng, Đấu giá Đèn hiệu, Triển lãm Thủy canh) được lợi hơn hoặc tốn ít hơn, ngang với các tình huống khác. (#28)
+- **Fleet Council:** trong khủng hoảng Mất tín hiệu dẫn đường, "Tắt các hệ thống không thiết yếu" không còn tăng Tinh thần, vì trái với lời kể, mà tăng thêm An ninh. (#28)
+
+## 22/11/2026
+
+- **Fleet Council:** thêm ba khủng hoảng: Ô nhiễm nguồn nước, Dịch bệnh mùa màng, Mất tín hiệu dẫn đường. Trong khủng hoảng, lựa chọn nào cũng thiệt, đội phải chọn cái ít thiệt nhất. (#26)
+- **Fleet Council:** thêm ba tình huống: Lễ hội Công nhân Bến cảng, Đấu giá Đèn hiệu, Triển lãm Thủy canh. (#27)
+
+## 21/11/2026
+
+- **Chơi đơn:** lựa chọn giao quyền cho Phó Chỉ huy được viết lại cho rõ: bạn chỉ giao việc điều hành hằng ngày, vẫn là người chỉ huy. (#25)
+
+## 15/11/2026
+
+- **Cả hai chế độ:** toàn bộ game có tiếng Việt, mặc định là tiếng Việt; bấm nút English để đổi ngôn ngữ. (#17)
+- **Cả hai chế độ:** gợi ý ngắn hiện đúng lúc trong ván đầu tiên. Có thể tắt, và bật lại ở màn hình chính. (#17)
+- **Cả hai chế độ:** phần "Cách chơi" ngay trên màn hình chính, bằng tiếng Việt và tiếng Anh. (#13, #14)
+- **Cả hai chế độ:** trang Góp ý để gửi ý kiến ẩn danh, kèm mục "Game lưu những gì". (#12)
+- **Chơi đơn:** câu chuyện chuyển hẳn sang vũ trụ: bạn là Chỉ huy trưởng của một trạm vũ trụ. (#14)
+- **Chơi đơn:** chọn được ván 20, 30 hoặc 40 lượt. Ván ngắn có nhịp nhanh hơn để vẫn gặp các tuyến truyện. (#13, #15)
+- **Chơi đơn:** màn kết thúc hiện ba bước ngoặt của ván và các tuyến truyện đã gặp. (#21)
+- **Chơi đơn:** trong tuyến cách mạng, chọn rời ghế là ván kết thúc ngay, với kết thúc "Người từ chức". (#23)
+- **Fleet Council:** sau mỗi trận có Tóm tắt trận: bước ngoặt, trận đột kích lớn nhất, đóng góp của từng phi công, kèm nút chép để gửi vào nhóm chat. (#20)
+- **Fleet Council:** ước tính đột kích khớp với trận thật hơn, vì đã tính phần Năng lượng của chuyến đột kích. (#22)
+- **Fleet Council:** dễ chơi hơn trên điện thoại: ô bỏ phiếu kế hoạch của đội nằm ngay dưới ô bỏ phiếu tình huống, bảng xếp hạng vừa màn hình nhỏ. (#19)
