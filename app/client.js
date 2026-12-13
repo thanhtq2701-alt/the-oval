@@ -226,9 +226,22 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       document.getElementById('card-body').textContent = body;
     }
 
-    function renderCard(card, topic) {
+    // locked: options the Party has closed this turn.
+    function renderCard(card, topic, locked = []) {
+      updateDirectivesHUD();
       showSituation(topic, topic.toUpperCase().replace('CIVILRIGHTS', 'CIVIL RIGHTS'), card.title, card.body);
       renderChoiceCards(card.choices, topic, card.title, false);
+      const options = document.querySelectorAll('.choice-card');
+      locked.forEach(i => {
+        options[i].disabled = true;
+        options[i].style.pointerEvents = 'none'; // how tools/sim/oval.js knows the option is closed
+        options[i].classList.add('locked');
+        const note = document.createElement('span');
+        note.className = 'choice-lock';
+        note.textContent = '🔒 Labeled Disloyal. Blocked by Party.';
+        options[i].appendChild(note);
+      });
+      saveRun({ card, topic, locked });
     }
 
     function renderArcAct(arc, actIdx) {
@@ -237,6 +250,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       showSituation(arc.id, act.tag, act.title, act.body);
       renderChoiceCards(act.choices, 'arc', act.title, true);
       updateHUD(false);
+      saveRun({});
     }
 
     function getChoiceOutcomeText(originalChoice, effectiveChoice, topic) {
@@ -338,6 +352,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
 
       pendingAdvance = { isArc, effectiveChoice };
       awaitingContinue = true;
+      saveRun({ pending: pendingAdvance }); // the choice counts even if the page is closed now
       tip('solo-result');
     }
 
@@ -348,10 +363,14 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       pendingAdvance = null;
       document.getElementById('notif').innerHTML = ''; // messages belong to the turn that raised them
       window.scrollTo(0, 0);
-      if (next.isArc) advanceArc(next.effectiveChoice);
-      else advanceTurn();
+      advanceRun(next);
       // Keyboard players carry on from the new situation.
       document.getElementById('card-title').focus({ preventScroll: true });
+    }
+
+    function advanceRun(next) {
+      if (next.isArc) advanceArc(next.effectiveChoice);
+      else advanceTurn();
     }
 
     // Brings the bars back when an arc closes.
@@ -429,22 +448,10 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     }
 
     function renderNextCard() {
-      updateDirectivesHUD();
       const { card, topic } = TheOvalCore.drawCard(gs);
-      renderCard(card, topic);
-
       // Low Party Loyalty can lock two options.
-      const cards = Array.from(document.querySelectorAll('.choice-card'));
-      const locked = TheOvalCore.partyLock(gs, cards.length);
-      locked.forEach(i => {
-        cards[i].disabled = true;
-        cards[i].style.pointerEvents = 'none'; // how tools/sim/oval.js knows the option is closed
-        cards[i].classList.add('locked');
-        const note = document.createElement('span');
-        note.className = 'choice-lock';
-        note.textContent = '🔒 Labeled Disloyal. Blocked by Party.';
-        cards[i].appendChild(note);
-      });
+      const locked = TheOvalCore.partyLock(gs, card.choices.length);
+      renderCard(card, topic, locked);
       if (locked.length) showNotif('⚠ Warning: Low Party Loyalty restricted your options.');
     }
 
@@ -453,6 +460,12 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     // ═══════════════════════════════════════════════════════════
     const BAR_NAMES = { approval: 'Approval', tension: 'Tension', eco: 'Economic', unrest: 'Control', party: 'Loyalty', energy: 'Energy' };
 
+    const END_REASONS = {
+      economy: 'The economy collapsed and took your term with it.',
+      party: 'Your own party voted you out of office.',
+      revolution: 'The revolution drove you out of office.'
+    };
+
     // The picture of a turning point: its card topic, or the arc its act belongs to.
     function turningPointArt(point) {
       const arc = point.topic === 'ARC' && ARCS.find(a => a.acts.some(act => act.title === point.card));
@@ -460,6 +473,8 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     }
 
     function showEndScreen(choiceOverride) {
+      clearRun();
+      document.getElementById('notif').innerHTML = ''; // the page itself says why the run ended
       document.getElementById('app').style.display = 'none';
       window.scrollTo(0, 0);
       const ending = TheOvalCore.resolveEnding(gs, choiceOverride);
@@ -500,6 +515,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
         <section class="hero end-hero" style="--tone: ${tone}">
           <div class="end-copy">
             <p class="eyebrow"><span>Your term is over</span> · <span>Turn ${gs.turn}</span> <span>/ ${gs.maxTurns}</span></p>
+            ${gs.endedBy ? `<p class="end-reason">${END_REASONS[gs.endedBy]}</p>` : ''}
             <div class="end-seal">${Art ? Art.endingSeal(ending.id) : ending.emoji}</div>
             <h1 id="end-title" tabindex="-1" class="end-title">${ending.title}</h1>
             <p class="end-tagline">${ending.tagline}</p>
@@ -670,17 +686,21 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       initState(turns);
       runStartedAt = Date.now();
       sendStat({ event: 'oval_start', turns: gs.maxTurns });
-      document.getElementById('title-screen').style.display = 'none';
-      const gs_screen = document.getElementById('game-screen');
-      gs_screen.style.display = 'block';
-      document.getElementById('hud').style.display = '';
-      window.scrollTo(0, 0);
-      updateHUD(false);
+      openGameScreen();
       renderNextCard();
       tip('solo-bars');
       tip('solo-card');
     }
 
+    function openGameScreen() {
+      document.getElementById('title-screen').style.display = 'none';
+      document.getElementById('game-screen').style.display = 'block';
+      document.getElementById('hud').style.display = '';
+      window.scrollTo(0, 0);
+      updateHUD(false);
+    }
+
+    // Back to the title screen (Play Again, or leaving a run that stays saved).
     function restartGame() {
       document.getElementById('game-screen').style.display = 'none';
       document.getElementById('end-screen').style.display = 'none';
@@ -688,6 +708,49 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       document.getElementById('app').style.display = 'block';
       document.getElementById('title-screen').style.display = 'flex';
       window.scrollTo(0, 0);
+      offerSavedRun();
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // SAVED RUN
+    // ═══════════════════════════════════════════════════════════
+    // The run in progress stays in this browser (listed in feedback.html#privacy), so a closed tab or a
+    // phone that reloads the page loses nothing. TheOvalCore.packRun and unpackRun define what is kept.
+    const SAVE_KEY = 'oval.run';
+
+    function saveRun(view) {
+      if (!gs.definingChoices.length) return; // a new run replaces the saved one only after its first decision
+      const played = Date.now() - runStartedAt;
+      try { localStorage.setItem(SAVE_KEY, TheOvalCore.packRun(gs, Object.assign({ played }, view))); } catch (error) { /* not saved */ }
+    }
+
+    function loadRun() {
+      try { return TheOvalCore.unpackRun(localStorage.getItem(SAVE_KEY)); } catch (error) { return null; }
+    }
+
+    function clearRun() {
+      try { localStorage.removeItem(SAVE_KEY); } catch (error) { /* nothing was saved */ }
+    }
+
+    // Shows or hides "Continue your term" on the title screen.
+    function offerSavedRun() {
+      const run = loadRun();
+      document.getElementById('resume').hidden = !run;
+      document.getElementById('title-screen').classList.toggle('has-run', !!run);
+      if (run) document.getElementById('resume-turn').textContent = `Turn ${run.state.turn} / ${run.state.maxTurns}`;
+    }
+
+    function resumeGame() {
+      const run = loadRun();
+      if (!run) return offerSavedRun();
+      const { pending, card, topic, locked, played } = run.view;
+      gs = run.state;
+      runStartedAt = Date.now() - played;
+      openGameScreen();
+      Music.updateAtmosphere(!!gs.activeArc);
+      if (pending) advanceRun(pending);
+      else if (gs.activeArc) renderArcAct(gs.activeArc, gs.activeArcActIndex);
+      else renderCard(card, topic, locked);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -727,6 +790,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     }
 
     initState();
+    offerSavedRun();
     if (Art) {
       document.querySelectorAll('[data-emblem]').forEach(el => { el.innerHTML = Art.emblem(); });
       document.getElementById('title-window').innerHTML = Art.windowScene({ hostile: 2, traders: 3, lights: 48, lamps: 10 });

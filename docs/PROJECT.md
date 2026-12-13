@@ -1,7 +1,7 @@
 # The Oval & Fleet Council — Hồ sơ dự án
 
 Tài liệu sống duy nhất của dự án: quyết định đã chốt, trạng thái, lịch sử, việc còn mở và lộ trình.
-Cập nhật lần cuối: 12/12/2026. Tài liệu cũ (tháng 10/2026) nằm trong `old/` — xem mục 8.
+Cập nhật lần cuối: 13/12/2026. Tài liệu cũ (tháng 10/2026) nằm trong `old/` — xem mục 8.
 
 ---
 
@@ -45,11 +45,13 @@ Cập nhật lần cuối: 12/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 - **Lưu trữ:** Upstash Redis (Singapore) — phòng chơi lưu mỗi 15 giây và khi server tắt; tài khoản và bảng xếp hạng lưu vĩnh viễn; số đếm ẩn danh (`stats`) và góp ý (`feedback`) ghi cùng lượt lưu phòng, chỉ khi có thay đổi.
 - **Ngôn ngữ:** toàn bộ game (giao diện + nội dung cả hai chế độ, trang góp ý) có tiếng Việt và tiếng Anh; mặc định tiếng Việt, nút Tiếng Việt / English ở màn hình chính chơi đơn, trang chủ Fleet Council và trang góp ý; lựa chọn nhớ trên máy. Cách làm: game vẫn viết bằng tiếng Anh, `app/i18n.js` dịch chữ khi hiện lên trang bằng từ điển `data/vi-*.js` (khoảng 2.100 đoạn nội dung + giao diện + mẫu cho câu có số/tên). Test bắt buộc mọi nội dung và mọi thông báo của trận bot có bản tiếng Việt. Thuật ngữ: thế giới, phi công, đội, đột kích, viện trợ, Sức mạnh, Lõi Chỉ huy; chơi đơn: Chỉ huy trưởng, thuộc địa, Dân ủng hộ, Căng thẳng liên sao, Quyền kiểm soát, Lòng trung thành của Đảng, Lõi năng lượng.
 - **Góp ý & thống kê:** trang `/feedback.html` (link từ cả hai chế độ) — gửi góp ý ẩn danh + mục "What this game stores". Số đếm xem ở `/api/stats`; góp ý đọc trong Upstash (key `fc:feedback`) hoặc `var/feedback.json` khi chạy local. The Oval đếm số ván bắt đầu/kết thúc, màn kết thúc, lượt kết thúc, thời lượng; Fleet Council đếm trận bắt đầu/kết thúc, số world, số lượt, số người thật, thời lượng (chỉ trận online). Trận bỏ dở = bắt đầu − kết thúc.
-- **Kiểm thử:** 55 test (`tools\run-checks.cmd`): 28 cho chế độ chơi đơn, 27 cho Fleet Council và server.
+- **Kiểm thử:** 58 test (`tools\run-checks.cmd`): 31 cho chế độ chơi đơn, 27 cho Fleet Council và server.
 - **Tóm tắt cuối ván (chơi đơn):** màn kết thúc hiện "Bước ngoặt" (3 lựa chọn làm các chỉ số và Lõi năng lượng thay đổi nhiều nhất, tính trên thay đổi đã áp dụng, xếp theo lượt) thay cho 5 lựa chọn cuối cùng như trước, và "Tuyến truyện đã gặp" (ghi "chưa xong" nếu ván kết thúc giữa tuyến). Luật trong `runSummary` (`app/game-core.js`).
 - **Tóm tắt sau trận (Fleet Council):** màn kết thúc có khung "Tóm tắt trận": bước ngoặt của thế giới mình (quyết định hội đồng làm thay đổi nhiều nhất, tính trên thay đổi đã áp dụng), trận đột kích thắng lấy được nhiều vàng + quặng nhất, và đóng góp của từng phi công trong đội (phiếu, kế hoạch được thực hiện, thẻ đã dùng, số lần đột kích tham gia). Nút "Sao chép tóm tắt" chép một đoạn chữ theo ngôn ngữ đang dùng để dán vào nhóm chat. Luật trong `matchSummary` (`app/world-core.js`), lưu ở `results.summary`.
 - **Cấu trúc code chế độ chơi đơn:** luật của một ván (áp lựa chọn, sang lượt, khủng hoảng, tuyến truyện, màn kết thúc) nằm trong `app/game-core.js` dưới dạng hàm nhận trạng thái ván; `app/client.js` chỉ hiển thị — giống cách Fleet Council tách `world-core.js` khỏi `world-client.js`.
 - **Giao diện chơi đơn:** đã làm lại toàn bộ theo hai phần: màn hình chính và lúc chơi (PR #31), màn kết thúc và kho lưu trữ (PR #32). Ván mở đầu và khép lại ở cùng cửa sổ the Oval; màn kết thúc cho thấy tình trạng trạm lúc rời ghế, huy hiệu riêng của từng kết thúc, hồ sơ đạo đức, bước ngoặt và tuyến truyện. Kho lưu trữ gập theo mục, nội dung che tới khi bấm mở; không lưu thêm dữ liệu nào.
+- **Lưu ván đang chơi (chơi đơn):** ván được giữ trong trình duyệt (`oval.run`, dưới 5 KB, không gửi lên server), lưu khi hiện tình huống mới và ngay sau khi xác nhận lựa chọn, nên tải lại trang không chọn lại được. Màn hình chính hiện "Tiếp tục nhiệm kỳ"; ván mới chỉ thay ván cũ sau quyết định đầu tiên; hết ván thì xóa. Trang `feedback.html#privacy` đã ghi. Luật lưu/đọc: `packRun`, `unpackRun` (`app/game-core.js`).
+- **Lý do kết thúc sớm (chơi đơn):** màn kết thúc ghi rõ khi nhiệm kỳ bị cắt ngắn (`endedBy`): Kinh tế ≤ 5, Đảng phế truất, hoặc cách mạng lật đổ. Chơi ngẫu nhiên, 21% ván 20 lượt và 15,5% ván 40 lượt kết thúc vì Kinh tế ≤ 5 (400 ván mỗi loại); chơi cân bằng không gặp (0/200).
 - **Công cụ mô phỏng** (`tools/sim/`, chạy lại sau mỗi lần đổi số cân bằng; có seed nên cùng lệnh cho cùng kết quả):
   - `node tools/sim/fleet.js` — Fleet Council bot đấu bot bằng chính bot và luật của phòng thật; kịch bản `4v1`, `2v2`, `3w` (`--scenario`, `--matches`, `--turns`, `--seed`).
   - `node tools/sim/oval.js` — chạy chính mã The Oval trong Node (DOM giả, Math.random có seed), bấm chọn thẻ như người chơi; chiến thuật `random`, `balanced`, `approval` (`--strategy`, `--games`, `--seed`, `--turns 20|30|40`).
@@ -99,6 +101,7 @@ Cập nhật lần cuối: 12/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | #30 | Tài liệu: `CHANGELOG.md` (những gì người chơi thấy, để chọn tin cho bản tin Thanh's City) và lộ trình The Oval theo bốn chặng của thành phố (mục 7) |
 | #31 | Chơi đơn, giao diện mới (phần 1): màn hình chính và lúc chơi dùng chung phông, màu, kiểu khung với Fleet Council; cửa sổ the Oval đổi theo chỉ số và tranh SVG cho từng chủ đề, tuyến truyện (`app/oval-art.js`); hiện sẵn cả bốn lựa chọn; thay đổi hiện ngay cạnh chỉ số; các thông báo xếp chồng thay vì đè nhau. Luật không đổi: mô phỏng cùng seed ra đúng kết quả cũ (+1 test) |
 | #32 | Chơi đơn, giao diện mới (phần 2): màn kết thúc và kho lưu trữ; huy hiệu SVG cho từng kết thúc; màu tăng/giảm của Quyền kiểm soát ở màn kết thúc khớp với lúc chơi; The Lazarus Protocol có lời kết riêng (trước dùng nhầm lời của tuyến chiến tranh); sửa 14 câu kết quả nói ngược với mức đổi Kinh tế. Luật không đổi: mô phỏng cùng seed ra đúng kết quả cũ (+1 test) |
+| #33 | Chơi đơn: lưu ván đang chơi trên máy và nút chơi tiếp; nút lưu và rời ván trong cài đặt; màn kết thúc ghi lý do khi ván kết thúc sớm. Luật không đổi: mô phỏng cùng seed ra đúng kết quả cũ (+3 test) |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 

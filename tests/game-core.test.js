@@ -373,6 +373,70 @@ test('the last Convergence act depends on Tension and picks the matching ending'
   assert.equal(core.resolveEnding(war, core.advanceArc(war, wage).override).title, 'The Impeached');
 });
 
+test('a run that ends early says why', function () {
+  const broke = core.createInitialState(() => 0.5);
+  broke.bars.economicState = 5;
+  assert.equal(core.nextTurn(broke).end, true);
+  assert.equal(broke.endedBy, 'economy');
+
+  const revolt = core.createInitialState(() => 0.5);
+  revolt.bars.partyLoyalty = 5;
+  for (let turn = 1; turn <= 3; turn++) assert.equal(core.nextTurn(revolt).end, false);
+  assert.equal(core.nextTurn(revolt).end, true);
+  assert.equal(revolt.endedBy, 'party');
+
+  const toppled = core.createInitialState(() => 0.5);
+  toppled.activeArc = arcById('revolution');
+  toppled.bars.publicApproval = 0;
+  assert.equal(core.advanceArc(toppled, {}).end, true);
+  assert.equal(toppled.endedBy, 'revolution');
+
+  const full = core.createInitialState(() => 0.5, 20);
+  full.turn = 20;
+  full.bars.economicState = 5; // the last turn was played: the term was not cut short
+  assert.equal(core.nextTurn(full).end, true);
+  assert.equal(full.endedBy, null);
+});
+
+test('a saved run continues exactly where it stopped', function () {
+  const dice = seed => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  const play = (state, random, turns) => {
+    const seen = [];
+    for (let n = 0; n < turns; n++) {
+      const { card, topic } = core.drawCard(state, random);
+      seen.push(card.title, core.applyChoice(state, card.choices[n % 4], topic, false, card.title).applied);
+      core.nextTurn(state);
+    }
+    return seen;
+  };
+  const state = core.createInitialState(dice(7), 30);
+  play(state, dice(8), 5);
+  const view = { played: 60000, locked: [1, 3], topic: 'war', card: core.drawCard(state, dice(9)).card };
+  const saved = core.unpackRun(core.packRun(state, view));
+  assert.deepEqual(saved.view, view);
+  assert.deepEqual(play(saved.state, dice(10), 5), play(state, dice(10), 5));
+
+  // In a story arc the arc comes back with its acts and rules, and a confirmed choice stays confirmed.
+  const arc = core.createInitialState(dice(1));
+  arc.activeArc = arcById('the_scandal');
+  arc.activeArcActIndex = 2;
+  const pending = { isArc: true, effectiveChoice: { text: 'Go on', nextAct: 4 } };
+  const back = core.unpackRun(core.packRun(arc, { pending }));
+  assert.equal(back.state.activeArc, arcById('the_scandal'));
+  assert.deepEqual(core.advanceArc(back.state, back.view.pending.effectiveChoice), { act: 4 });
+});
+
+test('a missing, broken or older save is ignored', function () {
+  const state = core.createInitialState(() => 0.5);
+  const good = JSON.parse(core.packRun(state, { card: { choices: [{}] }, topic: 'war', locked: [] }));
+  assert.ok(core.unpackRun(JSON.stringify(good)));
+  const change = edit => { const copy = JSON.parse(JSON.stringify(good)); edit(copy); return JSON.stringify(copy); };
+  [null, '', 'null', '{}', '{"version":1', 'hello',
+    change(s => { s.version = 0; }), change(s => { delete s.state; }), change(s => { delete s.view.card; }),
+    change(s => { s.state.activeArc = 'no_such_arc'; }), change(s => { s.state.activeArc = 'legacy'; s.state.activeArcActIndex = 99; })
+  ].forEach(text => assert.equal(core.unpackRun(text), null, String(text).slice(0, 60)));
+});
+
 // ── Vietnamese (app/i18n.js + data/vi-*.js) ─────────────────────────────────
 
 const i18n = require('../app/i18n.js');
@@ -464,7 +528,8 @@ test('the solo rules messages and endings read in Vietnamese', function () {
   const ending = core.resolveEnding(core.createInitialState(() => 0.5), wage);
   assert.equal(i18n.t(ending.title), 'Kẻ hiếu chiến');
   // End-screen summary.
-  ['Your term is over', 'Remembered as', 'The station you leave behind', 'Turning Points', 'Story Arcs Met', 'Completed', 'Unfinished', 'No choice moved the bars this run.', 'No story arc this run.']
+  ['Continue your term', 'Starting a new term replaces it.', 'Save and leave', 'Turn 7 / 20', 'The economy collapsed and took your term with it.',
+    'Your own party voted you out of office.', 'The revolution drove you out of office.', 'Your term is over', 'Remembered as', 'The station you leave behind', 'Turning Points', 'Story Arcs Met', 'Completed', 'Unfinished', 'No choice moved the bars this run.', 'No story arc this run.']
     .forEach(text => assert.ok(i18n.has(text), text));
   assert.equal(i18n.t('Turn 12'), 'Lượt 12');
   assert.equal(i18n.t('ECONOMY · Budget'), i18n.t('ECONOMY') + ' · ' + i18n.t('Budget'));

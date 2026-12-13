@@ -46,6 +46,7 @@
       arcsCompleted: [], arcsTriggered: [],
       impeached: false,
       resigned: false,
+      endedBy: null, // why the term was cut short: 'economy', 'party' or 'revolution' (shown on the end screen)
       definingChoices: [],
       turningPoints: [],
       cardHistory: { environment: [], war: [], economy: [], civilrights: [], scandal: [] },
@@ -192,6 +193,7 @@
     }
     if (state.lowLoyaltyTurns >= 4) {
       state.impeached = true;
+      state.endedBy = 'party';
       notices.push('⚠ Party Revolt: your own party has voted you out.');
       return true;
     }
@@ -202,7 +204,7 @@
       state.approvalWarned = true;
       notices.push('⚠ Approval is collapsing: improve it this turn or face an Approval Crisis.');
     } else if (approvalCrisis) {
-      if (inRevolution) { state.impeached = true; return true; }
+      if (inRevolution) { state.impeached = true; state.endedBy = 'revolution'; return true; }
       state.approvalWarned = false;
       bars.publicApproval = 50;
       bars.economicState = clamp(bars.economicState - 25, 0, 100);
@@ -221,7 +223,7 @@
       state.economyWarned = true;
       notices.push('⚠ The economy is failing: improve it this turn or face an Economic Collapse.');
     } else if (economyCrisis) {
-      if (inRevolution) { state.impeached = true; return true; }
+      if (inRevolution) { state.impeached = true; state.endedBy = 'revolution'; return true; }
       state.economyWarned = false;
       bars.economicState = 50;
       bars.publicApproval = clamp(bars.publicApproval - 30, 0, 100);
@@ -267,7 +269,10 @@
     }
     state.energy = Math.min(100, state.energy + 1); // passive energy gain each turn, capped at 100
     if (state.turn >= state.maxTurns && !state.activeArc) return { end: true, notices };
-    if (state.bars.economicState <= 5) return { end: true, notices };
+    if (state.bars.economicState <= 5) {
+      state.endedBy = 'economy';
+      return { end: true, notices };
+    }
     state.turn++;
     if (checkFailSafes(state, notices)) return { end: true, notices };
     const arcStarted = checkArcTriggers(state, notices);
@@ -290,6 +295,7 @@
     // During the Revolution a collapse of Approval or the Economy is not rescued: you are removed.
     if (arc.id === 'revolution' && (state.bars.publicApproval <= 0 || state.bars.economicState <= 10)) {
       state.impeached = true;
+      state.endedBy = 'revolution';
       closeArc(state);
       return { end: true };
     }
@@ -432,6 +438,33 @@
     ];
   }
 
+  // ── Saving a run ─────────────────────────────────────────────────────────
+
+  // Raise this when the shape of the run state changes: older saves are then ignored.
+  const SAVE_VERSION = 1;
+
+  // The run as text. view is what the player has in front of them:
+  // { card, topic, locked } for a normal turn, { pending } once a choice is confirmed, {} in a story arc.
+  function packRun(state, view) {
+    const plain = Object.assign({}, state, { activeArc: state.activeArc && state.activeArc.id, cheatMode: false });
+    return JSON.stringify({ version: SAVE_VERSION, state: plain, view });
+  }
+
+  // Reads packRun's text back as { state, view }, or null when there is nothing that can be continued.
+  function unpackRun(text) {
+    try {
+      const { version, state, view } = JSON.parse(text);
+      if (version !== SAVE_VERSION) return null;
+      if (state.activeArc) {
+        state.activeArc = ARCS.find(arc => arc.id === state.activeArc);
+        if (!state.activeArc.acts[state.activeArcActIndex]) return null;
+      } else if (!view.pending && !view.card.choices.length) return null;
+      return { state, view };
+    } catch (error) {
+      return null; // nothing saved, or not a save
+    }
+  }
+
   root.TheOvalCore = {
     RUN_LENGTHS,
     RUN_TURNS,
@@ -447,6 +480,7 @@
     giftCard,
     moralAxes,
     nextTurn,
+    packRun,
     partyLock,
     pickEnding,
     resolveAct,
@@ -455,7 +489,8 @@
     scaleChoice,
     scaleDelta,
     topicLabel,
-    trackHiddenBehaviors
+    trackHiddenBehaviors,
+    unpackRun
   };
 
   if (typeof module !== 'undefined' && module.exports) {
