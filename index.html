@@ -34,6 +34,10 @@
             <h1 class="game-title">The Oval</h1>
             <p class="tagline">Every decision has a cost.</p>
             <p class="lead">You command a station at the edge of the sector. Each turn brings one hard call, and your choices decide how you will be remembered.</p>
+            <div id="resume" hidden>
+              <button type="button" class="btn primary" onclick="resumeGame()"><span>Continue your term</span> <small id="resume-turn"></small></button>
+              <p>Starting a new term replaces it.</p>
+            </div>
             <p class="label" id="length-label">Choose your term</p>
             <div class="length-row" role="group" aria-labelledby="length-label">
               <button type="button" class="length-btn" onclick="startGame('normal', 20)"><span><b>20</b> <span>turns</span></span><small>7–11 min</small></button>
@@ -164,6 +168,7 @@
           </div>
         </div>
         <button class="close-modal" onclick="closeSettings()">Return to Office</button>
+        <button type="button" class="btn" onclick="closeSettings(); restartGame()">Save and leave</button>
       </div>
     </div>
 
