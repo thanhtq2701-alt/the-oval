@@ -133,6 +133,7 @@ test('the end-screen summary keeps the three biggest applied changes in turn ord
   assert.deepEqual(summary.turningPoints.map(t => [t.turn, t.choice, t.size]), [[2, 'Big', 18], [4, 'Medium', 6], [6, 'Large', 16]]);
   assert.deepEqual(summary.turningPoints[0].applied, big);
   assert.equal(summary.turningPoints[0].topic, 'ECONOMY');
+  assert.equal(summary.turningPoints[2].authority, state.bars.stateAuthority); // State Control right after that choice
 
   state.arcsTriggered = ['revolution', 'the_scandal'];
   state.arcsCompleted = ['the_scandal'];
@@ -410,8 +411,21 @@ test('every first-game tip and its buttons have Vietnamese', function () {
     .forEach(text => assert.ok(i18n.has(text), text));
 });
 
-test('every card topic, gift and story arc has its own illustration, and the window follows the run', function () {
+test('an outcome that says the Economy gains or loses matches what the card does', function () {
+  const up = /Economy (rises|spikes|grows|gains)/;
+  const down = /Economy (falls|drops|pays)|(costs?|drains|hurts?) the Economy/;
+  const wrong = Object.values(content.CARDS).flat().flatMap(card => card.choices
+    .filter(c => (up.test(c.outcome) && c.eco < 0) || (down.test(c.outcome) && c.eco > 0)).map(c => card.title + ': ' + c.outcome));
+  assert.deepEqual(wrong, []);
+});
+
+test('every card topic, gift, story arc and ending has its own illustration, and the window follows the run', function () {
   const art = require('../app/oval-art.js');
+  const lazarus = core.resolveEnding(core.createInitialState(() => 0.5), { outcome: 'ENDING: The Lazarus Protocol. Energy core depleted.' });
+  content.ENDINGS.concat(lazarus).forEach(e => {
+    assert.ok(art.SEALS[e.id], e.id);
+    assert.doesNotMatch(art.endingSeal(e.id), /NaN|undefined/);
+  });
   Object.keys(content.CARDS).concat('gift', content.ARCS.map(a => a.id)).forEach(kind => {
     assert.ok(art.SCENES[kind], kind);
     assert.match(art.sceneArt(kind, 'Any title'), /^<svg [\s\S]*<\/svg>$/);
@@ -450,7 +464,7 @@ test('the solo rules messages and endings read in Vietnamese', function () {
   const ending = core.resolveEnding(core.createInitialState(() => 0.5), wage);
   assert.equal(i18n.t(ending.title), 'Kẻ hiếu chiến');
   // End-screen summary.
-  ['Turning Points', 'Story Arcs Met', 'Unfinished', 'No choice moved the bars this run.', 'No story arc this run.']
+  ['Your term is over', 'Remembered as', 'The station you leave behind', 'Turning Points', 'Story Arcs Met', 'Completed', 'Unfinished', 'No choice moved the bars this run.', 'No story arc this run.']
     .forEach(text => assert.ok(i18n.has(text), text));
   assert.equal(i18n.t('Turn 12'), 'Lượt 12');
   assert.equal(i18n.t('ECONOMY · Budget'), i18n.t('ECONOMY') + ' · ' + i18n.t('Budget'));

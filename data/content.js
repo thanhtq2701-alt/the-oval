@@ -85,7 +85,7 @@ const CARDS = {
             },
             {
               text: "Import Power — Buy beamed energy from a rival station.",
-              outcome: "Economy rises, but tension with rivals decreases.",
+              outcome: "The imported power costs the Economy, but tension with rivals eases.",
               tension: -3,
               eco: -7,
               party: 2,
@@ -139,7 +139,7 @@ const CARDS = {
             },
             {
               text: "Water Tax \u2014 Make it expensive to limit use.",
-              outcome: "Economy drops, but Party loyalty vanishes.",
+              outcome: "The Economy gains, but Party loyalty vanishes.",
               eco: 5,
               approval: -8,
               party: -7,
@@ -233,7 +233,7 @@ const CARDS = {
             },
             {
               text: "Pay a Ransom \u2014 Pay the rival to clean it.",
-              outcome: "Tension drops, but the Economy spikes.",
+              outcome: "Tension drops, but the ransom drains the Economy.",
               tension: -7,
               eco: -7,
               party: -2,
@@ -516,7 +516,7 @@ const CARDS = {
             },
             {
               text: "Incentivize — Give a tax break for clean-drive shuttles.",
-              outcome: "Green future, but the Economy rises.",
+              outcome: "Green future, but the tax break costs the Economy.",
               eco: -7,
               approval: 6,
               integrity: 6,
@@ -568,7 +568,7 @@ const CARDS = {
             },
             {
               text: "Export \u2014 Sell seeds to a starving rival.",
-              outcome: "Economy falls; Tension rises as they feel tricked.",
+              outcome: "The Economy gains; Tension rises as they feel tricked.",
               eco: 6,
               tension: 7,
               party: 2,
@@ -935,7 +935,7 @@ const CARDS = {
             },
             {
               text: "Sell Tech \u2014 Sell the chemicals to an ally.",
-              outcome: "Economy falls; allies control the rain.",
+              outcome: "The Economy gains; allies control the rain.",
               eco: 7,
               tension: 6,
               integrity: -7,
@@ -963,7 +963,7 @@ const CARDS = {
             },
             {
               text: "Robot Harvest \u2014 High cost, less damage.",
-              outcome: "Economy rises; technology is secured.",
+              outcome: "The robots cost the Economy; technology is secured.",
               eco: -6,
               party: 2,
               integrity: 6,
@@ -1082,7 +1082,7 @@ const CARDS = {
             },
             {
               text: "Subsidize Loans \u2014 Raise rates but pay the difference for citizens.",
-              outcome: "Everyone is happy, but the Colony Economy spikes.",
+              outcome: "Everyone is happy, but the subsidy drains the Economy.",
               approval: 6,
               eco: -9,
               party: 4,
@@ -1242,7 +1242,7 @@ const CARDS = {
             },
             {
               text: "Tax Credits \u2014 Keep wages low but give workers tax breaks.",
-              outcome: "Businesses are happy, but the Colony Economy rises.",
+              outcome: "Businesses are happy, but the lost taxes hurt the Economy.",
               eco: -7,
               party: 7,
               approval: 4,
@@ -1496,7 +1496,7 @@ const CARDS = {
             },
             {
               text: "Build Public — Use tax money to build state-owned habitat modules.",
-              outcome: "Long term fix, but the Economy rises immediately.",
+              outcome: "A long-term fix, but the Economy pays for it now.",
               eco: -9,
               approval: 7,
               integrity: 7,
@@ -1695,7 +1695,7 @@ const CARDS = {
           choices: [
             {
               text: "Sell It \u2014 Stop the bleeding and get the cash.",
-              outcome: "Economy falls, but ticket prices triple.",
+              outcome: "The Economy gains, but ticket prices triple.",
               eco: 8,
               approval: -9,
               party: 5,
@@ -1707,7 +1707,7 @@ const CARDS = {
             },
             {
               text: "Modernize — Keep it public but spend billions on fast maglev pods.",
-              outcome: "Approval and Integrity rise, but Economy spikes.",
+              outcome: "Approval and Integrity rise, but the Economy pays the bill.",
               approval: 8,
               eco: -9,
               integrity: 7,
@@ -3580,7 +3580,7 @@ const CARDS = {
             },
             {
               text: "Mental Health Fund \u2014 Veto the bill but fund more counseling centers.",
-              outcome: "High Empathy and Integrity, but the Economy rises.",
+              outcome: "High Empathy and Integrity, but the Economy pays for it.",
               eco: -7,
               approval: 5,
               integrity: 3,
@@ -4085,7 +4085,7 @@ const CARDS = {
             },
             {
               text: "Privatize — Sell the shuttles to a private firm to save money.",
-              outcome: "Economy falls, but fares will rise significantly.",
+              outcome: "The Economy gains, but fares will rise significantly.",
               eco: 8,
               approval: -9,
               party: 5,

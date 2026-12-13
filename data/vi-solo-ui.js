@@ -116,13 +116,16 @@
     'Integrity': 'Chính trực',
     'Turning Points': 'Bước ngoặt',
     'No choice moved the bars this run.': 'Ván này không lựa chọn nào làm thay đổi các chỉ số.',
+    'Your term is over': 'Nhiệm kỳ đã khép lại',
+    'Remembered as': 'Dấu ấn để lại',
+    'The station you leave behind': 'Trạm vũ trụ bạn để lại',
     'Story Arcs Met': 'Tuyến truyện đã gặp',
-    'Unfinished': 'chưa xong',
+    'Completed': 'Đã đi hết',
+    'Unfinished': 'Chưa xong',
     'No story arc this run.': 'Ván này chưa gặp tuyến truyện nào.',
     'Play Again': 'Chơi lại',
-    '💠 Mint Legacy NFT (demo)': '💠 Đúc NFT Di sản (demo)',
-    'Gallery': 'Kho lưu trữ',
-    '🐦 Share on X': '🐦 Chia sẻ lên X',
+    'Mint Legacy NFT (demo)': 'Đúc NFT Di sản (demo)',
+    'Share on X': 'Chia sẻ lên X',
     'CRITICAL FAILURE': 'SỰ CỐ NGHIÊM TRỌNG',
 
     // Ending titles (ids stay English for the anonymous counters)
@@ -139,10 +142,10 @@
     'The Survivor': 'Kẻ sống sót',
     'The Neutral': 'Người trung dung',
     'The Lazarus Protocol': 'Giao thức Lazarus',
-    'The World on Fire': 'Thế giới bốc cháy',
-    'Legacy of the Ultimatum': 'Di sản của tối hậu thư',
+    'The lights went out one by one.': 'Những ngọn đèn tắt dần, từng ngọn một.',
+    'Commander of a Silent Station': 'Chỉ huy của một trạm im lặng',
     'Healed the Divide': 'Hàn gắn chia rẽ',
-    'By de-escalating global tension before the brink, you secured a era of prosperity without firing a single shot.':
+    'By de-escalating global tension before the brink, you secured an era of prosperity without firing a single shot.':
       'Bằng cách hạ nhiệt căng thẳng trước bờ vực, bạn mở ra một kỷ nguyên thịnh vượng mà không cần bắn một phát súng nào.',
     'Energy core depleted': 'Lõi năng lượng cạn kiệt',
     'Energy core depleted. The space station has collapsed. Preparing to extract Legacy Data...': 'Lõi năng lượng cạn kiệt. Trạm vũ trụ đã sụp đổ. Đang chuẩn bị trích xuất Dữ liệu Di sản...',
@@ -156,7 +159,8 @@
 
     // Archives
     '← Return': '← Quay lại',
-    '🔓 The Oval Archives': '🔓 Kho lưu trữ The Oval',
+    'The Oval Archives': 'Kho lưu trữ The Oval',
+    'Every file gives part of the story away. Open one only when you want to know.': 'Hồ sơ nào cũng tiết lộ một phần câu chuyện. Chỉ mở khi bạn muốn biết trước.',
     'Trigger Condition:': 'Điều kiện kích hoạt:',
     'From turn 6: Interstellar Tension above 80% for 3 turns (or 98%)': 'Từ lượt 6: Căng thẳng liên sao trên 80% suốt 3 lượt (hoặc chạm 98%)',
     'Party Loyalty < 30%': 'Lòng trung thành của Đảng < 30%',
@@ -180,6 +184,7 @@
     [/^Endings \((\d+)\)$/, m => `Màn kết thúc (${m[1]})`],
     [/^Story Arcs \((\d+)\)$/, m => `Tuyến truyện (${m[1]})`],
     [/^Classified Decision Files \((\d+)\)$/, m => `Hồ sơ quyết định mật (${m[1]})`],
+    [/^(\d+) files$/, m => `${m[1]} hồ sơ`],
     [/^(\d+)-act arc$/, m => `Tuyến truyện ${m[1]} hồi`],
     [/^Act (\d+): (.+)$/, (m, t) => `Hồi ${m[1]}: ${t(m[2])}`]
   ]);
