@@ -46,7 +46,7 @@
       arcsCompleted: [], arcsTriggered: [],
       impeached: false,
       resigned: false,
-      endedBy: null, // why the term was cut short: 'economy', 'party' or 'revolution' (shown on the end screen)
+      endedBy: null, // why the term was cut short: 'energy', 'economy', 'party' or 'revolution'
       definingChoices: [],
       turningPoints: [],
       cardHistory: { environment: [], war: [], economy: [], civilrights: [], scandal: [] },
@@ -123,10 +123,6 @@
   // How much more each normal card moves the bars in a shorter run (balance_solo_1, tools/sim/oval.js):
   // with these, 20- and 30-turn runs see the story arcs and early endings about as often as 40 turns.
   const RUN_PACE = { 20: 1.7, 30: 1.25, 40: 1 };
-  const LAZARUS = {
-    text: 'CRITICAL FAILURE',
-    outcome: 'ENDING: The Lazarus Protocol. Energy core depleted. The space station has collapsed. Preparing to extract Legacy Data...'
-  };
   const APPLIED_KEYS = { approval: 'publicApproval', tension: 'internationalTension', eco: 'economicState', unrest: 'stateAuthority', party: 'partyLoyalty', energy: 'energy' };
 
   function topicLabel(topic) {
@@ -258,14 +254,14 @@
     return null;
   }
 
-  // Moves to the next turn. Returns { end, override, arcStarted, notices }:
-  // end = the run is over (override is the Lazarus ending when the Energy Core ran out).
+  // Moves to the next turn. Returns { end, arcStarted, notices }: end = the run is over.
   function nextTurn(state) {
     const notices = [];
     // Check depletion before the passive +1, otherwise an empty core was revived to 1.
     if (state.energy <= 0) {
       state.energy = 0;
-      return { end: true, override: LAZARUS, notices };
+      state.endedBy = 'energy';
+      return { end: true, notices };
     }
     state.energy = Math.min(100, state.energy + 1); // passive energy gain each turn, capped at 100
     if (state.turn >= state.maxTurns && !state.activeArc) return { end: true, notices };
@@ -390,7 +386,7 @@
     return ENDINGS[0];
   }
 
-  // The ending to show. The Convergence route and the Lazarus Protocol pass the choice that ended the run.
+  // The ending to show. The Convergence route passes the choice that ended the run.
   function resolveEnding(state, override) {
     let ending = pickEnding(state);
     // The peace branch has its own ending card; without this check its outcome
@@ -403,20 +399,10 @@
       if (canonical) {
         ending = Object.assign({}, canonical);
         if (scenarioLine) ending.narrative = `<b>${scenarioLine}</b><br><br>${ending.narrative}`;
-      } else {
-        // Only the Lazarus Protocol (an empty Energy Core) has no card in ENDINGS.
-        ending = {
-          id: 'lazarus',
-          title: rawTitle,
-          emoji: '⌛',
-          tagline: 'The lights went out one by one.',
-          narrative: scenarioLine,
-          profile: 'Commander of a Silent Station'
-        };
       }
     } else if (override && override.text === 'The Peacemaker Ending.') {
       ending = {
-        id: 'convergence_peace',
+        id: 'peacemaker',
         title: 'The Peacemaker',
         emoji: '🕊️',
         tagline: 'Healed the Divide',

@@ -219,13 +219,13 @@
     tyrant: { hue: 284, mark: c => `<path d="M-29 4Q0-22 29 4 0 30-29 4ZM-17-18-22-26M0-21V-31M17-18 22-26"/><circle cy="4" r="9" fill="${c}" fill-opacity=".35"/><circle cy="4" r="2.4" fill="${c}"/>` },
     martyr: { hue: 28, mark: c => `<path d="M1-29Q20-8 17 8 14 26 0 26-15 26-17 9-17-3-8-12-7-2-1-2-7-15 1-29Z" fill="${c}" fill-opacity=".3"/><path d="M0 25q-9-3-7-11 3-7 7-11 5 5 7 11 2 8-7 11Z" fill="${c}" stroke="none"/>` },
     populist: { hue: 326, mark: c => `<path d="M-28-7H-15L7-21V19L-15 6H-28Z" fill="${c}" fill-opacity=".35"/><path d="M-21 7-17 23H-9L-12 8M15-10q6 9 0 18M23-18q11 17 0 34"/>` },
+    bankrupt: { hue: 62, mark: c => `<path d="M-3-25A24 24 0 0 0-3 23L-9 9 0-2-10-11Z" fill="${c}" fill-opacity=".35"/><path d="M-3-25-10-11 0-2-9 9-3 23A24 24 0 0 0-3-25Z" transform="translate(9 5) rotate(9)" fill="${c}" fill-opacity=".35"/>` },
     statesman: { hue: 44, mark: c => `<path d="M-28-8 0-26 28-8Z" fill="${c}" fill-opacity=".35"/><path d="M-20-1V14M-7-1V14M7-1V14M20-1V14M-26 19H26M-31 26H31"/>` },
     technocrat: { hue: 208, mark: c => `<path d="M-22 24V10M-8 24V2M6 24V-5M20 24V-12" stroke-width="8" stroke-linecap="butt" stroke-opacity=".6"/><path d="M-27-3-8-13 6-18 23-28"/><circle cx="24" cy="-28" r="2.6" fill="${c}"/>` },
     survivor: { hue: 96, mark: c => `<path d="M-31 23-12-7-3 5 8-11 31 23Z" fill="${c}" fill-opacity=".3"/><path d="M8-11 3 3 9 11 5 23M8-12V-30L22-25 8-20"/>` },
     neutral: { hue: 194, mark: c => `<path d="M-15 7a15 15 0 0 1 30 0Z" fill="${c}" fill-opacity=".35"/><path d="M-32 7H32M-21 16H21M-10 25H10M0-16V-25M-17-9-24-16M17-9 24-16"/>` },
     lazarus: { hue: 2, mark: () => '<path d="M-13-18A23 23 0 1 0 13-18M0-31V-15"/><path d="M-40 2H-11L-5-8 4 13 10 2H40" stroke-width="2.4"/>' }
   };
-  SEALS.convergence_peace = SEALS.peacemaker;
 
   const sealOf = id => SEALS[id] || SEALS.neutral;
   const endingTone = id => `hsl(${sealOf(id).hue} 88% 76%)`;
