@@ -6679,6 +6679,7 @@ const CARDS = {
     // ═══════════════════════════════════════════════════════════
     // ENDINGS
     // ═══════════════════════════════════════════════════════════
+    // Checked in this order: the first ending that fits is the one the player gets.
     const ENDINGS = [
       { 
         id: 'impeached', title: 'The Impeached', emoji: '⚖️', check: gs => gs.impeached, 
@@ -6710,7 +6711,13 @@ const CARDS = {
         narrative: "You refused to engage in conflict, even when pressured by your own generals. While some called it weakness, you saved countless lives by keeping the colony out of harm's way. You retire with a clean conscience and a colony that has forgotten the sound of war.", 
         profile: 'The Humanitarian' 
       },
-      { 
+      {
+        id: 'lazarus', title: 'The Lazarus Protocol', emoji: '⌛', check: gs => gs.endedBy === 'energy',
+        tagline: 'The lights went out one by one.',
+        narrative: 'Energy core depleted. The space station has collapsed. Preparing to extract Legacy Data...',
+        profile: 'Commander of a Silent Station'
+      },
+      {
         id: 'tyrant', title: 'The Tyrant', emoji: '👁️', check: gs => gs.bars.stateAuthority > 80, 
         tagline: 'Rule with an iron fist.', 
         narrative: "You didn't lead the colony; you broke it to your will. By dismantling the Council and silencing dissent, you secured absolute control. You leave behind a colony that is orderly, terrified, and entirely yours, even after you've stepped down.", 
@@ -6728,7 +6735,13 @@ const CARDS = {
         narrative: 'You rode a wave of public anger into the highest office and never let go of the megaphone. By attacking the elites and rewarding your base, you changed the face of politics. You leave behind a fractured establishment and a loyal army of followers.', 
         profile: 'The Agitator' 
       },
-      { 
+      {
+        id: 'bankrupt', title: 'The Bankrupt', emoji: '💸', check: gs => gs.endedBy === 'economy',
+        tagline: 'Every decision had a cost. The bill came due.',
+        narrative: 'Payday came and the vault was empty. The docks shut first, then the markets, then the clinics, until no station in the sector would lend you a single credit. You leave behind unpaid bills and a people who will be settling your debts for a generation.',
+        profile: 'The One Who Left the Bill'
+      },
+      {
         id: 'statesman', title: 'The Statesman', emoji: '🏛️', check: gs => ['publicApproval', 'internationalTension', 'economicState', 'stateAuthority', 'partyLoyalty'].every(k => gs.bars[k] >= 35 && gs.bars[k] <= 70), 
         tagline: 'Dignity in every decree.', 
         narrative: "You governed with a level of prestige and intellectual honesty rarely seen in the modern era. By putting the office of Commander above your own ego, you restored faith in the government. You retire as the gold standard of leadership for future generations.", 

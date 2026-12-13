@@ -124,6 +124,8 @@
     'Your own party voted you out of office.': 'Chính Đảng của bạn đã bỏ phiếu phế truất bạn.',
     'The revolution drove you out of office.': 'Cuộc cách mạng đã lật đổ bạn.',
     'Remembered as': 'Dấu ấn để lại',
+    'New ending': 'Kết thúc mới',
+    'Reached': 'Đã đạt',
     'The station you leave behind': 'Trạm vũ trụ bạn để lại',
     'Story Arcs Met': 'Tuyến truyện đã gặp',
     'Completed': 'Đã đi hết',
@@ -132,7 +134,6 @@
     'Play Again': 'Chơi lại',
     'Mint Legacy NFT (demo)': 'Đúc NFT Di sản (demo)',
     'Share on X': 'Chia sẻ lên X',
-    'CRITICAL FAILURE': 'SỰ CỐ NGHIÊM TRỌNG',
 
     // Ending titles (ids stay English for the anonymous counters)
     'The Impeached': 'Kẻ bị phế truất',
@@ -143,6 +144,7 @@
     'The Tyrant': 'Bạo chúa',
     'The Martyr': 'Người tử vì đạo',
     'The Populist': 'Kẻ mị dân',
+    'The Bankrupt': 'Kẻ phá sản',
     'The Statesman': 'Chính khách',
     'The Technocrat': 'Nhà kỹ trị',
     'The Survivor': 'Kẻ sống sót',
@@ -188,7 +190,7 @@
     [/^Arc triggered: (.+)$/, (m, t) => `Tuyến truyện bắt đầu: ${t(m[1])}`],
     [/^Unknown code: (.*)$/, m => `Mã không hợp lệ: ${m[1]}`],
     [/^([A-Z ]+) · (.+)$/, (m, t) => `${t(m[1])} · ${t(m[2])}`],
-    [/^Endings \((\d+)\)$/, m => `Màn kết thúc (${m[1]})`],
+    [/^Endings reached: (\d+) \/ (\d+)$/, m => `Kết thúc đã đạt: ${m[1]} / ${m[2]}`],
     [/^Story Arcs \((\d+)\)$/, m => `Tuyến truyện (${m[1]})`],
     [/^Classified Decision Files \((\d+)\)$/, m => `Hồ sơ quyết định mật (${m[1]})`],
     [/^(\d+) files$/, m => `${m[1]} hồ sơ`],

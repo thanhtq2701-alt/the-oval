@@ -4,12 +4,14 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 
 ## Sắp có
 
-- **Chơi đơn:** ván đang chơi được lưu trên máy của bạn. Lỡ đóng tab hay điện thoại tự tải lại trang, bấm "Tiếp tục nhiệm kỳ" là chơi tiếp đúng chỗ cũ. (#33)
-- **Chơi đơn:** có nút "Lưu và về màn hình chính" trong phần cài đặt, nên có thể dừng giữa chừng. (#33)
-- **Chơi đơn:** ván kết thúc sớm thì màn kết thúc nói rõ lý do: kinh tế sụp đổ, Đảng phế truất hay cách mạng lật đổ. (#33)
+- **Chơi đơn:** bộ sưu tập kết thúc. Kho lưu trữ làm sáng huy hiệu của những kết thúc bạn đã đạt và đếm cho bạn, ví dụ 4 / 14. (#34)
+- **Chơi đơn:** kết thúc mới "Kẻ phá sản", dành cho nhiệm kỳ khép lại vì kinh tế sụp đổ. (#34)
 
 ## 13/12/2026
 
+- **Chơi đơn:** ván đang chơi được lưu trên máy của bạn. Lỡ đóng tab hay điện thoại tự tải lại trang, bấm "Tiếp tục nhiệm kỳ" là chơi tiếp đúng chỗ cũ. (#33)
+- **Chơi đơn:** có nút "Lưu và về màn hình chính" trong phần cài đặt, nên có thể dừng giữa chừng. (#33)
+- **Chơi đơn:** ván kết thúc sớm thì màn kết thúc nói rõ lý do: kinh tế sụp đổ, Đảng phế truất hay cách mạng lật đổ. (#33)
 - **Chơi đơn:** màn kết thúc mới. Bạn nhìn lại trạm của mình qua cửa sổ khoang chỉ huy lần cuối, và mỗi kết thúc có huy hiệu riêng. (#32)
 - **Chơi đơn:** cuối ván xem được hồ sơ đạo đức, tình trạng trạm lúc rời ghế, ba bước ngoặt và các tuyến truyện đã gặp. (#32)
 - **Chơi đơn:** kho lưu trữ xếp gọn theo mục và che nội dung tới khi bạn mở, nên không lo bị lộ trước kết thúc. (#32)

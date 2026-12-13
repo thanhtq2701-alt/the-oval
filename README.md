@@ -27,7 +27,7 @@ A run lasts 20, 30 or 40 decisions (pick the length on the title screen, which a
 * 🤝 **Party Loyalty:** how firmly your own party stands behind you.
 * ⚡ **Energy Core:** spent or restored by choices, +1 every turn, flashes red below 25.
 
-Hidden traits (Empathy, Integrity, Courage, Ideology) build your Moral Profile. Four story arcs (Convergence Route, The Scandal, The Revolution, The Permanent Record) can take over the run, and it ends in one of 12 endings.
+Hidden traits (Empathy, Integrity, Courage, Ideology) build your Moral Profile. Four story arcs (Convergence Route, The Scandal, The Revolution, The Permanent Record) can take over the run, and it ends in one of 14 endings. The Archives light up the ones you have reached.
 
 ### ⚠️ The Lazarus Protocol
 If your Energy Core hits zero, the station collapses and the run ends at once with **The Lazarus Protocol** ending. Keep an eye on Energy as well as the five bars.

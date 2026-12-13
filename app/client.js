@@ -402,7 +402,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       if (step.notices.some(n => n.startsWith('⚠'))) tip('solo-crisis');
       if (step.end) {
         updateHUD(false);
-        showEndScreen(step.override);
+        showEndScreen();
         return;
       }
       if (step.arcStarted) showArcTriggerOverlay(step.arcStarted.name);
@@ -460,6 +460,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     // ═══════════════════════════════════════════════════════════
     const BAR_NAMES = { approval: 'Approval', tension: 'Tension', eco: 'Economic', unrest: 'Control', party: 'Loyalty', energy: 'Energy' };
 
+    // Said on the end screen when the term was cut short (The Lazarus Protocol tells its own story).
     const END_REASONS = {
       economy: 'The economy collapsed and took your term with it.',
       party: 'Your own party voted you out of office.',
@@ -478,6 +479,8 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       document.getElementById('app').style.display = 'none';
       window.scrollTo(0, 0);
       const ending = TheOvalCore.resolveEnding(gs, choiceOverride);
+      const firstTime = rememberEnding(ending.id);
+      const reason = END_REASONS[gs.endedBy];
       sendStat({ event: 'oval_end', ending: ending.title, turn: gs.turn, minutes: (Date.now() - runStartedAt) / 60000 });
       const axes = TheOvalCore.moralAxes(gs);
       const summary = TheOvalCore.runSummary(gs);
@@ -515,8 +518,8 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
         <section class="hero end-hero" style="--tone: ${tone}">
           <div class="end-copy">
             <p class="eyebrow"><span>Your term is over</span> · <span>Turn ${gs.turn}</span> <span>/ ${gs.maxTurns}</span></p>
-            ${gs.endedBy ? `<p class="end-reason">${END_REASONS[gs.endedBy]}</p>` : ''}
-            <div class="end-seal">${Art ? Art.endingSeal(ending.id) : ending.emoji}</div>
+            ${reason ? `<p class="end-reason">${reason}</p>` : ''}
+            <div class="end-seal">${Art ? Art.endingSeal(ending.id) : ending.emoji}${firstTime ? '<span class="new-ending">New ending</span>' : ''}</div>
             <h1 id="end-title" tabindex="-1" class="end-title">${ending.title}</h1>
             <p class="end-tagline">${ending.tagline}</p>
             <p class="end-narrative">${ending.narrative}</p>
@@ -525,6 +528,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
               <button type="button" class="btn primary" onclick="restartGame()">Play Again</button>
               <button type="button" class="btn" onclick="showGallery()">Archives</button>
             </div>
+            <p class="found">${endingsFound()}</p>
           </div>
           <div class="hero-art">${Art ? Art.windowScene(Object.assign(Art.windowState(gs), { tone })) : ''}</div>
         </section>
@@ -555,6 +559,28 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     // ═══════════════════════════════════════════════════════════
     // ARCHIVES
     // ═══════════════════════════════════════════════════════════
+    // The ids of the endings this player has reached stay in this browser (listed in feedback.html#privacy).
+    const ENDINGS_KEY = 'oval.endings';
+
+    function reachedEndings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(ENDINGS_KEY)) || [];
+        return ENDINGS.map(e => e.id).filter(id => saved.includes(id));
+      } catch (error) {
+        return [];
+      }
+    }
+
+    // True when the ending is new to this player.
+    function rememberEnding(id) {
+      const reached = reachedEndings();
+      if (reached.includes(id)) return false;
+      try { localStorage.setItem(ENDINGS_KEY, JSON.stringify(reached.concat(id))); } catch (error) { return false; }
+      return true;
+    }
+
+    const endingsFound = () => `Endings reached: ${reachedEndings().length} / ${ENDINGS.length}`;
+
     const ARC_TRIGGERS = {
       convergence_route: 'From turn 6: Interstellar Tension above 80% for 3 turns (or 98%)',
       the_scandal: 'Party Loyalty &lt; 30%',
@@ -571,6 +597,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       archivesFrom = end.style.display === 'block' ? 'end-screen' : 'app';
       document.getElementById(archivesFrom).style.display = 'none';
 
+      const reached = reachedEndings();
       const open = gs.fullUnlock ? ' open' : ''; // the console's "Decrypt All Files"
       const entry = (title, body, choices) => `
             <details class="entry"${open}><summary>${title}</summary>
@@ -589,9 +616,9 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
         </header>
         <div class="archive-main">
         <p class="lead">Every file gives part of the story away. Open one only when you want to know.</p>
-        <details class="archive" open><summary><h2>Endings (${ENDINGS.length})</h2></summary>
+        <details class="archive" open><summary><h2>${endingsFound()}</h2></summary>
           <div class="endings">${ENDINGS.map(e => `
-            <details class="ending" style="--tone: ${Art ? Art.endingTone(e.id) : ''}"${open}><summary>${Art ? Art.endingSeal(e.id) : e.emoji}<span>${e.title}</span></summary>
+            <details class="ending${reached.includes(e.id) ? ' reached' : ''}" style="--tone: ${Art ? Art.endingTone(e.id) : ''}"${open}><summary>${Art ? Art.endingSeal(e.id) : e.emoji}<span>${e.title}</span>${reached.includes(e.id) ? '<small>Reached</small>' : ''}</summary>
               <div class="ending-text">
                 <p class="end-tagline">${e.tagline}</p>
                 <p>${e.narrative}</p>
@@ -708,7 +735,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       document.getElementById('app').style.display = 'block';
       document.getElementById('title-screen').style.display = 'flex';
       window.scrollTo(0, 0);
-      offerSavedRun();
+      refreshTitle();
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -732,17 +759,20 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       try { localStorage.removeItem(SAVE_KEY); } catch (error) { /* nothing was saved */ }
     }
 
-    // Shows or hides "Continue your term" on the title screen.
-    function offerSavedRun() {
+    // The title screen shows what this player left here: a run to continue and the endings reached.
+    function refreshTitle() {
       const run = loadRun();
       document.getElementById('resume').hidden = !run;
       document.getElementById('title-screen').classList.toggle('has-run', !!run);
       if (run) document.getElementById('resume-turn').textContent = `Turn ${run.state.turn} / ${run.state.maxTurns}`;
+      const found = document.getElementById('endings-found');
+      found.hidden = !reachedEndings().length;
+      found.textContent = endingsFound();
     }
 
     function resumeGame() {
       const run = loadRun();
-      if (!run) return offerSavedRun();
+      if (!run) return refreshTitle();
       const { pending, card, topic, locked, played } = run.view;
       gs = run.state;
       runStartedAt = Date.now() - played;
@@ -790,7 +820,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     }
 
     initState();
-    offerSavedRun();
+    refreshTitle();
     if (Art) {
       document.querySelectorAll('[data-emblem]').forEach(el => { el.innerHTML = Art.emblem(); });
       document.getElementById('title-window').innerHTML = Art.windowScene({ hostile: 2, traders: 3, lights: 48, lamps: 10 });

@@ -87,7 +87,7 @@ test('extracted game content retains the expected cards, story arcs, and endings
   assert.equal(cardCount, 100);
   assert.equal(content.ARCS.length, 4);
   assert.equal(actCount, 70);
-  assert.equal(content.ENDINGS.length, 12);
+  assert.equal(content.ENDINGS.length, 14);
 });
 
 test('root web entry point references existing organized assets', function () {
@@ -231,7 +231,8 @@ test('the Energy Core is checked before the passive +1: empty means The Lazarus 
   const step = core.nextTurn(empty);
   assert.equal(step.end, true);
   assert.equal(empty.energy, 0);
-  assert.equal(core.resolveEnding(empty, step.override).title, 'The Lazarus Protocol');
+  empty.bars.stateAuthority = 95; // even a tyrant's station goes dark
+  assert.equal(core.resolveEnding(empty).title, 'The Lazarus Protocol');
 
   const nearlyFull = core.createInitialState(() => 0.5);
   nearlyFull.energy = 99;
@@ -398,6 +399,26 @@ test('a run that ends early says why', function () {
   assert.equal(full.endedBy, null);
 });
 
+test('an economic collapse ends as The Bankrupt only where the old ending praised the term', function () {
+  const endingOf = (bars, endedBy) => {
+    const state = core.createInitialState(() => 0.5);
+    Object.assign(state.bars, { economicState: 4 }, bars);
+    state.endedBy = endedBy;
+    return core.resolveEnding(state).title;
+  };
+  const CASES = [
+    [{ publicApproval: 50 }, 'The Neutral', 'The Bankrupt'],
+    [{ publicApproval: 20 }, 'The Survivor', 'The Bankrupt'],
+    [{ publicApproval: 80 }, 'The Populist', 'The Populist'],
+    [{ publicApproval: 80, partyLoyalty: 10 }, 'The Martyr', 'The Martyr'],
+    [{ stateAuthority: 90 }, 'The Tyrant', 'The Tyrant']
+  ];
+  CASES.forEach(([bars, otherwise, collapsed]) => {
+    assert.equal(endingOf(bars, null), otherwise);
+    assert.equal(endingOf(bars, 'economy'), collapsed);
+  });
+});
+
 test('a saved run continues exactly where it stopped', function () {
   const dice = seed => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
   const play = (state, random, turns) => {
@@ -485,8 +506,7 @@ test('an outcome that says the Economy gains or loses matches what the card does
 
 test('every card topic, gift, story arc and ending has its own illustration, and the window follows the run', function () {
   const art = require('../app/oval-art.js');
-  const lazarus = core.resolveEnding(core.createInitialState(() => 0.5), { outcome: 'ENDING: The Lazarus Protocol. Energy core depleted.' });
-  content.ENDINGS.concat(lazarus).forEach(e => {
+  content.ENDINGS.forEach(e => {
     assert.ok(art.SEALS[e.id], e.id);
     assert.doesNotMatch(art.endingSeal(e.id), /NaN|undefined/);
   });
@@ -529,7 +549,7 @@ test('the solo rules messages and endings read in Vietnamese', function () {
   assert.equal(i18n.t(ending.title), 'Kẻ hiếu chiến');
   // End-screen summary.
   ['Continue your term', 'Starting a new term replaces it.', 'Save and leave', 'Turn 7 / 20', 'The economy collapsed and took your term with it.',
-    'Your own party voted you out of office.', 'The revolution drove you out of office.', 'Your term is over', 'Remembered as', 'The station you leave behind', 'Turning Points', 'Story Arcs Met', 'Completed', 'Unfinished', 'No choice moved the bars this run.', 'No story arc this run.']
+    'Your own party voted you out of office.', 'The revolution drove you out of office.', 'Your term is over', 'Remembered as', 'New ending', 'Reached', 'Endings reached: 3 / 14', 'The station you leave behind', 'Turning Points', 'Story Arcs Met', 'Completed', 'Unfinished', 'No choice moved the bars this run.', 'No story arc this run.']
     .forEach(text => assert.ok(i18n.has(text), text));
   assert.equal(i18n.t('Turn 12'), 'Lượt 12');
   assert.equal(i18n.t('ECONOMY · Budget'), i18n.t('ECONOMY') + ' · ' + i18n.t('Budget'));

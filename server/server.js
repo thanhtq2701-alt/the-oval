@@ -30,7 +30,7 @@ const FEEDBACK_LENGTH = 500;
 const FEEDBACK_GAP_MS = 30 * 1000;  // per sender, checked in memory only
 const FEEDBACK_GAMES = ['oval', 'fleet', 'other'];
 // Endings the solo story can report; anything else is counted as "Other".
-const OVAL_ENDINGS = new Set(ENDINGS.map(e => e.title).concat(['The Lazarus Protocol']));
+const OVAL_ENDINGS = new Set(ENDINGS.map(e => e.title));
 const PUBLIC_DIRS = ['app', 'data', 'web'];
 const PUBLIC_FILES = ['index.html', 'world.html', 'feedback.html'];
 const TYPES = {
