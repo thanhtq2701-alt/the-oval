@@ -4,12 +4,17 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 
 ## Sắp có
 
-- **Chơi đơn:** giao diện mới cho màn hình chính và lúc chơi: bạn ngồi trong khoang chỉ huy, và cảnh ngoài cửa sổ đổi theo tình hình. Căng thẳng tăng thì tàu địch kéo tới, hết năng lượng thì đèn tắt dần. (#31)
-- **Chơi đơn:** mỗi chủ đề và mỗi tuyến truyện có tranh minh họa riêng. (#31)
-- **Chơi đơn:** đọc được cả bốn lựa chọn cùng lúc, không phải lật từng lá; chọn xong thì thấy ngay chỉ số nào tăng, chỉ số nào giảm. (#31)
+- **Chơi đơn:** màn kết thúc mới. Bạn nhìn lại trạm của mình qua cửa sổ khoang chỉ huy lần cuối, và mỗi kết thúc có huy hiệu riêng. (#32)
+- **Chơi đơn:** cuối ván xem được hồ sơ đạo đức, tình trạng trạm lúc rời ghế, ba bước ngoặt và các tuyến truyện đã gặp. (#32)
+- **Chơi đơn:** kho lưu trữ xếp gọn theo mục và che nội dung tới khi bạn mở, nên không lo bị lộ trước kết thúc. (#32)
+- **Chơi đơn:** trên điện thoại, nút "Tiếp tục" luôn hiện đủ sau mỗi lựa chọn, không còn bị khuất dưới đáy màn hình. (#32)
+- **Chơi đơn:** sửa 14 câu kết quả nói ngược với con số, ví dụ ghi Kinh tế tăng trong khi Kinh tế giảm. (#32)
 
 ## 12/12/2026
 
+- **Chơi đơn:** giao diện mới cho màn hình chính và lúc chơi: bạn ngồi trong khoang chỉ huy, và cảnh ngoài cửa sổ đổi theo tình hình. Căng thẳng tăng thì tàu địch kéo tới, hết năng lượng thì đèn tắt dần. (#31)
+- **Chơi đơn:** mỗi chủ đề và mỗi tuyến truyện có tranh minh họa riêng. (#31)
+- **Chơi đơn:** đọc được cả bốn lựa chọn cùng lúc, không phải lật từng lá; chọn xong thì thấy ngay chỉ số nào tăng, chỉ số nào giảm. (#31)
 - **Cả hai chế độ:** The Oval là một công trình của Thanh's City (Công viên giải trí). Cuối trang có biển dẫn về thành phố và link sang Cờ Chill, Khoa học 12, Quote Sim, Dual Face. (#29)
 
 ## 07/12/2026

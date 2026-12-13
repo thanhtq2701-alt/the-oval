@@ -1,7 +1,8 @@
 // Solo story illustrations, generated as inline SVG strings (no image files).
 // windowScene(state) is the view from the Oval's command deck and follows the run: rival warships
 // gather as Tension rises, freighters come with the Economy, city lights with Approval, and the
-// deck lamps go out with the Energy Core. sceneArt(kind, title) illustrates a card topic or arc.
+// deck lamps go out with the Energy Core. sceneArt(kind, title) illustrates a card topic or arc,
+// endingSeal(id) is the mark of an ending.
 // Everything is drawn from the arguments, never from Math.random, so the rules stay reproducible.
 (function (root) {
   let uid = 0;
@@ -50,6 +51,7 @@
     const id = 'ow' + (++uid);
     const rand = seeded('the-oval');
     const alarm = view.lamps < 3;
+    const glow = view.tone || '#7cf4ff'; // an ending tints the last view with its own color
     const red = view.hostile / 6;
     const HOSTILE = [[452, 92, .62, -1], [522, 136, .5, -1], [398, 138, .42, -1], [548, 82, .38, -1], [470, 168, .36, -1], [356, 84, .34, -1]];
     const TRADERS = [[150, 190, .62, 1], [226, 136, .46, 1], [96, 136, .38, 1], [276, 204, .4, 1]];
@@ -62,7 +64,7 @@
         <clipPath id="${id}c"><ellipse cx="320" cy="208" rx="296" ry="186"/></clipPath>
         <radialGradient id="${id}s" cx="62%" cy="30%" r="80%"><stop offset="0" stop-color="hsl(${222 + red * 118} 55% ${f(17 + red * 4)}%)"/><stop offset="1" stop-color="#04060c"/></radialGradient>
         <radialGradient id="${id}p" cx="42%" cy="6%" r="82%"><stop offset="0" stop-color="#4bb7c4"/><stop offset=".35" stop-color="#1d5d72"/><stop offset="1" stop-color="#071421"/></radialGradient>
-        <radialGradient id="${id}n"><stop offset="0" stop-color="hsl(${262 + red * 90} 80% 62%)" stop-opacity=".34"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <radialGradient id="${id}n"><stop offset="0" stop-color="${view.tone || `hsl(${262 + red * 90} 80% 62%)`}" stop-opacity=".34"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
         <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33415f"/><stop offset=".5" stop-color="#141c30"/><stop offset="1" stop-color="#26324d"/></linearGradient>
       </defs>
       <rect width="640" height="480" fill="#080c17"/>
@@ -71,7 +73,7 @@
         <ellipse cx="440" cy="130" rx="250" ry="120" fill="url(#${id}n)"/>
         ${stars(seeded('oval-stars'), 110, 640, 330)}
         <circle cx="120" cy="84" r="24" fill="#8c9cbb"/><circle cx="130" cy="78" r="23" fill="#0b1120" opacity=".72"/>
-        <ellipse cx="300" cy="474" rx="330" ry="226" fill="#7cf4ff" opacity=".12"/>
+        <ellipse cx="300" cy="474" rx="330" ry="226" fill="${glow}" opacity=".16"/>
         <ellipse cx="300" cy="474" rx="316" ry="214" fill="url(#${id}p)"/>
         <path d="M120 318q80-34 150-20t170-12M86 352q120-22 210-4t230-14" fill="none" stroke="#a6f8ff" stroke-width="5" stroke-linecap="round" opacity=".1"/>
         ${city}
@@ -205,6 +207,38 @@
       <rect width="800" height="260" fill="url(#${id})"/>${stars(rand, 46, 800, 170)}${scene.draw(rand, color)}</svg>`;
   }
 
+  // ── Seals of the endings ─────────────────────────────────────────────────
+
+  // The color of each ending and its mark, drawn around 0,0 in lines of the color c.
+  const SEALS = {
+    impeached: { hue: 345, mark: c => `<path d="M0-24V21M-13 23H13M-25-5 25-20"/><path d="M-25-5-34 12q9 8 18 0ZM25-20 16-3q9 8 18 0Z" fill="${c}" fill-opacity=".35"/>` },
+    resigned: { hue: 258, mark: c => `<path d="M-15 24V-25H17V24M-32 24H-15M17 24H32"/><path d="M-15-25 5-17V31L-15 24Z" fill="${c}" fill-opacity=".4"/><circle cx="0" cy="6" r="1.4" fill="${c}"/>` },
+    warmonger: { hue: 12, mark: () => '<path d="M-22-24 15 13M22-24-15 13M7 21 23 5M-7 21-23 5"/><path d="M16 14 24 22M-16 14-24 22" stroke-width="6"/>' },
+    peacemaker: { hue: 178, mark: c => `<path d="M-32 13C-21 7-14 2-8-4-15-12-17-21-14-31-1-28 9-19 13-9 15-14 22-15 25-10L32-7 25-4C24 10 13 20-2 20-11 20-17 17-21 12Z" fill="${c}" fill-opacity=".3"/><circle cx="20" cy="-9" r="1.4" fill="${c}" stroke="none"/>` },
+    pacifist: { hue: 138, mark: c => `<path d="M-27 21Q6 14 22-24"/>${[[-17, 9, 62], [-9, 23, 8], [-2, 0, 58], [8, 13, -8], [9, -14, 48], [21, -2, -28]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="9.5" ry="4.4" transform="rotate(${a} ${x} ${y})" fill="${c}" fill-opacity=".4"/>`).join('')}` },
+    tyrant: { hue: 284, mark: c => `<path d="M-29 4Q0-22 29 4 0 30-29 4ZM-17-18-22-26M0-21V-31M17-18 22-26"/><circle cy="4" r="9" fill="${c}" fill-opacity=".35"/><circle cy="4" r="2.4" fill="${c}"/>` },
+    martyr: { hue: 28, mark: c => `<path d="M1-29Q20-8 17 8 14 26 0 26-15 26-17 9-17-3-8-12-7-2-1-2-7-15 1-29Z" fill="${c}" fill-opacity=".3"/><path d="M0 25q-9-3-7-11 3-7 7-11 5 5 7 11 2 8-7 11Z" fill="${c}" stroke="none"/>` },
+    populist: { hue: 326, mark: c => `<path d="M-28-7H-15L7-21V19L-15 6H-28Z" fill="${c}" fill-opacity=".35"/><path d="M-21 7-17 23H-9L-12 8M15-10q6 9 0 18M23-18q11 17 0 34"/>` },
+    statesman: { hue: 44, mark: c => `<path d="M-28-8 0-26 28-8Z" fill="${c}" fill-opacity=".35"/><path d="M-20-1V14M-7-1V14M7-1V14M20-1V14M-26 19H26M-31 26H31"/>` },
+    technocrat: { hue: 208, mark: c => `<path d="M-22 24V10M-8 24V2M6 24V-5M20 24V-12" stroke-width="8" stroke-linecap="butt" stroke-opacity=".6"/><path d="M-27-3-8-13 6-18 23-28"/><circle cx="24" cy="-28" r="2.6" fill="${c}"/>` },
+    survivor: { hue: 96, mark: c => `<path d="M-31 23-12-7-3 5 8-11 31 23Z" fill="${c}" fill-opacity=".3"/><path d="M8-11 3 3 9 11 5 23M8-12V-30L22-25 8-20"/>` },
+    neutral: { hue: 194, mark: c => `<path d="M-15 7a15 15 0 0 1 30 0Z" fill="${c}" fill-opacity=".35"/><path d="M-32 7H32M-21 16H21M-10 25H10M0-16V-25M-17-9-24-16M17-9 24-16"/>` },
+    lazarus: { hue: 2, mark: () => '<path d="M-13-18A23 23 0 1 0 13-18M0-31V-15"/><path d="M-40 2H-11L-5-8 4 13 10 2H40" stroke-width="2.4"/>' }
+  };
+  SEALS.convergence_peace = SEALS.peacemaker;
+
+  const sealOf = id => SEALS[id] || SEALS.neutral;
+  const endingTone = id => `hsl(${sealOf(id).hue} 88% 76%)`;
+
+  function endingSeal(id) {
+    const seal = sealOf(id), c = endingTone(id), gid = 'os' + (++uid);
+    return `<svg class="seal" viewBox="0 0 140 104" aria-hidden="true" focusable="false">
+      <defs><radialGradient id="${gid}" cx="50%" cy="30%" r="78%"><stop offset="0" stop-color="hsl(${seal.hue} 50% 30%)"/><stop offset="1" stop-color="hsl(${seal.hue} 55% 8%)"/></radialGradient></defs>
+      <ellipse cx="70" cy="52" rx="67" ry="49" fill="url(#${gid})" stroke="${c}" stroke-width="3"/>
+      <ellipse cx="70" cy="52" rx="60" ry="42.5" fill="none" stroke="${c}" stroke-width="1.8" stroke-dasharray=".1 6" stroke-linecap="round" opacity=".7"/>
+      <g transform="translate(70 52)" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${seal.mark(c)}</g></svg>`;
+  }
+
   // The mark of the Oval: the window, the horizon and the command star.
   function emblem() {
     return `<svg class="emblem" viewBox="0 0 48 32" aria-hidden="true" focusable="false">
@@ -213,7 +247,7 @@
       <path d="M24 5l1.9 5.1L31 12l-5.1 1.9L24 19l-1.9-5.1L17 12l5.1-1.9Z" fill="#ffd166"/></svg>`;
   }
 
-  const api = { windowState, windowScene, sceneArt, emblem, SCENES };
+  const api = { windowState, windowScene, sceneArt, endingSeal, endingTone, emblem, SCENES, SEALS };
   root.TheOvalArt = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : this));

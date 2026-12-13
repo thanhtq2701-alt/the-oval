@@ -153,7 +153,8 @@
     if (!isArc) state.arcTriggerCounts[topic]++;
     state.definingChoices.push({ topic: topicLabel(topic), card: cardTitle, choice: choice.text });
     if (state.definingChoices.length > 8) state.definingChoices.shift();
-    trackTurningPoint(state, { turn: state.turn, topic: topicLabel(topic), card: cardTitle, choice: choice.text, applied });
+    // authority lets the end screen judge a change of State Control the way the turn itself did.
+    trackTurningPoint(state, { turn: state.turn, topic: topicLabel(topic), card: cardTitle, choice: choice.text, applied, authority: state.bars.stateAuthority });
     return { effective, applied };
   }
 
@@ -397,13 +398,14 @@
         ending = Object.assign({}, canonical);
         if (scenarioLine) ending.narrative = `<b>${scenarioLine}</b><br><br>${ending.narrative}`;
       } else {
+        // Only the Lazarus Protocol (an empty Energy Core) has no card in ENDINGS.
         ending = {
-          id: 'convergence',
+          id: 'lazarus',
           title: rawTitle,
-          emoji: rawTitle.includes('Warmonger') ? '⚔️' : rawTitle.includes('Peacemaker') ? '🕊️' : rawTitle.includes('Pacifist') ? '☮️' : '⌛',
-          tagline: 'The World on Fire',
+          emoji: '⌛',
+          tagline: 'The lights went out one by one.',
           narrative: scenarioLine,
-          profile: 'Legacy of the Ultimatum'
+          profile: 'Commander of a Silent Station'
         };
       }
     } else if (override && override.text === 'The Peacemaker Ending.') {
@@ -412,7 +414,7 @@
         title: 'The Peacemaker',
         emoji: '🕊️',
         tagline: 'Healed the Divide',
-        narrative: 'By de-escalating global tension before the brink, you secured a era of prosperity without firing a single shot.',
+        narrative: 'By de-escalating global tension before the brink, you secured an era of prosperity without firing a single shot.',
         profile: 'The Architect of Peace'
       };
     }

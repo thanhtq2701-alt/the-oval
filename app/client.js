@@ -122,7 +122,6 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     // GAME STATE
     // ═══════════════════════════════════════════════════════════
     let gs;
-    let galleryLastScreen = 'title-screen';
     let awaitingContinue = false;
     let pendingAdvance = null;
 
@@ -137,6 +136,15 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     // ═══════════════════════════════════════════════════════════
     const clamp = TheOvalCore.clamp;
 
+    const BAR_KEYS = { approval: 'publicApproval', tension: 'internationalTension', eco: 'economicState', unrest: 'stateAuthority', party: 'partyLoyalty' };
+
+    // A bar's value and whether it is in its danger zone.
+    function readBar(k) {
+      const value = clamp(k === 'energy' ? gs.energy : gs.bars[BAR_KEYS[k]], 0, 100);
+      const danger = (k === 'tension' || k === 'unrest') ? value > 80 : value < (k === 'party' ? 20 : 25);
+      return { value, danger };
+    }
+
     function updateHUD(animate) {
       const td = document.getElementById('turn-display');
       td.textContent = gs.turn;
@@ -144,23 +152,12 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       document.getElementById('turn-total').textContent = ' / ' + gs.maxTurns;
       document.getElementById('progress-fill').style.width = ((gs.turn - 1) / gs.maxTurns * 100) + '%';
 
-      const mapKeys = { approval: 'publicApproval', tension: 'internationalTension', eco: 'economicState', unrest: 'stateAuthority', party: 'partyLoyalty' };
-      ['approval', 'tension', 'eco', 'unrest', 'party'].forEach(k => {
-        const stateKey = mapKeys[k];
-        const v = clamp(gs.bars[stateKey], 0, 100);
-        document.getElementById('val-' + k).textContent = v;
-        document.getElementById('bar-' + k).style.width = v + '%';
-        const row = document.getElementById('brow-' + k);
-        const danger = (k === 'approval' && v < 25) || (k === 'tension' && v > 80) || (k === 'eco' && v < 25) || (k === 'unrest' && v > 80) || (k === 'party' && v < 20);
-        row.classList.toggle('danger', danger);
+      Object.keys(BAR_LABELS).forEach(k => {
+        const { value, danger } = readBar(k);
+        document.getElementById('val-' + k).textContent = value;
+        document.getElementById('bar-' + k).style.width = value + '%';
+        document.getElementById('brow-' + k).classList.toggle('danger', danger);
       });
-      if (gs.energy !== undefined) {
-        document.getElementById('val-energy').textContent = gs.energy;
-        document.getElementById('bar-energy').style.width = gs.energy + '%';
-        const erow = document.getElementById('brow-energy');
-        erow.classList.toggle('danger', gs.energy < 25); // Under 25% will auto-flash red
-      }
-      
       updateWindow();
 
       const arcLbl = document.getElementById('arc-label-hud');
@@ -184,15 +181,18 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     // ═══════════════════════════════════════════════════════════
     const BAR_LABELS = { approval: 'Public Approval', tension: 'Interstellar Tension', eco: 'Economic State', unrest: 'State Control', party: 'Party Loyalty', energy: 'Energy Core' };
 
-    function outcomeLines(choice) {
+    // authority: State Control after the choice (gaining Control is good news only while it is below 70).
+    function outcomeLines(choice, authority = gs.bars.stateAuthority) {
       return Object.keys(BAR_LABELS).filter(k => choice[k]).map(k => {
         const delta = choice[k];
         let isGood;
-        if (k === 'unrest') isGood = gs.bars.stateAuthority >= 70 ? delta < 0 : delta > 0;
+        if (k === 'unrest') isGood = authority >= 70 ? delta < 0 : delta > 0;
         else isGood = k === 'tension' ? delta < 0 : delta > 0;
         return { key: k, label: BAR_LABELS[k], change: (delta > 0 ? '+' : '') + delta, isGood };
       });
     }
+
+    const changeChips = lines => lines.map(l => `<span class="change ${l.isGood ? 'good' : 'bad'}"><span>${l.label}</span> <b>${l.change}</b></span>`).join('');
 
     // Shows each change next to its bar until the next turn.
     function showDeltas(lines) {
@@ -327,14 +327,14 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
         <p class="label">Your decision</p>
         <p class="result-choice">${choice.text}</p>
         <p class="result-text">${getChoiceOutcomeText(choice, applied, topic)}</p>
-        <div class="result-changes">${lines.length
-          ? lines.map(l => `<span class="change ${l.isGood ? 'good' : 'bad'}"><span>${l.label}</span> <b>${l.change}</b></span>`).join('')
+        <div class="changes">${lines.length
+          ? changeChips(lines)
           : '<span class="change">No immediate stat movement.</span>'}</div>
         <button type="button" id="continue-btn" class="btn primary" onclick="continueAfterChoice()">Continue →</button>`;
       result.hidden = false;
       const button = document.getElementById('continue-btn');
       button.focus({ preventScroll: true });
-      button.scrollIntoView({ block: 'nearest' });
+      setTimeout(() => button.scrollIntoView({ block: 'nearest' }), 0); // once the Vietnamese text has set the height
 
       pendingAdvance = { isArc, effectiveChoice };
       awaitingContinue = true;
@@ -346,6 +346,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       const next = pendingAdvance;
       awaitingContinue = false;
       pendingAdvance = null;
+      document.getElementById('notif').innerHTML = ''; // messages belong to the turn that raised them
       window.scrollTo(0, 0);
       if (next.isArc) advanceArc(next.effectiveChoice);
       else advanceTurn();
@@ -450,156 +451,156 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     // ═══════════════════════════════════════════════════════════
     // END SCREEN
     // ═══════════════════════════════════════════════════════════
+    const BAR_NAMES = { approval: 'Approval', tension: 'Tension', eco: 'Economic', unrest: 'Control', party: 'Loyalty', energy: 'Energy' };
+
+    // The picture of a turning point: its card topic, or the arc its act belongs to.
+    function turningPointArt(point) {
+      const arc = point.topic === 'ARC' && ARCS.find(a => a.acts.some(act => act.title === point.card));
+      return Art.sceneArt(arc ? arc.id : point.topic.toLowerCase().replace(' ', ''), point.card);
+    }
+
     function showEndScreen(choiceOverride) {
       document.getElementById('app').style.display = 'none';
       window.scrollTo(0, 0);
-      const end = document.getElementById('end-screen');
-      end.style.display = 'block';
       const ending = TheOvalCore.resolveEnding(gs, choiceOverride);
       sendStat({ event: 'oval_end', ending: ending.title, turn: gs.turn, minutes: (Date.now() - runStartedAt) / 60000 });
       const axes = TheOvalCore.moralAxes(gs);
       const summary = TheOvalCore.runSummary(gs);
-      // Same good/bad reading as the result flash after each choice.
-      const changeHtml = applied => Object.entries(applied).map(([k, d]) => {
-        const good = (k === 'approval' || k === 'party' || k === 'eco' || k === 'energy') ? d > 0 : d < 0;
-        return `<span class="${good ? 'good' : 'bad'}">${BAR_LABELS[k]} ${d > 0 ? '+' : ''}${d}</span>`;
+      const tone = Art ? Art.endingTone(ending.id) : '';
+
+      const axisHtml = axes.map(a => `
+            <div class="axis">
+              <div class="axis-labels"><span${a.pct < 48 ? ' class="lean"' : ''}>${a.left}</span><span${a.pct > 52 ? ' class="lean"' : ''}>${a.right}</span></div>
+              <div class="axis-track" id="ax-${a.id}" style="--p: 50"><div class="axis-fill"></div><div class="axis-marker"></div></div>
+            </div>`).join('');
+      const barHtml = Object.keys(BAR_NAMES).map(k => {
+        const { value, danger } = readBar(k);
+        return `
+              <div class="bar-row bar-${k}${danger ? ' danger' : ''}">
+                <div class="bar-label"><span>${BAR_NAMES[k]}</span><span class="bar-val">${value}</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: ${value}%"></div></div>
+              </div>`;
       }).join('');
+      const pointHtml = summary.turningPoints.map(d => `
+              <li class="point">
+                ${Art ? turningPointArt(d) : ''}
+                <div class="point-text">
+                  <p class="point-turn"><b>Turn ${d.turn}</b> <span>${d.topic}</span></p>
+                  <h3>${d.card}</h3>
+                  <p>${d.choice}</p>
+                  <div class="changes">${changeChips(outcomeLines(d.applied, d.authority))}</div>
+                </div>
+              </li>`).join('');
+      const arcHtml = summary.arcs.map(a => `
+              <li class="arc-met">${Art ? Art.sceneArt(a.id, a.name) : ''}<div><h3>${a.name}</h3><p>${a.completed ? 'Completed' : 'Unfinished'}</p></div></li>`).join('');
+
+      const end = document.getElementById('end-screen');
+      end.style.display = 'block';
       end.innerHTML = `
-    <div class="end-header">
-      <span class="end-seal">${ending.emoji}</span>
-      <div class="end-title">${ending.title}</div>
-      <div class="end-tagline">"${ending.tagline}"</div>
-    </div>
-    <div class="end-narrative">${ending.narrative}</div>
-    <div class="end-profile">${ending.profile}</div>
-    <div class="section-label" style="animation:endReveal .6s .22s ease both">Moral Profile</div>
-    <div class="axes-grid">${axes.map(a => `<div class="axis-row"><div class="axis-labels"><span>${a.left}</span><span>${a.right}</span></div><div class="axis-track"><div class="axis-marker" id="ax-${a.id}" style="left:50%"></div></div></div>`).join('')}</div>
-    <div class="defining-wrap"><div class="section-label">Turning Points</div><div class="defining-list">${summary.turningPoints.map(d => `<div class="defining-item"><span class="defining-turn">Turn ${d.turn}</span><strong>${d.topic} · ${d.card}</strong><br>"${d.choice}"<div class="defining-changes">${changeHtml(d.applied)}</div></div>`).join('') || '<div class="defining-item">No choice moved the bars this run.</div>'}</div></div>
-    <div class="defining-wrap"><div class="section-label">Story Arcs Met</div><div class="arc-list">${summary.arcs.map(a => `<div class="defining-item">${a.name}${a.completed ? '' : ' <em>Unfinished</em>'}</div>`).join('') || '<div class="defining-item">No story arc this run.</div>'}</div></div>
-    <div class="end-btns">
-      <button class="end-btn" onclick="restartGame()">Play Again</button>
-      <button class="end-btn" style="border-color: #6fbcf0; color: #6fbcf0;" onclick="mockMintNFT()">💠 Mint Legacy NFT (demo)</button>
-      <button class="end-btn" onclick="showGallery()">Gallery</button>
-      <button class="end-btn" style="border-color: #1DA1F2; color: #1DA1F2;" onclick="shareToX()">🐦 Share on X</button>
-    </div>`;
-      // Animate axis markers after brief delay
-      setTimeout(() => {
-        axes.forEach(a => {
-          const el = document.getElementById('ax-' + a.id);
-          if (el) el.style.left = a.pct + '%';
-        });
-      }, 400);
+        <section class="hero end-hero" style="--tone: ${tone}">
+          <div class="end-copy">
+            <p class="eyebrow"><span>Your term is over</span> · <span>Turn ${gs.turn}</span> <span>/ ${gs.maxTurns}</span></p>
+            <div class="end-seal">${Art ? Art.endingSeal(ending.id) : ending.emoji}</div>
+            <h1 id="end-title" tabindex="-1" class="end-title">${ending.title}</h1>
+            <p class="end-tagline">${ending.tagline}</p>
+            <p class="end-narrative">${ending.narrative}</p>
+            <p class="end-profile"><span class="label">Remembered as</span> <b>${ending.profile}</b></p>
+            <div class="btn-row">
+              <button type="button" class="btn primary" onclick="restartGame()">Play Again</button>
+              <button type="button" class="btn" onclick="showGallery()">Archives</button>
+            </div>
+          </div>
+          <div class="hero-art">${Art ? Art.windowScene(Object.assign(Art.windowState(gs), { tone })) : ''}</div>
+        </section>
+        <div class="end-grid">
+          <section class="panel"><h2>Moral Profile</h2>${axisHtml}
+          </section>
+          <section class="panel"><h2>The station you leave behind</h2>
+            <div class="bars-grid">${barHtml}
+            </div>
+          </section>
+          <section class="panel wide"><h2>Turning Points</h2>
+            ${pointHtml ? `<ol class="points">${pointHtml}</ol>` : '<p class="none">No choice moved the bars this run.</p>'}
+          </section>
+          <section class="panel wide"><h2>Story Arcs Met</h2>
+            ${arcHtml ? `<ul class="arcs-met">${arcHtml}</ul>` : '<p class="none">No story arc this run.</p>'}
+          </section>
+        </div>
+        <div class="btn-row end-foot">
+          <button type="button" class="btn primary" onclick="restartGame()">Play Again</button>
+          <button type="button" class="btn" onclick="shareToX()">Share on X</button>
+          <button type="button" class="btn" onclick="mockMintNFT()">Mint Legacy NFT (demo)</button>
+        </div>`;
+      document.getElementById('end-title').focus({ preventScroll: true });
+      // The markers slide from the middle to where this run leaned.
+      setTimeout(() => axes.forEach(a => document.getElementById('ax-' + a.id).style.setProperty('--p', a.pct)), 400);
     }
 
     // ═══════════════════════════════════════════════════════════
-    // GALLERY
+    // ARCHIVES
     // ═══════════════════════════════════════════════════════════
+    const ARC_TRIGGERS = {
+      convergence_route: 'From turn 6: Interstellar Tension above 80% for 3 turns (or 98%)',
+      the_scandal: 'Party Loyalty &lt; 30%',
+      revolution: 'State Authority below 30% for 3 turns (or below 25%) while Approval is under 55%, or after turn 10, Approval below 10% for 3 turns',
+      legacy: 'The last turn of the run (20, 30 or 40)'
+    };
+    let archivesFrom = 'app'; // the screen to go back to
+
+    // Everything starts closed, so nothing is given away until the player opens it.
     function showGallery() {
-      const app = document.getElementById('app');
+      const gallery = document.getElementById('gallery');
+      if (gallery.style.display === 'block') return;
       const end = document.getElementById('end-screen');
+      archivesFrom = end.style.display === 'block' ? 'end-screen' : 'app';
+      document.getElementById(archivesFrom).style.display = 'none';
 
-      // Detect where we came from with computed styles for robustness
-      const title = document.getElementById('title-screen');
-      const titleDisp = window.getComputedStyle(title).display;
-      const endDisp = window.getComputedStyle(end).display;
+      const open = gs.fullUnlock ? ' open' : ''; // the console's "Decrypt All Files"
+      const entry = (title, body, choices) => `
+            <details class="entry"${open}><summary>${title}</summary>
+              <p>${body}</p>
+              <ol>${choices.map(ch => `<li><b>${ch.text}</b><span>${ch.outcome}</span></li>`).join('')}</ol>
+            </details>`;
+      const file = (kind, name, note, intro, entries) => `
+          <details class="file"${open}><summary>${Art ? Art.sceneArt(kind, name) : ''}<span class="file-name"><b>${name}</b> <small>${note}</small></span></summary>
+            ${intro}<div class="entries">${entries}</div>
+          </details>`;
 
-      if (titleDisp !== 'none') galleryLastScreen = 'title-screen';
-      else if (endDisp !== 'none') galleryLastScreen = 'end-screen';
-
-      app.style.display = 'none';
-      end.style.display = 'none';
-
-      const gal = document.getElementById('gallery');
-      gal.style.display = 'block';
-      const totalCards = Object.values(CARDS).reduce((s, a) => s + a.length, 0);
-
-      let galleryContent = `
-        <button class="gallery-back" onclick="backFromGallery()">← Return</button>
-        <div class="gallery-title">🔓 The Oval Archives</div>
-        
-        <div class="gallery-section">
-          <div class="gallery-section-title">Endings (${ENDINGS.length})</div>
-          <div class="gallery-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
-            ${ENDINGS.map(e => `
-              <div class="gallery-card">
-                <div class="gallery-card-title">${e.emoji} ${e.title}</div>
-                <div class="gallery-card-tag">${e.profile}</div>
-                <div class="gallery-card-desc" style="font-size: 0.8rem; margin: 8px 0; color: var(--text-mid);">
-                  <i>"${e.tagline}"</i><br><br>
-                  <span style="color: var(--text);">${e.narrative}</span>
-                </div>
+      gallery.innerHTML = `
+        <header class="topbar archive-top">
+          <button type="button" class="btn small" onclick="backFromGallery()">← Return</button>
+          <h1 id="archive-title" tabindex="-1">The Oval Archives</h1>
+        </header>
+        <div class="archive-main">
+        <p class="lead">Every file gives part of the story away. Open one only when you want to know.</p>
+        <details class="archive" open><summary><h2>Endings (${ENDINGS.length})</h2></summary>
+          <div class="endings">${ENDINGS.map(e => `
+            <details class="ending" style="--tone: ${Art ? Art.endingTone(e.id) : ''}"${open}><summary>${Art ? Art.endingSeal(e.id) : e.emoji}<span>${e.title}</span></summary>
+              <div class="ending-text">
+                <p class="end-tagline">${e.tagline}</p>
+                <p>${e.narrative}</p>
+                <p class="end-profile"><span class="label">Remembered as</span> <b>${e.profile}</b></p>
               </div>
-            `).join('')}
+            </details>`).join('')}
           </div>
-        </div>
-
-        <div class="gallery-section">
-          <div class="gallery-section-title">Story Arcs (${ARCS.length})</div>
-          <div class="gallery-grid" style="grid-template-columns: 1fr;">
-            ${ARCS.map(a => `
-              <div class="gallery-card">
-                <div class="gallery-card-title">${a.name}</div>
-                <div class="gallery-card-tag">${a.acts.length}-act arc</div>
-                <div class="gallery-card-desc" style="font-size: 0.8rem; margin: 8px 0;">
-                  <strong>Trigger Condition:</strong> ${a.id === 'convergence_route' ? 'From turn 6: Interstellar Tension above 80% for 3 turns (or 98%)' : a.id === 'the_scandal' ? 'Party Loyalty < 30%' : a.id === 'revolution' ? 'State Authority below 30% for 3 turns (or below 25%) while Approval is under 55%, or after turn 10, Approval below 10% for 3 turns' : a.id === 'legacy' ? 'The last turn of the run (20, 30 or 40)' : '—'}
-                </div>
-                <div style="font-size: 0.75rem; color: var(--text-mid); display: flex; flex-direction: column; gap: 12px;">
-                  ${a.acts.map(raw => TheOvalCore.resolveAct(raw, gs)).map((act, i) => `
-                    <div style="border-left: 2px solid var(--line); padding-left: 10px;">
-                      <strong style="color:var(--gold); font-size: 0.85rem;">Act ${i+1}: ${act.title}</strong><br>
-                      <i style="color:var(--text);">${act.body}</i>
-                      <div style="margin-top: 6px; display: flex; flex-direction: column; gap: 4px;">
-                        ${act.choices.map(ch => `
-                          <div style="background: rgba(0,0,0,0.2); padding: 4px; border-radius: 4px;">
-                            <span style="color:var(--accent);">• ${ch.text}</span><br>
-                            <span style="color:var(--text-dim);">↳ ${ch.outcome}</span>
-                          </div>
-                        `).join('')}
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="gallery-section">
-          <div class="gallery-section-title">Classified Decision Files (${totalCards})</div>
-          <div class="gallery-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
-            ${Object.entries(CARDS).map(([topic, cards]) => cards.map(c => `
-              <div class="gallery-card">
-                <div class="gallery-card-tag">${topic.toUpperCase()}</div>
-                <div class="gallery-card-title" style="font-size: 0.95rem;">${c.title}</div>
-                <div class="gallery-card-desc" style="font-size: 0.8rem; margin: 8px 0; font-style: italic; color: var(--text);">${c.body}</div>
-                <div style="font-size: 0.75rem; color: var(--accent); display: flex; flex-direction: column; gap: 6px;">
-                  ${c.choices.map(ch => `
-                    <div style="background: rgba(0,0,0,0.2); padding: 4px; border-radius: 4px;">
-                      <span>• ${ch.text}</span><br>
-                      <span style="color:var(--text-dim);">↳ ${ch.outcome}</span>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            `).join('')).join('')}
-          </div>
-        </div>
-      `;
-
-      gal.innerHTML = galleryContent;
+        </details>
+        <details class="archive"${open}><summary><h2>Story Arcs (${ARCS.length})</h2></summary>${ARCS.map(a => file(a.id, a.name, a.acts.length + '-act arc',
+          `<p class="file-intro"><b>Trigger Condition:</b> <span>${ARC_TRIGGERS[a.id]}</span></p>`,
+          a.acts.map(raw => TheOvalCore.resolveAct(raw, gs)).map((act, i) => entry(`Act ${i + 1}: ${act.title}`, act.body, act.choices)).join(''))).join('')}
+        </details>
+        <details class="archive"${open}><summary><h2>Classified Decision Files (${Object.values(CARDS).flat().length})</h2></summary>${Object.entries(CARDS).map(([topic, cards]) =>
+          file(topic, TheOvalCore.topicLabel(topic), cards.length + ' files', '', cards.map(card => entry(card.title, card.body, card.choices)).join(''))).join('')}
+        </details>
+        </div>`;
+      gallery.style.display = 'block';
+      window.scrollTo(0, 0);
+      document.getElementById('archive-title').focus({ preventScroll: true });
     }
 
     function backFromGallery() {
       document.getElementById('gallery').style.display = 'none';
-      const app = document.getElementById('app');
-      const end = document.getElementById('end-screen');
-      
-      if (galleryLastScreen === 'title-screen') {
-        app.style.display = 'block';
-        document.getElementById('title-screen').style.display = 'flex';
-      } else if (galleryLastScreen === 'end-screen') {
-        end.style.display = 'block';
-      }
+      document.getElementById(archivesFrom).style.display = 'block';
+      window.scrollTo(0, 0);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -669,7 +670,6 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       initState(turns);
       runStartedAt = Date.now();
       sendStat({ event: 'oval_start', turns: gs.maxTurns });
-      document.body.classList.add('in-game');
       document.getElementById('title-screen').style.display = 'none';
       const gs_screen = document.getElementById('game-screen');
       gs_screen.style.display = 'block';
@@ -682,7 +682,6 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     }
 
     function restartGame() {
-      document.body.classList.remove('in-game');
       document.getElementById('game-screen').style.display = 'none';
       document.getElementById('end-screen').style.display = 'none';
       document.getElementById('gallery').style.display = 'none';
