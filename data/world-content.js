@@ -30,31 +30,31 @@
   // Rise-of-Kingdoms style base: the Command Core level caps every other building.
   const BUILDINGS = {
     core: {
-      name: 'Command Core', maxLevel: 3, cost: { gold: 25, ore: 25 },
+      name: 'Command Core', maxLevel: 4, cost: { gold: 25, ore: 25 },
       describe: level => `Other buildings can reach level ${level}.`
     },
     mine: {
-      name: 'Gold Mine', maxLevel: 3, cost: { gold: 15, ore: 15 }, produces: 'gold', rate: 10,
+      name: 'Gold Mine', maxLevel: 4, cost: { gold: 15, ore: 15 }, produces: 'gold', rate: 10,
       describe: level => `Produces ${10 * level} gold per turn into storage.`
     },
     refinery: {
-      name: 'Ore Refinery', maxLevel: 3, cost: { gold: 15, ore: 10 }, produces: 'ore', rate: 10,
+      name: 'Ore Refinery', maxLevel: 4, cost: { gold: 15, ore: 10 }, produces: 'ore', rate: 10,
       describe: level => `Produces ${10 * level} ore per turn into storage.`
     },
     reactor: {
-      name: 'Reactor', maxLevel: 3, cost: { gold: 15, ore: 15 },
+      name: 'Reactor', maxLevel: 4, cost: { gold: 15, ore: 15 },
       describe: level => `+${3 * level} Energy per turn.`
     },
     shipyard: {
-      name: 'Shipyard', maxLevel: 3, cost: { gold: 15, ore: 15 },
+      name: 'Shipyard', maxLevel: 4, cost: { gold: 15, ore: 15 },
       describe: level => level ? `Build ships. Fleet cap ${3 + 3 * level}.` : 'Needed to build ships. Fleet cap 3.'
     },
     shield: {
-      name: 'Shield Array', maxLevel: 3, cost: { gold: 15, ore: 20 },
+      name: 'Shield Array', maxLevel: 4, cost: { gold: 15, ore: 20 },
       describe: level => `+${20 * level}% defence in battle.`
     },
     habitat: {
-      name: 'Habitat Ring', maxLevel: 3, cost: { gold: 20, ore: 15 },
+      name: 'Habitat Ring', maxLevel: 4, cost: { gold: 20, ore: 15 },
       describe: level => `+${2 * level} Morale per turn.`
     }
   };

@@ -39,6 +39,7 @@ Thanh's City: The Oval is the Công viên giải trí building of Thanh's City (
 
 - Crisis cards (`crisis: true` in `data/world-content.js`) are net-negative by design (every option about -3); they still follow the balance rule below.
 - Balance numbers live in `data/world-content.js` (costs, rates) and at the top of `app/world-core.js` (raid spoils, aid, trade treaties, underdog, revenge, crisis share, small-crew bonus). After changing them, re-run a bot-vs-bot simulation before shipping.
+- Power (`worldPower` in `app/world-core.js`) counts gold, ore, ships and buildings at the same rate, half of their cost, so spending never lowers it. Keep that for anything new a world can buy; a flat value per level made hoarding beat building until PR #40.
 - Fleet Council card options must stay balanced: the test requires every option on a card to be within 1 point of the others (`optionValue` in `app/world-core.js`) and to have both a gain and a cost. New situations match the others: options worth +3 (crises -3). After adding cards, run `node tools/sim/fleet.js --scenario 4v1 --matches 1000` with seeds far apart (e.g. 1, 10001, 20001): match i uses seed+i, so nearby seeds repeat the same matches.
 - Results shown to players must come from the change actually applied, not from the raw card numbers.
 - Online rooms need the Node server; on static hosting the page falls back to offline practice.

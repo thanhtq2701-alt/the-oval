@@ -385,6 +385,27 @@ test('a treaty falls through after a battle or another signature, silence declin
   assert.throws(() => core.proposeTreaty(duel, 'a1', 'nova'), /need at least 3 worlds/);
 });
 
+test('an upgrade is worth what it cost, so it does not lower Power, and buildings stop at level 4', function () {
+  Object.keys(content.BUILDINGS).forEach(id => {
+    for (let level = 1; level <= content.BUILDINGS[id].maxLevel; level++) {
+      const cost = core.buildCost(id, level);
+      const gain = core.buildingPower(id, level) - core.buildingPower(id, level - 1);
+      assert.ok(Math.abs(gain - (cost.gold + cost.ore) / 2) <= 1, id + ' Lv' + level);
+    }
+  });
+  const match = twoWorldMatch();
+  const world = match.worlds.aurora;
+  world.gold = world.ore = 500;
+  const target = id => core.buildOptions(world).find(o => o.id === id);
+  world.buildings.core.level = 3;
+  world.buildings.mine.level = 3;
+  assert.equal(target('mine').lockReason, 'Needs Command Core Lv4');
+  assert.deepEqual([target('core').target, target('core').cost, target('core').lockReason], [4, { gold: 100, ore: 100 }, null]);
+  world.buildings.core.level = 4;
+  assert.equal(target('core').lockReason, 'Max level');
+  assert.equal(target('mine').lockReason, null);
+});
+
 function crewMatch(sizes) {
   const players = [];
   sizes.forEach((size, w) => {
@@ -724,7 +745,7 @@ test('Fleet Council content and every message of a full bot match read in Vietna
   const missing = new Set();
   const check = text => { if (typeof text === 'string' && text.trim() && !i18n.has(text)) missing.add(text); };
   content.SITUATIONS.forEach(s => { check(s.title); check(s.body); s.options.forEach(o => { check(o.text); check(o.outcome); }); });
-  Object.values(content.BUILDINGS).forEach(b => { check(b.name); [0, 1, 2, 3].forEach(l => check(b.describe(l))); });
+  Object.values(content.BUILDINGS).forEach(b => { check(b.name); [0, 1, 2, 3, 4].forEach(l => check(b.describe(l))); });
   Object.values(content.SPECIAL_CARDS).forEach(c => { check(c.name); check(c.text); });
   content.SIGNALS.forEach(check);
   Object.values(content.TITLES).concat(['Title', 'No title', 'Reach an ending in the solo story', 'to unlock a title to wear here.']).forEach(check);
