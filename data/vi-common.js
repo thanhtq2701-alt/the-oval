@@ -82,6 +82,8 @@
       'Chọn số thế giới, số lượt và thời gian bỏ phiếu, thêm bot hoặc gửi link mời, rồi bắt đầu trận.',
     'Every pilot votes for one card; the most votes wins. You can change your vote until the timer runs out.':
       'Mỗi phi công bầu cho một lá; lá nhiều phiếu nhất thắng. Bạn có thể đổi phiếu cho đến khi hết giờ.',
+    'You hold one of your world\'s four stations. Its action is yours alone and needs no crew vote; if you skip it, the autopilot acts for you.':
+      'Bạn giữ một trong bốn trạm của thế giới mình. Hành động của trạm là của riêng bạn, không cần đội bỏ phiếu; nếu bạn bỏ qua, máy sẽ tự làm thay.',
     'Your buildings filled their storage. Press Harvest to move it into the treasury and earn EXP.':
       'Công trình đã tích hàng vào kho. Bấm Thu hoạch để chuyển vào ngân khố và nhận EXP.',
     'Building and ordering ships spend the shared treasury, so they are crew plans: propose one, then the crew votes yes or no.':
@@ -90,6 +92,8 @@
       'Báo cáo cho biết đội đã chọn gì và lượt này thay đổi ra sao. Bấm Sẵn sàng khi bạn xem xong.',
     'From turn 2 you can propose a raid on a rival in the Galaxy tab. Check the raid estimate before you attack.':
       'Từ lượt 2 bạn có thể đề xuất đột kích một đối thủ ở tab Thiên hà. Hãy xem ước tính đột kích trước khi tấn công.',
+    'Another world offers you a trade treaty. Vote on it in the Trade treaty box: both worlds get gold and ore every turn, and neither can raid the other.':
+      'Một thế giới khác mời bạn ký hiệp ước thương mại. Hãy bỏ phiếu ở ô Hiệp ước thương mại: mỗi lượt cả hai bên đều nhận thêm vàng và quặng, và không bên nào được đột kích bên kia.',
     'Not stored: email, phone number, real name, IP address or location. There are no cookies and no third-party analytics. The Sui wallet and NFT buttons are demos: nothing is sent or recorded. The game runs on Render and keeps its data in Upstash Redis; these hosts may keep short technical logs.':
       'Không lưu: email, số điện thoại, tên thật, địa chỉ IP hay vị trí. Không có cookie và không dùng công cụ phân tích của bên thứ ba. Nút ví Sui và NFT chỉ là bản demo: không gửi hay ghi lại gì cả. Game chạy trên Render và lưu dữ liệu ở Upstash Redis; hai dịch vụ này có thể giữ nhật ký kỹ thuật ngắn hạn.',
     'Deleting your data': 'Xóa dữ liệu của bạn',

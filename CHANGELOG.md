@@ -4,10 +4,11 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 
 ## Sắp có
 
-- **Fleet Council:** hiệp ước thương mại giữa hai thế giới, trong trận có từ ba thế giới. Đội bạn bỏ phiếu gửi lời mời, lượt sau đội kia bỏ phiếu trả lời. Ký xong, mỗi bên nhận thêm vàng và quặng trong 3 lượt và không đột kích nhau. (#38)
+- **Fleet Council:** thêm hai gợi ý cho người mới: cách dùng trạm của mình và việc cần làm khi một thế giới khác mời ký hiệp ước. Các gợi ý được giãn ra ba lượt đầu để không dồn một lúc. (#39)
 
 ## 14/12/2026
 
+- **Fleet Council:** hiệp ước thương mại giữa hai thế giới, trong trận có từ ba thế giới. Đội bạn bỏ phiếu gửi lời mời, lượt sau đội kia bỏ phiếu trả lời. Ký xong, mỗi bên nhận thêm vàng và quặng trong 3 lượt và không đột kích nhau. (#38)
 - **Fleet Council:** thêm 8 tình huống, trong đó có 5 khủng hoảng: bến tàu đóng băng, vị khách im lặng, mật mã bị đánh cắp... Trận 4 thế giới ít gặp lại tình huống cũ hơn hẳn. (#37)
 - **Chơi đơn:** thêm 10 thẻ bài, mỗi chủ đề 2 thẻ, từ kho hạt giống đang nóng dần tới bức chân dung do người họ hàng của bạn vẽ. (#37)
 - **Cả hai chế độ:** kết thúc bạn đạt ở chế độ chơi đơn trở thành danh hiệu trong Fleet Council. Chọn một danh hiệu để hiện cạnh tên, kèm huy hiệu. (#36)
