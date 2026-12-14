@@ -4,10 +4,12 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 
 ## Sắp có
 
-- **Cả hai chế độ:** kết thúc bạn đạt ở chế độ chơi đơn trở thành danh hiệu trong Fleet Council. Chọn một danh hiệu để hiện cạnh tên, kèm huy hiệu. (#36)
+- **Fleet Council:** thêm 8 tình huống, trong đó có 5 khủng hoảng: bến tàu đóng băng, vị khách im lặng, mật mã bị đánh cắp... Trận 4 thế giới ít gặp lại tình huống cũ hơn hẳn. (#37)
+- **Chơi đơn:** thêm 10 thẻ bài, mỗi chủ đề 2 thẻ, từ kho hạt giống đang nóng dần tới bức chân dung do người họ hàng của bạn vẽ. (#37)
 
 ## 14/12/2026
 
+- **Cả hai chế độ:** kết thúc bạn đạt ở chế độ chơi đơn trở thành danh hiệu trong Fleet Council. Chọn một danh hiệu để hiện cạnh tên, kèm huy hiệu. (#36)
 - **Fleet Council:** mỗi phi công giữ một trạm riêng: Kỹ sư, Thủ kho, Hoa tiêu hoặc Đặc sứ. Mỗi lượt bạn có một hành động của riêng mình, trận sau lại đổi trạm. (#35)
 - **Fleet Council:** bỏ phiếu xong, cả đội còn vài giây để dùng trạm. Trạm nào chưa dùng thì máy tự làm. (#35)
 - **Fleet Council:** tiêu đề dễ đọc hơn, chữ tiếng Việt có dấu không còn lệch nét. (#35)

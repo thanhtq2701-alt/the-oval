@@ -446,6 +446,78 @@
         o('Guide ships by hand.', { morale: -5, energy: 2 }, 'The ships arrive safely. The crews are exhausted.'),
         o('Hire private navigators.', { gold: -12, economy: 1, security: -1 }, 'Trade resumes, but the navigators charge a premium and patrols thin out.')
       ]
+    },
+    {
+      id: 'night_school', art: 'academy', title: 'Night School',
+      body: 'Retired pilots offer to teach anyone who turns up. All they need is a room.',
+      options: [
+        o('Give them the old hangar.', { morale: 5, economy: -2 }, 'Every seat is taken. The merchants who rented the hangar have to move out.'),
+        o('Ask them to train gunners.', { security: 5, morale: -2 }, 'Your gunners improve quickly. Everyone else is told to come back next year.'),
+        o('Sell places to other worlds.', { gold: 16, security: -1 }, 'Foreign students pay well. They also look around a lot.')
+      ]
+    },
+    {
+      id: 'border_wedding', art: 'diplomat', title: 'A Border Wedding',
+      body: 'One of your pilots is marrying a pilot from a rival world. Both families want to host.',
+      options: [
+        o('Host the wedding.', { morale: 5, gold: -8 }, 'Two crews dance until the lights come back on. You pay for the broken glasses.'),
+        o('Hold it on the border.', { security: 5, energy: -2 }, 'Both fleets attend. For one night, nobody aims at anybody.'),
+        o('Let the rival host.', { economy: 4, morale: -1 }, 'Your guests come home with trade contracts. Your own cooks are offended.')
+      ]
+    },
+    {
+      id: 'surprise_census', art: 'crowd', title: 'The Surprise Census',
+      body: 'The first census in thirty years finds 4,000 people living in decks marked as empty.',
+      options: [
+        o('Register everyone.', { economy: 5, gold: -8 }, 'The paperwork costs a fortune. Within a month, new shops line the corridor.'),
+        o('Offer them work in the mines.', { ore: 20, morale: -2 }, 'Ore output jumps. Some say it was not really an offer.'),
+        o('Lose the report.', { morale: 5, security: -2 }, 'The hidden decks send you a cake. The guards would have liked to know.')
+      ]
+    },
+    {
+      id: 'frozen_docks', art: 'ice', crisis: true, title: 'Frozen Docks',
+      body: 'A coolant tank has burst and locked the main docks in ice. Forty haulers cannot leave.',
+      options: [
+        o('Thaw them with the reactor.', { energy: -5, economy: 2 }, 'The haulers leave on time. The reactor needs weeks to recover.'),
+        o('Cut them out by hand.', { morale: -5, ore: 8 }, 'It takes every crew all night. The hulls you could not save go for scrap.'),
+        o('Wait for the thaw.', { economy: -5, energy: 2 }, 'Trade waits too. At least the reactor gets a rest.')
+      ]
+    },
+    {
+      id: 'silent_visitor', art: 'alien', crisis: true, title: 'The Silent Visitor',
+      body: 'An unknown ship has stopped beside your habitat ring. It answers no calls, and families are packing.',
+      options: [
+        o('Escort it away.', { ships: -1, security: 2 }, 'It leaves, and the ring is safe. The ship you sent with it never comes back.'),
+        o('Turn off the lights and wait.', { economy: -3, morale: -2, energy: 2 }, 'Nine dark days later, it moves on. Nobody worked, and nobody slept.'),
+        o('Send it a gift of ore.', { ore: -16, energy: 1 }, 'It takes the ore, leaves behind a warm, humming sphere, and goes.')
+      ]
+    },
+    {
+      id: 'stolen_codes', art: 'spy', crisis: true, title: 'Stolen Codes',
+      body: 'Your airlock codes are for sale on three stations. Someone on board sold them.',
+      options: [
+        o('Change every lock.', { gold: -16, security: 1 }, 'New codes, new locks and a very long bill.'),
+        o('Search every cabin.', { morale: -6, security: 3 }, 'You find the seller on the second night. Nobody forgets the first.'),
+        o('Close the outer gates.', { economy: -5, security: 2 }, 'Nobody gets in. Neither does the cargo.')
+      ]
+    },
+    {
+      id: 'hauler_boycott', art: 'trade', crisis: true, title: 'The Haulers\' Boycott',
+      body: 'A hauler was crushed by your dock crane. The haulers\' guild will not fly here until someone answers for it.',
+      options: [
+        o('Admit fault and pay.', { gold: -16, morale: 1 }, 'The guild comes back. Your people respect you for saying it out loud.'),
+        o('Fly the cargo yourselves.', { energy: -6, economy: 3 }, 'The shelves stay full. The fuel tanks do not.'),
+        o('Wait them out.', { economy: -6, ore: 12 }, 'The docks stand silent while unsold ore piles up in the warehouses.')
+      ]
+    },
+    {
+      id: 'detention_riot', art: 'rebels', crisis: true, title: 'Riot in the Detention Ring',
+      body: 'Prisoners have taken the detention ring and its air pumps. They want to talk.',
+      options: [
+        o('Review every sentence.', { security: -5, morale: 2 }, 'The guards walk out unharmed. So do some people you would rather have kept.'),
+        o('Storm the ring.', { morale: -5, security: 2 }, 'It is over in eleven minutes. The names are read out for a week.'),
+        o('Surround it and wait.', { economy: -4, energy: -1, security: 2 }, 'They give up after twelve days. The workshops inside lose a season of orders.')
+      ]
     }
   ];
 
