@@ -67,6 +67,13 @@ function twoWorldMatch(extraPlayers) {
   });
 }
 
+// Keeps the crew stations out of a test about something else: none of them does anything this turn.
+function idleStations(match) {
+  match.worldOrder.forEach(id => {
+    Object.keys(content.STATIONS).forEach(s => { match.worlds[id].stations[s] = { by: null, text: 'idle' }; });
+  });
+}
+
 test('every poll offers 3-4 balanced options with a real trade-off', function () {
   const ids = new Set();
   content.SITUATIONS.forEach(situation => {
@@ -272,6 +279,7 @@ test('ship orders are crew plans: 1-3 ships, paid only when approved, limited by
 test('aid is a crew plan: a teammate can block it, an approved shipment moves 20 units', function () {
   const match = twoWorldMatch();
   core.startTurn(match);
+  idleStations(match);
   neutralPoll(match, 'aurora');
   neutralPoll(match, 'nova');
   assert.throws(() => core.proposeAid(match, 'a1', 'aurora', 'ore'), /Choose another world/);
@@ -284,6 +292,7 @@ test('aid is a crew plan: a teammate can block it, an approved shipment moves 20
   assert.ok(reports.aurora.notes.some(n => /voted down \(1 yes, 1 no\)/.test(n)));
 
   core.startTurn(match);
+  idleStations(match);
   neutralPoll(match, 'aurora');
   neutralPoll(match, 'nova');
   const expBefore = match.players.a1.exp;
@@ -336,7 +345,8 @@ test('about a third of polls are crises, and smaller crews get a small productio
   assert.ok(crises / polls > 0.28 && crises / polls < 0.42, 'crisis share ' + crises / polls);
   assert.equal(match.worlds.aurora.crewGap, 3);
   assert.equal(match.worlds.nova.crewGap, 0);
-  // Same economy, same storage: the solo world's mine produces 6% more (2% per missing pilot).
+  // Same economy, same storage: the solo world's mine produces 12% more (4% per missing pilot).
+  idleStations(match);
   match.worlds.aurora.buildings.mine.storage = 0;
   match.worlds.nova.buildings.mine.storage = 0;
   match.worlds.aurora.stats.economy = match.worlds.nova.stats.economy = 50;
@@ -346,7 +356,7 @@ test('about a third of polls are crises, and smaller crews get a small productio
   match.worlds.nova.votes = { w1p0: 1, w1p1: 1, w1p2: 1, w1p3: 1 };
   core.resolveTurn(match);
   assert.equal(match.worlds.nova.buildings.mine.storage, 10);
-  assert.equal(match.worlds.aurora.buildings.mine.storage, Math.round(10 * 1.06));
+  assert.equal(match.worlds.aurora.buildings.mine.storage, Math.round(10 * 1.12));
 });
 
 test('an exact tie averages the tied options; a clear majority decides alone', function () {
@@ -501,6 +511,113 @@ test('the match summary comes from the changes actually applied: turning point, 
   assert.equal(quiet.results.summary.crews.aurora[0].raids, 1);
 });
 
+test('every pilot holds a different station, and the next match deals other ones', function () {
+  const ids = Object.keys(content.STATIONS);
+  const stationsOf = (match, world) => core.membersOf(match, world).map(p => p.station);
+  const match = crewMatch([4, 1]);
+  assert.deepEqual(stationsOf(match, 'aurora').slice().sort(), ids.slice().sort());
+  assert.equal(stationsOf(match, 'nova').length, 1);
+  const solo = [1, 2, 3, 4].map(seed => stationsOf(core.createMatch({ seed, worlds: content.WORLD_TEMPLATES.slice(0, 1), players: [{ id: 'a', name: 'A', worldId: 'aurora' }] }), 'aurora')[0]);
+  assert.equal(new Set(solo).size, 4);
+});
+
+test('a station acts once per turn, with the effect it names', function () {
+  const setup = station => {
+    const match = twoWorldMatch();
+    core.startTurn(match);
+    idleStations(match);
+    match.players.a1.station = station;
+    delete match.worlds.aurora.stations[station];
+    neutralPoll(match, 'aurora');
+    neutralPoll(match, 'nova');
+    return { match, world: match.worlds.aurora };
+  };
+
+  const eng = setup('engineer');
+  core.useStation(eng.match, 'a1', 'mine');
+  assert.throws(() => core.useStation(eng.match, 'a1', 'refinery'), /already acted/);
+  assert.equal(eng.match.players.a1.exp, core.EXP.station);
+  core.resolveTurn(eng.match);
+  assert.ok(eng.world.buildings.mine.storage >= eng.world.buildings.refinery.storage * 1.4);
+
+  const trade = setup('quartermaster');
+  trade.world.ore = 5;
+  assert.throws(() => core.useStation(trade.match, 'a1', 'ore'), /Needs 10 ore/);
+  core.useStation(trade.match, 'a1', 'gold');
+  assert.deepEqual([trade.world.gold, trade.world.ore], [40, 15]);
+
+  const nav = setup('navigator');
+  const odds = () => core.raidOdds(nav.match, nav.world, nav.match.worlds.nova).attack;
+  const usual = odds(); // the autopilot would set an attack course for a raid, so the estimate already counts it
+  core.useStation(nav.match, 'a1', 'defence');
+  assert.ok(odds() < usual);
+
+  const envoy = setup('envoy');
+  envoy.world.stats.security = 99;
+  core.useStation(envoy.match, 'a1', 'security');
+  assert.equal(envoy.world.stats.security, 100);
+  assert.equal(envoy.world.stations.envoy.text, '+1 Security'); // what was applied, not the +2 on the card
+  assert.throws(() => core.useStation(setup('envoy').match, 'a1', 'mine'), /Unknown choice/);
+});
+
+test('stations nobody used run on autopilot, and never spend what an approved plan needs', function () {
+  const match = twoWorldMatch();
+  core.startTurn(match);
+  neutralPoll(match, 'aurora');
+  neutralPoll(match, 'nova');
+  const world = match.worlds.aurora;
+  Object.assign(world, { gold: 45, ore: 20 });
+  world.stats.security = 20;
+  core.proposeBuild(match, 'a1', 'shield'); // 15 gold, 20 ore
+  core.voteBuild(match, 'a2', true);
+  const report = core.resolveTurn(match).worlds.aurora;
+  assert.equal(world.buildings.shield.level, 1);
+  const did = Object.fromEntries(report.stations.map(s => [s.id, s]));
+  assert.deepEqual(Object.keys(did), Object.keys(content.STATIONS));
+  assert.ok(report.stations.every(s => s.by === null));
+  assert.equal(did.envoy.text, '+2 Security');
+  assert.equal(did.navigator.text, 'Defence course: +10% defence');
+  assert.equal(did.quartermaster.text, '10 gold traded for 10 ore'); // after the build was paid: 30 gold, 0 ore
+});
+
+test('the vote waits for people to use their station, but only a few seconds', function () {
+  const { STATION_GRACE_MS } = require('../app/world-room.js');
+  const room = new Room({ code: 'WAIT', seed: 5, now: 0 });
+  const host = room.join('Host', 0);
+  room.setConnected(host.id, 1, 0);
+  room.command(host.id, 'fillBots', {}, 0);
+  room.command(host.id, 'start', {}, 0);
+  room.tick(7000); // the bot has acted
+  const vote = () => room.command(host.id, 'vote', { option: core.pollOptions(room.match.worlds[host.worldId]).find(o => !o.lockReason).index }, 7000);
+  vote();
+  room.tick(7100);
+  assert.equal(room.phase, 'vote');
+  assert.equal(room.deadline, 7100 + STATION_GRACE_MS);
+  assert.equal(room.snapshot(host.id, 7100).me.station.used, null);
+  assert.equal(room.command(host.id, 'station', { choice: 'auto' }, 7200).ok, true);
+  room.tick(7300);
+  assert.equal(room.phase, 'report');
+});
+
+test('a match saved before stations existed goes on, and its crews get stations next turn', function () {
+  const room = new Room({ code: 'OLD', seed: 8, now: 0 });
+  const host = room.join('Host', 0);
+  room.setConnected(host.id, 1, 0);
+  room.command(host.id, 'fillBots', {}, 0);
+  room.command(host.id, 'start', {}, 0);
+  const data = JSON.parse(JSON.stringify(room.toJSON(0)));
+  delete data.match.stationShift;
+  Object.values(data.match.players).forEach(p => { delete p.station; });
+  Object.values(data.match.worlds).forEach(w => { delete w.stations; });
+  const old = Room.fromJSON(data, {}, 0);
+  old.setConnected(host.id, 1, 0);
+  assert.equal(old.snapshot(host.id, 0).me.station, null);
+  assert.equal(old.command(host.id, 'station', { choice: 'auto' }, 0).ok, false);
+  old.lockAndResolve(1000);
+  old.beginVote(2000);
+  assert.ok(old.snapshot(host.id, 2000).me.station.options.length >= 2);
+});
+
 test('Fleet Council content and every message of a full bot match read in Vietnamese', function () {
   const i18n = require('../app/i18n.js');
   require('../data/vi-common.js');
@@ -513,6 +630,10 @@ test('Fleet Council content and every message of a full bot match read in Vietna
   Object.values(content.BUILDINGS).forEach(b => { check(b.name); [0, 1, 2, 3].forEach(l => check(b.describe(l))); });
   Object.values(content.SPECIAL_CARDS).forEach(c => { check(c.name); check(c.text); });
   content.SIGNALS.forEach(check);
+  Object.values(content.STATIONS).forEach(s => { check(s.name); check(s.text); });
+  ['Give 10 gold, get 10 ore', '+10% attack', '+10% defence', '+2 Morale', 'Autopilot', 'Your station', 'Crew stations', 'Leave it to the autopilot', 'Already at 100',
+    'Needs 10 ore.', 'You have no station this turn.', 'Your station already acted this turn.'].forEach(check);
+  assert.equal(i18n.t('Thanh (Engineer): Gold Mine on overtime: +50% output.'), 'Thanh (Kỹ sư): Mỏ vàng tăng ca: +50% sản lượng.');
 
   // Every log line, report note, battle text and vote reason of several bot matches.
   for (let seed = 1; seed <= 6; seed++) {
@@ -531,6 +652,7 @@ test('Fleet Council content and every message of a full bot match read in Vietna
           Object.values(room.match.lastReport.worlds).forEach(r => {
             check(r.reason); check(r.chosenText); check(r.outcome);
             r.notes.forEach(check);
+            r.stations.forEach(x => check(x.text));
             r.battles.forEach(b => check(b.text));
           });
         }
@@ -566,6 +688,10 @@ test('a full room with bots plays to the end and ranks every pilot', function ()
     if (room.phase === 'vote') {
       const world = room.match.worlds[host.worldId];
       if (world.votes[host.id] === undefined) room.command(host.id, 'vote', { option: core.pollOptions(world).find(o => !o.lockReason && !o.vetoed).index }, now);
+      if (core.stationOpen(room.match, host.id)) {
+        const choice = core.stationOptions(world, room.match.players[host.id].station).find(o => !o.lockReason).choice;
+        assert.equal(room.command(host.id, 'station', { choice }, now).ok, true);
+      }
       Object.entries(core.PLAN_FIELDS).forEach(([kind, field]) => {
         if (world[field] && world[field].votes[host.id] === undefined) {
           assert.equal(room.command(host.id, 'planVote', { kind, yes: kind !== 'raid' }, now).ok, true);

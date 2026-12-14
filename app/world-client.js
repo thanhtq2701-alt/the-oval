@@ -354,6 +354,7 @@
               <ol class="steps">
                 <li><b>Tình huống.</b> Mỗi thế giới nhận một tình huống với 3–4 lá lựa chọn. Lá nào cũng có cái được và cái mất; khoảng một phần ba là khủng hoảng, chọn lá nào cũng thiệt một chút.</li>
                 <li><b>Bỏ phiếu.</b> Mỗi phi công một phiếu, lá nhiều phiếu nhất thắng. Hòa tuyệt đối thì lấy trung bình hiệu ứng các lá hòa; không ai bầu thì dùng lá mặc định.</li>
+                <li><b>Trạm của bạn.</b> Mỗi phi công giữ một trạm và có một hành động riêng mỗi lượt: Kỹ sư, Thủ kho, Hoa tiêu hoặc Đặc sứ. Trạm nào chưa dùng thì máy tự làm. Trận sau bạn sẽ giữ trạm khác.</li>
                 <li><b>Xây và thu hoạch.</b> Công trình tích dần vào kho mỗi lượt. Thu hoạch để lấy vàng, quặng, EXP và cơ hội nhận thẻ đặc biệt. Lõi Chỉ huy giới hạn cấp của mọi công trình khác.</li>
                 <li><b>Kế hoạch của đội.</b> Xây, đóng tàu, đột kích và viện trợ đều tiêu tài nguyên chung nên cả đội bỏ phiếu: thông qua khi số Đồng ý nhiều hơn Không và ít nhất nửa đội đồng ý; im lặng không chặn.</li>
                 <li><b>Đột kích hay viện trợ.</b> Đột kích thắng lấy được nhiều vàng và quặng của đối thủ; bên thua được bảo vệ một lượt và được cộng sức tấn công để phục thù. Viện trợ gửi 20 nhận 30, và bên nhận không được đột kích bên gửi trong 2 lượt.</li>
@@ -365,6 +366,7 @@
               <ol class="steps">
                 <li><b>Crisis.</b> Each world draws a situation with 3–4 option cards. Every card has a gain and a cost; about a third are crises where every option loses something.</li>
                 <li><b>Vote.</b> Every pilot has one vote and the most votes wins. An exact tie takes the average of the tied options; if nobody votes, the default option is used.</li>
+                <li><b>Your station.</b> Every pilot holds one station with one action of their own each turn: Engineer, Quartermaster, Navigator or Envoy. A station nobody uses runs on autopilot. Next match you hold another one.</li>
                 <li><b>Build &amp; harvest.</b> Buildings fill their storage every turn. Harvest for gold, ore, EXP and a chance at a special card. The Command Core caps the level of every other building.</li>
                 <li><b>Crew plans.</b> Building, ordering ships, raids and aid spend the world's shared resources, so the crew votes: a plan passes with more yes than no and at least half the crew saying yes; silence does not block it.</li>
                 <li><b>Raid or aid.</b> A winning raid takes a big share of the rival's gold and ore; the loser is protected for a turn and gets a revenge bonus. Aid sends 20 and arrives as 30, and the receiver cannot raid the giver for 2 turns.</li>
@@ -509,7 +511,7 @@
     setRegion('lobby-head', `
       <div class="room-code">
         <span class="eyebrow">${offline ? 'Offline practice room' : 'Room code'}</span>
-        <strong>${offline ? 'PRACTICE' : esc(s.code)}</strong>
+        <strong${offline ? ' class="words"' : ''}>${offline ? 'PRACTICE' : esc(s.code)}</strong>
         ${offline ? '<span class="note">Bots are labelled BOT. Practice results are saved on this device only.</span>'
           : `<button class="btn small" data-act="copy" data-link="${esc(link)}">Copy invite link</button>`}
       </div>
@@ -710,11 +712,34 @@
           </article>`;
         }).join('')}
       </div>
+      ${stationHtml(s.me.station)}
       <div class="crew panel">
         <span class="label">Crew votes ${votedCount}/${voters.length}</span>
-        ${voters.map(m => `<span class="crew-member ${m.voted ? 'done' : ''}">${m.voted ? '✓' : '…'} ${esc(m.name)}${m.online ? '' : ' (offline)'}</span>`).join('')}
-        <p class="note">The vote locks when everyone online has voted, or when the timer runs out. You can change your vote until then.</p>
+        ${voters.map(m => `<span class="crew-member ${m.voted ? 'done' : ''}"><span>${m.voted ? '✓' : '…'} ${esc(m.name)}${m.online ? '' : ' (offline)'}</span>${m.station ? ` <small>${C.STATIONS[m.station].name}</small>` : ''}</span>`).join('')}
+        <p class="note">The vote locks when everyone online has voted and used their station, or when the timer runs out. You can change your vote until then.</p>
       </div>`);
+  }
+
+  // The pilot's own action this turn (crew stations in app/world-core.js).
+  function stationHtml(st) {
+    if (!st) return '';
+    const def = C.STATIONS[st.id];
+    const label = choice => {
+      if (st.id === 'engineer') return C.BUILDINGS[choice].name;
+      if (st.id === 'quartermaster') return `Give ${def.amount} ${choice}, get ${def.amount} ${choice === 'gold' ? 'ore' : 'gold'}`;
+      if (st.id === 'navigator') return `+${Math.round(def.bonus * 100)}% ${choice}`;
+      return `+${def.gain} ${LABEL[choice]}`;
+    };
+    return `<article class="station panel ${st.used ? 'used' : ''}">
+      ${Art.cardGlyph(st.id)}
+      <div>
+        <span class="eyebrow">Your station</span>
+        <h3>${def.name}</h3>
+        ${st.used ? `<p class="ok"><span>✓</span> <span>${esc(st.used.text)}</span></p>` : `<p>${def.text}</p>
+        <div class="row">${st.options.map(o => `<button class="btn small" data-act="station" data-choice="${o.choice}" ${o.lockReason ? 'disabled' : ''} title="${esc(o.lockReason || '')}">${label(o.choice)}</button>`).join('')}
+          <button class="btn small ghost" data-act="station" data-choice="auto">Leave it to the autopilot</button></div>`}
+      </div>
+    </article>`;
   }
 
   function renderReport(s, w) {
@@ -757,6 +782,7 @@
         }).join('')}</div>` : ''}
         <div class="delta-block"><span class="label">Decision effect</span><div class="chips">${chips(mine.pollDelta)}</div></div>
         <div class="delta-block"><span class="label">Whole turn (decision, raids, production, upkeep)</span><div class="chips">${chips(mine.totalDelta)}</div></div>
+        ${mine.stations ? `<div class="delta-block"><span class="label">Crew stations</span><ul class="station-log">${mine.stations.map(x => `<li><b>${C.STATIONS[x.id].name}</b> <small>${x.by ? esc(x.by) : 'Autopilot'}</small> <span>${esc(x.text)}</span></li>`).join('')}</ul></div>` : ''}
         ${mine.notes.length ? `<ul class="notes">${mine.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
         ${battles}
         ${rivals.length ? `<div class="rivals-report"><span class="label">Other worlds</span>${rivals.map(r => `<p style="--h:${hueOf(r.worldId)}"><span class="dot"></span><b>${esc(worldName(r.worldId))}</b> faced “${esc(r.situationTitle)}” and chose “${esc(r.chosenText)}”</p>`).join('')}</div>` : ''}
@@ -878,7 +904,7 @@
       <table class="rank-table"><thead><tr><th>#</th><th>Pilot</th><th>Lv</th><th>EXP</th></tr></thead><tbody>
       ${s.match.players.map((p, i) => `<tr class="${p.id === s.me.id ? 'me' : ''}"><td>${i + 1}</td><td><span class="dot" style="--h:${hueOf(p.worldId)}"></span>${esc(p.name)}</td><td>${p.level}</td><td>${p.exp}</td></tr>`).join('')}
       </tbody></table>
-      <p class="note">EXP: vote +5, approved build (proposer) +4, harvest +1 per 4 units, special card +3, approved aid (proposer) +5, winning raid +20, repelling a raid +8, finishing +10, winning world +30.</p>`;
+      <p class="note">EXP: vote +5, station +3, approved build (proposer) +4, harvest +1 per 4 units, special card +3, approved aid (proposer) +5, winning raid +20, repelling a raid +8, finishing +10, winning world +30.</p>`;
   }
 
   function logHtml(s) {
@@ -991,6 +1017,7 @@
   async function act(d) {
     switch (d.act) {
       case 'vote': await send('vote', { option: Number(d.option) }); break;
+      case 'station': await send('station', { choice: d.choice }); break;
       case 'harvest': {
         const r = await send('harvest', { buildingId: d.id });
         if (r) toast(`+${r.amount} ${r.resource} · +${r.exp} EXP${r.card ? ` · Found a card: ${C.SPECIAL_CARDS[r.card.type].name}!` : ''}`, r.card ? 'good' : '');

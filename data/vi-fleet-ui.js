@@ -122,8 +122,27 @@
     'Struck out': 'Đã bị gạch',
     '✓ Your vote': '✓ Phiếu của bạn',
     'Vote': 'Bỏ phiếu',
-    'The vote locks when everyone online has voted, or when the timer runs out. You can change your vote until then.':
-      'Cuộc bỏ phiếu khóa lại khi mọi người đang online đã bầu, hoặc khi hết giờ. Bạn có thể đổi phiếu đến lúc đó.',
+    'The vote locks when everyone online has voted and used their station, or when the timer runs out. You can change your vote until then.':
+      'Cuộc bỏ phiếu khóa lại khi mọi người đang online đã bầu và dùng trạm của mình, hoặc khi hết giờ. Bạn có thể đổi phiếu đến lúc đó.',
+
+    // Crew stations
+    'Your station': 'Trạm của bạn',
+    'Crew stations': 'Các trạm của đội',
+    'Autopilot': 'Máy tự làm',
+    'Leave it to the autopilot': 'Để máy tự làm',
+    'Engineer': 'Kỹ sư',
+    'Quartermaster': 'Thủ kho',
+    'Navigator': 'Hoa tiêu',
+    'Envoy': 'Đặc sứ',
+    'Put one building on overtime: it produces 50% more this turn.': 'Cho một công trình tăng ca: lượt này nó sản xuất thêm 50%.',
+    'Trade 10 gold for 10 ore, or the other way round.': 'Đổi 10 vàng lấy 10 quặng, hoặc ngược lại.',
+    'Set the course of the fleet: 10% more attack or 10% more defence this turn.': 'Chọn hướng bay cho hạm đội: lượt này thêm 10% tấn công hoặc 10% phòng thủ.',
+    'Speak to your people: raise one stat by 2.': 'Phát biểu trước người dân: tăng một chỉ số thêm 2.',
+    'Nothing to trade': 'Không cần đổi gì',
+    'Already at 100': 'Đã đạt 100',
+    'You have no station this turn.': 'Lượt này bạn chưa có trạm.',
+    'Your station already acted this turn.': 'Lượt này trạm của bạn đã làm rồi.',
+    'Unknown choice.': 'Lựa chọn không hợp lệ.',
 
     // Report
     'Resolving…': 'Đang xử lý…',
@@ -178,8 +197,8 @@
     'Play': 'Dùng',
     'Worlds by power': 'Thế giới theo Sức mạnh',
     'Pilots by EXP': 'Phi công theo EXP',
-    'EXP: vote +5, approved build (proposer) +4, harvest +1 per 4 units, special card +3, approved aid (proposer) +5, winning raid +20, repelling a raid +8, finishing +10, winning world +30.':
-      'EXP: bỏ phiếu +5, công trình được duyệt (người đề xuất) +4, thu hoạch +1 mỗi 4 đơn vị, thẻ đặc biệt +3, viện trợ được duyệt (người đề xuất) +5, đột kích thắng +20, đẩy lui đột kích +8, chơi hết trận +10, thế giới thắng +30.',
+    'EXP: vote +5, station +3, approved build (proposer) +4, harvest +1 per 4 units, special card +3, approved aid (proposer) +5, winning raid +20, repelling a raid +8, finishing +10, winning world +30.':
+      'EXP: bỏ phiếu +5, dùng trạm +3, công trình được duyệt (người đề xuất) +4, thu hoạch +1 mỗi 4 đơn vị, thẻ đặc biệt +3, viện trợ được duyệt (người đề xuất) +5, đột kích thắng +20, đẩy lui đột kích +8, chơi hết trận +10, thế giới thắng +30.',
     'Nothing yet.': 'Chưa có gì.',
 
     // Ended
@@ -293,6 +312,13 @@
     [/^faced “(.+)” and chose “(.+)”$/, (m, t) => `gặp “${t(m[1])}” và chọn “${t(m[2])}”`],
     [/^Ready for turn (\d+)$/, m => `Sẵn sàng cho lượt ${m[1]}`],
     [/^(Waiting for (.+)|Starting…) · you can still harvest and build now\.$/, m => (m[2] ? `Đang chờ ${m[2]}` : 'Đang bắt đầu…') + ' · bạn vẫn có thể thu hoạch và xây dựng lúc này.'],
+    // Crew stations: buttons, what they did, and the log line
+    [/^Give (\d+) (gold|ore), get (\d+) (gold|ore)$/, m => `Đưa ${m[1]} ${res(m[2])}, lấy ${m[3]} ${res(m[4])}`],
+    [/^\+(\d+)% (attack|defence)$/, m => `+${m[1]}% ${m[2] === 'attack' ? 'tấn công' : 'phòng thủ'}`],
+    [/^(.+?) \((Engineer|Quartermaster|Navigator|Envoy)\): (.+)$/, (m, t) => `${m[1]} (${t(m[2])}): ${t(m[3])}`],
+    [/^(.+) on overtime: \+(\d+)% output$/, (m, t) => `${t(m[1])} tăng ca: +${m[2]}% sản lượng`],
+    [/^(\d+) (gold|ore) traded for (\d+) (gold|ore)$/, m => `Đổi ${m[1]} ${res(m[2])} lấy ${m[3]} ${res(m[4])}`],
+    [/^(Attack|Defence) course: \+(\d+)% (attack|defence)$/, m => `Hướng ${m[1] === 'Attack' ? 'tấn công' : 'phòng thủ'}: +${m[2]}% ${m[3] === 'attack' ? 'tấn công' : 'phòng thủ'}`],
     // Plans
     [/^Raid (.+)\?$/, m => `Đột kích ${m[1]}?`],
     [/^Order (\d+) ships?\?$/, m => `Đặt đóng ${ships(m[1])}?`],
