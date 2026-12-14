@@ -599,6 +599,25 @@ test('the vote waits for people to use their station, but only a few seconds', f
   assert.equal(room.phase, 'report');
 });
 
+test('a title from the solo story shows to the whole room and survives a restart; anything else is refused', function () {
+  const { ENDINGS } = require('../data/content.js');
+  assert.deepEqual(content.TITLES, Object.fromEntries(ENDINGS.map(e => [e.id, e.title])));
+  const room = new Room({ code: 'TITLE', seed: 4, now: 0 });
+  const a = room.join('Alpha', 0);
+  const b = room.join('Bravo', 0);
+  const seen = r => r.snapshot(b.id, 0).lobby.flatMap(w => w.members).find(m => m.id === a.id).title;
+  assert.equal(seen(room), null);
+  room.command(a.id, 'title', { id: 'technocrat' }, 0);
+  assert.equal(seen(room), 'technocrat');
+  assert.equal(seen(Room.fromJSON(JSON.parse(JSON.stringify(room.toJSON(0))), {}, 0)), 'technocrat');
+  room.command(a.id, 'start', {}, 0);
+  assert.equal(room.snapshot(b.id, 0).match.worlds.flatMap(w => w.members).find(m => m.id === a.id).title, 'technocrat');
+  ['<b>boss</b>', 'constructor', '', undefined].forEach(id => {
+    room.command(a.id, 'title', { id }, 0);
+    assert.equal(room.players.get(a.id).title, null);
+  });
+});
+
 test('a match saved before stations existed goes on, and its crews get stations next turn', function () {
   const room = new Room({ code: 'OLD', seed: 8, now: 0 });
   const host = room.join('Host', 0);
@@ -630,6 +649,7 @@ test('Fleet Council content and every message of a full bot match read in Vietna
   Object.values(content.BUILDINGS).forEach(b => { check(b.name); [0, 1, 2, 3].forEach(l => check(b.describe(l))); });
   Object.values(content.SPECIAL_CARDS).forEach(c => { check(c.name); check(c.text); });
   content.SIGNALS.forEach(check);
+  Object.values(content.TITLES).concat(['Title', 'No title', 'Reach an ending in the solo story', 'to unlock a title to wear here.']).forEach(check);
   Object.values(content.STATIONS).forEach(s => { check(s.name); check(s.text); });
   ['Give 10 gold, get 10 ore', '+10% attack', '+10% defence', '+2 Morale', 'Autopilot', 'Your station', 'Crew stations', 'Leave it to the autopilot', 'Already at 100',
     'Needs 10 ore.', 'You have no station this turn.', 'Your station already acted this turn.'].forEach(check);

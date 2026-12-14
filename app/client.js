@@ -529,6 +529,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
               <button type="button" class="btn" onclick="showGallery()">Archives</button>
             </div>
             <p class="found">${endingsFound()}</p>
+            ${firstTime ? '<p class="title-unlocked">You can now wear it as a title in <a href="world.html">Fleet Council</a></p>' : ''}
           </div>
           <div class="hero-art">${Art ? Art.windowScene(Object.assign(Art.windowState(gs), { tone })) : ''}</div>
         </section>

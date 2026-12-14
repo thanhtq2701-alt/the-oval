@@ -549,7 +549,7 @@ test('the solo rules messages and endings read in Vietnamese', function () {
   assert.equal(i18n.t(ending.title), 'Kẻ hiếu chiến');
   // End-screen summary.
   ['Continue your term', 'Starting a new term replaces it.', 'Save and leave', 'Turn 7 / 20', 'The economy collapsed and took your term with it.',
-    'Your own party voted you out of office.', 'The revolution drove you out of office.', 'Your term is over', 'Remembered as', 'New ending', 'Reached', 'Endings reached: 3 / 14', 'The station you leave behind', 'Turning Points', 'Story Arcs Met', 'Completed', 'Unfinished', 'No choice moved the bars this run.', 'No story arc this run.']
+    'Your own party voted you out of office.', 'The revolution drove you out of office.', 'Your term is over', 'Remembered as', 'New ending', 'You can now wear it as a title in', 'Reached', 'Endings reached: 3 / 14', 'The station you leave behind', 'Turning Points', 'Story Arcs Met', 'Completed', 'Unfinished', 'No choice moved the bars this run.', 'No story arc this run.']
     .forEach(text => assert.ok(i18n.has(text), text));
   assert.equal(i18n.t('Turn 12'), 'Lượt 12');
   assert.equal(i18n.t('ECONOMY · Budget'), i18n.t('ECONOMY') + ' · ' + i18n.t('Budget'));

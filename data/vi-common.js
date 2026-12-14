@@ -16,6 +16,22 @@
     "Part of Thanh's City": "Một công trình của Thanh's City",
     "Also in Thanh's City": "Trong Thanh's City còn có",
 
+    // Solo ending titles, also worn as pilot titles in Fleet Council (ids stay English for the anonymous counters)
+    'The Impeached': 'Kẻ bị phế truất',
+    'The Resignation': 'Người từ chức',
+    'The Warmonger': 'Kẻ hiếu chiến',
+    'The Peacemaker': 'Người kiến tạo hòa bình',
+    'The Pacifist': 'Người theo chủ nghĩa hòa bình',
+    'The Tyrant': 'Bạo chúa',
+    'The Martyr': 'Người tử vì đạo',
+    'The Populist': 'Kẻ mị dân',
+    'The Bankrupt': 'Kẻ phá sản',
+    'The Statesman': 'Chính khách',
+    'The Technocrat': 'Nhà kỹ trị',
+    'The Survivor': 'Kẻ sống sót',
+    'The Neutral': 'Người trung dung',
+    'The Lazarus Protocol': 'Giao thức Lazarus',
+
     // Feedback page
     'Something confusing, unfair, broken or fun? Tell us. Every message is read.': 'Có gì khó hiểu, bất công, bị lỗi hay thú vị? Hãy kể cho chúng mình. Góp ý nào cũng được đọc.',
     'About': 'Về',
@@ -34,8 +50,8 @@
     ', only if you choose a PIN in Fleet Council: the pilot name, a scrambled (hashed) form of the PIN (the PIN itself is never stored), when the name was created, and your ranking (EXP, matches, wins, raids won).':
       ', chỉ khi bạn đặt PIN trong Fleet Council: tên pilot, PIN đã được mã hóa một chiều (không bao giờ lưu PIN gốc), thời điểm tạo tên và thứ hạng của bạn (EXP, số trận, số trận thắng, số lần đột kích thắng).',
     'Online rooms': 'Phòng online',
-    ': the names in the room and the match in progress. A room is removed after two hours without activity.':
-      ': tên những người trong phòng và trận đang diễn ra. Phòng bị xóa sau hai giờ không có hoạt động.',
+    ': the names in the room, the titles shown with them and the match in progress. A room is removed after two hours without activity.':
+      ': tên những người trong phòng, danh hiệu hiện kèm tên và trận đang diễn ra. Phòng bị xóa sau hai giờ không có hoạt động.',
     'Anonymous play counters': 'Bộ đếm ẩn danh',
     ': for example how many runs ended with each ending, after how many turns and roughly how long, which run length (20, 30 or 40 turns) was chosen, and the settings of finished matches. They contain no names, no IDs and no IP addresses.':
       ': ví dụ bao nhiêu ván kết thúc ở mỗi màn kết thúc, sau bao nhiêu lượt và khoảng bao lâu, độ dài ván đã chọn (20, 30 hay 40 lượt) và cài đặt của các trận đã chơi xong. Không có tên, mã định danh hay địa chỉ IP.',
@@ -43,8 +59,8 @@
     ': the text, which mode it is about and the day it was sent. Only the newest 200 are kept.':
       ': nội dung, chế độ được góp ý và ngày gửi. Chỉ giữ 200 góp ý mới nhất.',
     'On your device only': 'Chỉ trên máy của bạn',
-    ': your browser remembers your language, which first-game tips you have seen, your solo run in progress, the solo endings you have reached, your last pilot name and your offline practice ranking, and, while the tab is open, the room you are in so you can rejoin it.':
-      ': trình duyệt nhớ ngôn ngữ bạn chọn, những gợi ý ván đầu bạn đã xem, ván chơi đơn đang dở, các kết thúc chơi đơn bạn đã đạt, tên phi công gần nhất và bảng xếp hạng luyện tập offline; khi tab còn mở, trình duyệt nhớ phòng bạn đang ở để vào lại được.',
+    ': your browser remembers your language, which first-game tips you have seen, your solo run in progress, the solo endings you have reached, your last pilot name and title, and your offline practice ranking, and, while the tab is open, the room you are in so you can rejoin it.':
+      ': trình duyệt nhớ ngôn ngữ bạn chọn, những gợi ý ván đầu bạn đã xem, ván chơi đơn đang dở, các kết thúc chơi đơn bạn đã đạt, tên phi công và danh hiệu gần nhất, và bảng xếp hạng luyện tập offline; khi tab còn mở, trình duyệt nhớ phòng bạn đang ở để vào lại được.',
 
     // First-game tips (app/tips.js)
     'First game tip': 'Gợi ý ván đầu',

@@ -1,5 +1,5 @@
 // Vietnamese for the solo story's interface: title screen, HUD, cards, notifications, end screen and
-// archives, plus the ending titles and arc names in capitals. Story text is in data/vi-solo-content.js.
+// archives, plus the arc names in capitals. Story text is in data/vi-solo-content.js.
 (function (root) {
   const I = root.TheOvalI18n;
   if (!I) return;
@@ -125,6 +125,7 @@
     'The revolution drove you out of office.': 'Cuộc cách mạng đã lật đổ bạn.',
     'Remembered as': 'Dấu ấn để lại',
     'New ending': 'Kết thúc mới',
+    'You can now wear it as a title in': 'Bạn có thể dùng nó làm danh hiệu trong',
     'Reached': 'Đã đạt',
     'The station you leave behind': 'Trạm vũ trụ bạn để lại',
     'Story Arcs Met': 'Tuyến truyện đã gặp',
@@ -135,21 +136,6 @@
     'Mint Legacy NFT (demo)': 'Đúc NFT Di sản (demo)',
     'Share on X': 'Chia sẻ lên X',
 
-    // Ending titles (ids stay English for the anonymous counters)
-    'The Impeached': 'Kẻ bị phế truất',
-    'The Resignation': 'Người từ chức',
-    'The Warmonger': 'Kẻ hiếu chiến',
-    'The Peacemaker': 'Người kiến tạo hòa bình',
-    'The Pacifist': 'Người theo chủ nghĩa hòa bình',
-    'The Tyrant': 'Bạo chúa',
-    'The Martyr': 'Người tử vì đạo',
-    'The Populist': 'Kẻ mị dân',
-    'The Bankrupt': 'Kẻ phá sản',
-    'The Statesman': 'Chính khách',
-    'The Technocrat': 'Nhà kỹ trị',
-    'The Survivor': 'Kẻ sống sót',
-    'The Neutral': 'Người trung dung',
-    'The Lazarus Protocol': 'Giao thức Lazarus',
     'The lights went out one by one.': 'Những ngọn đèn tắt dần, từng ngọn một.',
     'Commander of a Silent Station': 'Chỉ huy của một trạm im lặng',
     'Healed the Divide': 'Hàn gắn chia rẽ',
