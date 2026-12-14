@@ -1049,6 +1049,120 @@ const CARDS = {
               energy: -5
             }
           ]
+        },
+        {
+          title: "The Seed Vault",
+          body: "The vault that holds every seed from the old world is warming up. Its cooling plant is older than the station.",
+          choices: [
+            {
+              text: "Rebuild the Plant \u2014 Replace the whole cooling system now.",
+              outcome: "The seeds are safe. The bill empties two years of repair budgets.",
+              eco: -6,
+              approval: 3,
+              party: -3,
+              empathy: 4,
+              integrity: 5,
+              ideology: -1,
+              courage: 3,
+              energy: -4
+            },
+            {
+              text: "Plant Them Now \u2014 Open the vault and sow what we can.",
+              outcome: "The farm decks fill with colors nobody has seen. Half the old species are gone for good.",
+              eco: 3,
+              approval: 4,
+              unrest: 1,
+              party: -1,
+              empathy: 2,
+              integrity: -3,
+              ideology: -1,
+              courage: 5,
+              energy: -5
+            },
+            {
+              text: "Sell the Rare Ones \u2014 Auction the rarest seeds to pay for the rest.",
+              outcome: "The Party loves the price. The gardeners now guard the vault themselves.",
+              eco: 6,
+              approval: -5,
+              unrest: 2,
+              party: 5,
+              empathy: -4,
+              integrity: -5,
+              ideology: 4,
+              courage: 1,
+              energy: -1
+            },
+            {
+              text: "Share the Vault \u2014 Ask a rival colony to store half of it.",
+              outcome: "Tension falls. Donors ask why half of your future sits in a rival's freezer.",
+              eco: -1,
+              approval: -2,
+              tension: -6,
+              party: -5,
+              empathy: 3,
+              integrity: 3,
+              ideology: -3,
+              courage: 2,
+              energy: -2
+            }
+          ]
+        },
+        {
+          title: "The Heat Below",
+          body: "The lower decks have been above 40 degrees for a month. Heat from the server halls upstairs has nowhere else to go.",
+          choices: [
+            {
+              text: "Shut the Server Halls \u2014 Cool the decks today.",
+              outcome: "People sleep again. The Economy pays for every dark server.",
+              eco: -7,
+              approval: 6,
+              unrest: -3,
+              party: -5,
+              empathy: 6,
+              integrity: 3,
+              ideology: -3,
+              courage: 4,
+              energy: -2
+            },
+            {
+              text: "Vent It Outside \u2014 Open the old heat vents toward the trade lane.",
+              outcome: "The decks cool down. Passing ships complain that their sensors went blind.",
+              eco: 1,
+              approval: 2,
+              tension: 6,
+              party: 1,
+              empathy: 1,
+              integrity: -3,
+              ideology: 2,
+              courage: 2,
+              energy: -3
+            },
+            {
+              text: "Water Stations \u2014 Hand out ice and move the night shifts.",
+              outcome: "It helps a little. The lower decks call it a wet towel.",
+              eco: -2,
+              approval: -3,
+              unrest: 3,
+              party: 1,
+              empathy: 2,
+              integrity: 1,
+              courage: -3,
+              energy: -3
+            },
+            {
+              text: "Blame the Season \u2014 Tell them it will pass.",
+              outcome: "It does not pass. Two clinics run out of beds.",
+              eco: 2,
+              approval: -7,
+              unrest: 6,
+              party: 2,
+              empathy: -7,
+              integrity: -6,
+              ideology: 3,
+              courage: -4,
+              energy: 2
+            }
+          ]
         }
       ],
       economy: [
@@ -2113,6 +2227,120 @@ const CARDS = {
               ideology: 4,
               courage: -4,
               energy: -4
+            }
+          ]
+        },
+        {
+          title: "The Stranded Cargo",
+          body: "A bankrupt hauler has left 900 containers on your docks. Nobody knows what is in them, and everyone has a guess.",
+          choices: [
+            {
+              text: "Open and Auction \u2014 Sell everything to the highest bidder.",
+              outcome: "The Economy gains a busy week. Someone goes home with a crate of live eels.",
+              eco: 6,
+              approval: -1,
+              unrest: 2,
+              party: 3,
+              empathy: -1,
+              integrity: -1,
+              ideology: 3,
+              courage: 2,
+              energy: -3
+            },
+            {
+              text: "Give It Away \u2014 Let each deck draw lots.",
+              outcome: "There is a party on every deck. Merchants say nobody is buying anything.",
+              eco: -4,
+              approval: 7,
+              unrest: -2,
+              party: -5,
+              empathy: 5,
+              integrity: 3,
+              ideology: -5,
+              courage: 2,
+              energy: -3
+            },
+            {
+              text: "Return It \u2014 Find the owners, however long it takes.",
+              outcome: "Three colonies get their goods back and thank you in public. Your dock crews just wanted their docks back.",
+              eco: -3,
+              approval: -2,
+              tension: -5,
+              party: -2,
+              empathy: 2,
+              integrity: 7,
+              ideology: -1,
+              courage: 1,
+              energy: -5
+            },
+            {
+              text: "Quiet Inspection \u2014 Let the Party go through it first.",
+              outcome: "The best crates are gone by morning. So is the dock crews' patience.",
+              eco: 1,
+              approval: -5,
+              unrest: 4,
+              party: 6,
+              empathy: -3,
+              integrity: -7,
+              ideology: 3,
+              courage: -3,
+              energy: -1
+            }
+          ]
+        },
+        {
+          title: "The Four-Day Shift",
+          body: "A scheduling error gave the docks a four-day week. Output did not drop, and now every deck wants one.",
+          choices: [
+            {
+              text: "Make It Law \u2014 Four days for the whole station.",
+              outcome: "The station sleeps in. Factory owners want to know who approved this.",
+              eco: -5,
+              approval: 7,
+              unrest: -2,
+              party: -6,
+              empathy: 5,
+              integrity: 2,
+              ideology: -5,
+              courage: 5,
+              energy: -4
+            },
+            {
+              text: "Extend the Trial \u2014 One more year, docks only.",
+              outcome: "The numbers stay good. Every other deck asks why it has to wait.",
+              eco: 2,
+              approval: -2,
+              unrest: 3,
+              party: -1,
+              empathy: 1,
+              integrity: 4,
+              courage: -3,
+              energy: -3
+            },
+            {
+              text: "Back to Five \u2014 A mistake is not a policy.",
+              outcome: "Owners applaud. The dock crews work exactly as slowly as the contract allows.",
+              eco: -2,
+              approval: -6,
+              unrest: 5,
+              party: 6,
+              empathy: -4,
+              integrity: 1,
+              ideology: 5,
+              courage: 3,
+              energy: -2
+            },
+            {
+              text: "Four Long Days \u2014 Same hours, fewer shifts.",
+              outcome: "On paper it works. In the medical bay it looks different.",
+              eco: 5,
+              approval: -3,
+              unrest: 3,
+              party: 3,
+              empathy: -3,
+              integrity: -2,
+              ideology: 3,
+              energy: -1
             }
           ]
         }
@@ -3341,6 +3569,127 @@ const CARDS = {
               energy: -4
             }
           ]
+        },
+        {
+          title: "The Lost Patrol",
+          body: "One of your patrol ships has drifted into rival space with dead engines. Twelve crew, nine hours of air.",
+          choices: [
+            {
+              text: "Send a Rescue \u2014 Cross the line and bring them home.",
+              outcome: "All twelve come home. The rival counts every meter you crossed.",
+              eco: -3,
+              approval: 5,
+              tension: 7,
+              unrest: 2,
+              party: 2,
+              empathy: 5,
+              integrity: 3,
+              ideology: 2,
+              courage: 7,
+              energy: -7
+            },
+            {
+              text: "Ask the Rival \u2014 Request their help on an open channel.",
+              outcome: "They tow your ship back, cleaned and fueled. Your admirals have never been so insulted.",
+              eco: -1,
+              approval: 2,
+              tension: -5,
+              unrest: -2,
+              party: -6,
+              empathy: 4,
+              integrity: 5,
+              ideology: -3,
+              courage: 3,
+              energy: -2
+            },
+            {
+              text: "Deny It \u2014 Say the ship is not ours.",
+              outcome: "The rival rescues them anyway and puts them on the news.",
+              approval: -7,
+              tension: -1,
+              unrest: 4,
+              party: -2,
+              empathy: -7,
+              integrity: -7,
+              ideology: 3,
+              courage: -6,
+              energy: 1
+            },
+            {
+              text: "Pay a Smuggler \u2014 Hire someone who knows the way.",
+              outcome: "They come home hidden under cabbages. The smuggler now has a favor to call in.",
+              eco: -5,
+              approval: 1,
+              tension: 2,
+              unrest: 2,
+              party: 1,
+              empathy: 3,
+              integrity: -4,
+              ideology: 1,
+              courage: 1,
+              energy: -3
+            }
+          ]
+        },
+        {
+          title: "The Old Minefield",
+          body: "Mines from the last war still drift near the shipping lane. Both sides laid them. Neither kept a map.",
+          choices: [
+            {
+              text: "Clear It Together \u2014 Invite the rival's crews to help.",
+              outcome: "It takes months. By the end, the two crews eat at the same table.",
+              eco: -3,
+              approval: 2,
+              tension: -7,
+              party: -5,
+              empathy: 4,
+              integrity: 5,
+              ideology: -4,
+              courage: 4,
+              energy: -5
+            },
+            {
+              text: "Clear It Alone \u2014 Send our own engineers.",
+              outcome: "The lane is safe and the glory is all yours. So is the bill.",
+              eco: -6,
+              approval: 3,
+              tension: 1,
+              unrest: 1,
+              party: 2,
+              empathy: 2,
+              integrity: 3,
+              ideology: 2,
+              courage: 5,
+              energy: -6
+            },
+            {
+              text: "Leave It There \u2014 It keeps raiders out too.",
+              outcome: "A freighter finds the next one. Insurance on the lane doubles.",
+              eco: -2,
+              approval: -4,
+              tension: 3,
+              unrest: 2,
+              party: 3,
+              empathy: -5,
+              integrity: -3,
+              ideology: 4,
+              courage: -3,
+              energy: 1
+            },
+            {
+              text: "Move a Few \u2014 Shift some toward the rival's side.",
+              outcome: "Their patrols notice within a week. Your admirals are delighted.",
+              approval: -2,
+              tension: 7,
+              unrest: 4,
+              party: 5,
+              empathy: -6,
+              integrity: -7,
+              ideology: 5,
+              courage: 2,
+              energy: -3
+            }
+          ]
         }
       ],
       civilrights: [
@@ -4433,6 +4782,117 @@ const CARDS = {
               energy: 0
             }
           ]
+        },
+        {
+          title: "The Names on the Wall",
+          body: "The memorial lists the officers who died in the reactor accident. It does not list the 61 cleaners.",
+          choices: [
+            {
+              text: "Add Every Name \u2014 Carve the wall again.",
+              outcome: "Families come with lamps. The ceremony lasts until the next shift.",
+              eco: -4,
+              approval: 6,
+              unrest: -2,
+              party: -4,
+              empathy: 7,
+              integrity: 6,
+              ideology: -3,
+              courage: 3,
+              energy: -4
+            },
+            {
+              text: "A Second Wall \u2014 Build one on the lower decks.",
+              outcome: "It is beautiful, and it is on the wrong deck. Everyone understands why.",
+              eco: -4,
+              approval: -2,
+              unrest: 2,
+              party: 2,
+              empathy: 2,
+              integrity: -1,
+              ideology: 1,
+              courage: -2,
+              energy: -3
+            },
+            {
+              text: "Open the Files \u2014 Publish how the accident happened.",
+              outcome: "Now people know whose signature was on the order. Two ministers resign.",
+              eco: -3,
+              approval: 4,
+              unrest: 4,
+              party: -7,
+              empathy: 4,
+              integrity: 7,
+              ideology: -3,
+              courage: 7,
+              energy: -5
+            },
+            {
+              text: "Leave the Wall \u2014 History is history.",
+              outcome: "Someone adds the names in chalk. Every night they are washed off, and every morning they are back.",
+              approval: -6,
+              unrest: 3,
+              party: 3,
+              empathy: -6,
+              integrity: -3,
+              ideology: 4,
+              courage: -3,
+              energy: 1
+            }
+          ]
+        },
+        {
+          title: "The Second Language",
+          body: "The station's alarms speak one language. A third of the people on board grew up with another.",
+          choices: [
+            {
+              text: "Use Both Everywhere \u2014 Every alarm, sign and school.",
+              outcome: "The new signs cost a fortune. The next fire drill is the fastest on record.",
+              eco: -6,
+              approval: 5,
+              unrest: -1,
+              party: -4,
+              empathy: 6,
+              integrity: 4,
+              ideology: -4,
+              courage: 4,
+              energy: -5
+            },
+            {
+              text: "Alarms First \u2014 Translate what saves lives.",
+              outcome: "Nobody loves it and nobody hates it. Nobody stands still when the siren starts, either.",
+              eco: -3,
+              approval: 2,
+              empathy: 3,
+              integrity: 3,
+              ideology: -1,
+              courage: -1,
+              energy: -3
+            },
+            {
+              text: "One Language \u2014 Free classes, and no exceptions.",
+              outcome: "The classes fill up. So do the meetings against them.",
+              eco: -2,
+              approval: -4,
+              unrest: 4,
+              party: 5,
+              empathy: -4,
+              ideology: 6,
+              courage: 3,
+              energy: -3
+            },
+            {
+              text: "Let Machines Do It \u2014 Switch on the automatic translator.",
+              outcome: "For one week, the fire alarm politely offers everyone soup.",
+              eco: 1,
+              approval: -3,
+              party: 2,
+              empathy: -1,
+              integrity: -2,
+              ideology: 1,
+              courage: -3,
+              energy: -1
+            }
+          ]
         }
       ],
       scandal: [
@@ -5496,6 +5956,111 @@ const CARDS = {
               ideology: 7,
               courage: -7,
               energy: -8
+            }
+          ]
+        },
+        {
+          title: "The Official Portrait",
+          body: "Your official portrait cost the station 80,000 credits. The painter is your cousin.",
+          choices: [
+            {
+              text: "Pay It Back \u2014 Cover it from your own pocket.",
+              outcome: "The story lasts one day. The portrait moves to your mother's cabin.",
+              approval: 4,
+              party: -5,
+              empathy: 1,
+              integrity: 7,
+              ideology: -2,
+              courage: 4,
+              energy: -2
+            },
+            {
+              text: "Defend the Art \u2014 Call it heritage.",
+              outcome: "The Party hangs copies everywhere. Critics agree on one thing: the nose is wrong.",
+              approval: -5,
+              unrest: 1,
+              party: 5,
+              empathy: -2,
+              integrity: -4,
+              ideology: 3,
+              courage: 3,
+              energy: -2
+            },
+            {
+              text: "Give It to a School \u2014 Donate it quietly.",
+              outcome: "The children add a mustache. People like it better that way; the Party does not.",
+              approval: 2,
+              party: -3,
+              empathy: 2,
+              integrity: -2,
+              courage: -2,
+              energy: -1
+            },
+            {
+              text: "Blame the Office \u2014 Fire the clerk who signed the order.",
+              outcome: "The clerk kept your note. It says: \"Make me look taller.\"",
+              approval: -4,
+              unrest: 3,
+              party: 3,
+              empathy: -6,
+              integrity: -6,
+              ideology: 2,
+              courage: -4,
+              energy: -1
+            }
+          ]
+        },
+        {
+          title: "Asleep at the Vote",
+          body: "You missed the vote on the medical budget. A camera shows you asleep in the next room.",
+          choices: [
+            {
+              text: "Tell the Truth \u2014 You had been awake for three days.",
+              outcome: "Nurses send you a pillow. The Party asks if you are still up to the job.",
+              approval: 4,
+              party: -5,
+              empathy: 2,
+              integrity: 6,
+              ideology: -1,
+              courage: 5,
+              energy: 3
+            },
+            {
+              text: "Invent a Crisis \u2014 Say you were on a secret call.",
+              outcome: "The press asks which crisis. Now you need one.",
+              approval: 1,
+              tension: 4,
+              party: 4,
+              empathy: -2,
+              integrity: -7,
+              ideology: 2,
+              courage: -2,
+              energy: -4
+            },
+            {
+              text: "Vote Again \u2014 Demand a second session.",
+              outcome: "The budget passes this time. Now everyone who ever lost a vote wants a second one.",
+              eco: -2,
+              approval: 2,
+              unrest: 2,
+              party: -4,
+              empathy: 3,
+              integrity: 2,
+              ideology: -1,
+              courage: 3,
+              energy: -5
+            },
+            {
+              text: "Attack the Camera \u2014 Ask who filmed you, and why.",
+              outcome: "It was a safety camera. You approved it yourself.",
+              approval: -6,
+              unrest: 4,
+              party: 5,
+              empathy: -3,
+              integrity: -4,
+              ideology: 4,
+              courage: 2,
+              energy: -2
             }
           ]
         }

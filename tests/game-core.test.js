@@ -84,7 +84,7 @@ test('extracted game content retains the expected cards, story arcs, and endings
   const cardCount = Object.keys(content.CARDS).reduce((total, topic) => total + content.CARDS[topic].length, 0);
   const actCount = content.ARCS.reduce((total, arc) => total + arc.acts.length, 0);
 
-  assert.equal(cardCount, 100);
+  assert.equal(cardCount, 110);
   assert.equal(content.ARCS.length, 4);
   assert.equal(actCount, 70);
   assert.equal(content.ENDINGS.length, 14);
