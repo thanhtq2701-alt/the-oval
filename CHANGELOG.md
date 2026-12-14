@@ -4,11 +4,14 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 
 ## Sắp có
 
-- **Chơi đơn:** bộ sưu tập kết thúc. Kho lưu trữ làm sáng huy hiệu của những kết thúc bạn đã đạt và đếm cho bạn, ví dụ 4 / 14. (#34)
-- **Chơi đơn:** kết thúc mới "Kẻ phá sản", dành cho nhiệm kỳ khép lại vì kinh tế sụp đổ. (#34)
+- **Fleet Council:** mỗi phi công giữ một trạm riêng: Kỹ sư, Thủ kho, Hoa tiêu hoặc Đặc sứ. Mỗi lượt bạn có một hành động của riêng mình, trận sau lại đổi trạm. (#35)
+- **Fleet Council:** bỏ phiếu xong, cả đội còn vài giây để dùng trạm. Trạm nào chưa dùng thì máy tự làm. (#35)
+- **Fleet Council:** tiêu đề dễ đọc hơn, chữ tiếng Việt có dấu không còn lệch nét. (#35)
 
 ## 13/12/2026
 
+- **Chơi đơn:** bộ sưu tập kết thúc. Kho lưu trữ làm sáng huy hiệu của những kết thúc bạn đã đạt và đếm cho bạn, ví dụ 4 / 14. (#34)
+- **Chơi đơn:** kết thúc mới "Kẻ phá sản", dành cho nhiệm kỳ khép lại vì kinh tế sụp đổ. (#34)
 - **Chơi đơn:** ván đang chơi được lưu trên máy của bạn. Lỡ đóng tab hay điện thoại tự tải lại trang, bấm "Tiếp tục nhiệm kỳ" là chơi tiếp đúng chỗ cũ. (#33)
 - **Chơi đơn:** có nút "Lưu và về màn hình chính" trong phần cài đặt, nên có thể dừng giữa chừng. (#33)
 - **Chơi đơn:** ván kết thúc sớm thì màn kết thúc nói rõ lý do: kinh tế sụp đổ, Đảng phế truất hay cách mạng lật đổ. (#33)

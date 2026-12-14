@@ -72,6 +72,15 @@
     recruit: { name: 'Recruit Crew', target: 'none', text: 'Your world gains 1 ship now (fleet cap applies).' }
   };
 
+  // Crew stations: every world has all four, one per pilot, with one action per turn. A station nobody
+  // used when the vote ends runs on autopilot, so every crew size gets the same help.
+  const STATIONS = {
+    engineer: { name: 'Engineer', boost: 0.5, text: 'Put one building on overtime: it produces 50% more this turn.' },
+    quartermaster: { name: 'Quartermaster', amount: 10, text: 'Trade 10 gold for 10 ore, or the other way round.' },
+    navigator: { name: 'Navigator', bonus: 0.1, text: 'Set the course of the fleet: 10% more attack or 10% more defence this turn.' },
+    envoy: { name: 'Envoy', gain: 2, text: 'Speak to your people: raise one stat by 2.' }
+  };
+
   const SIGNALS = [
     'Requesting a trade 🤝',
     'Truce? 🕊️',
@@ -422,7 +431,7 @@
   ];
 
   const content = {
-    WORLD_TEMPLATES, STATS, RESOURCES, BUILDINGS, SHIP_COST, SPECIAL_CARDS, SIGNALS, SITUATIONS
+    WORLD_TEMPLATES, STATS, RESOURCES, BUILDINGS, SHIP_COST, SPECIAL_CARDS, STATIONS, SIGNALS, SITUATIONS
   };
 
   root.FleetCouncilContent = content;

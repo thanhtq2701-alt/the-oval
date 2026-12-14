@@ -263,7 +263,7 @@
     return `<svg viewBox="0 0 320 110" class="battle-art" aria-hidden="true"><rect width="320" height="110" fill="#05070d"/>${body}</svg>`;
   }
 
-  // ── Special card glyphs ──────────────────────────────────────────────────
+  // ── Special card and crew station glyphs ──────────────────────────────────────────────────
 
   function cardGlyph(type) {
     const s = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
@@ -272,6 +272,10 @@
       shield_matrix: `<path ${s} d="M20 4 L33 9 V19 C33 27 27 33 20 36 C13 33 7 27 7 19 V9 Z"/><path ${s} d="M20 10 V30 M12 20 H28"/>`,
       sabotage: `<circle ${s} cx="18" cy="22" r="11"/><path ${s} d="M26 14 L31 9 M29 6 L34 11"/>`,
       convoy: `<rect ${s} x="5" y="14" width="18" height="14"/><path ${s} d="M23 18 H30 L35 23 V28 H23"/><circle ${s} cx="11" cy="31" r="3"/><circle ${s} cx="29" cy="31" r="3"/>`,
+      engineer: `<circle ${s} cx="20" cy="20" r="7"/><path ${s} d="M20 4 V10 M20 30 V36 M4 20 H10 M30 20 H36 M8.7 8.7 L13 13 M27 27 L31.3 31.3 M8.7 31.3 L13 27 M27 13 L31.3 8.7"/>`,
+      quartermaster: `<path ${s} d="M6 14 H33 M26 7 L33 14 L26 21 M34 27 H7 M14 20 L7 27 L14 34"/>`,
+      navigator: `<circle ${s} cx="20" cy="20" r="15"/><path ${s} d="M27 13 L23 23 L13 27 L17 17 Z"/>`,
+      envoy: `<path ${s} d="M5 7 H35 V27 H19 L11 34 V27 H5 Z"/><path ${s} d="M12 14 H28 M12 20 H22"/>`,
       veto: `<circle ${s} cx="20" cy="20" r="14"/><path ${s} d="M10 10 L30 30"/>`,
       rally: `<path ${s} d="M9 36 V5"/><path ${s} d="M9 6 H31 L26 13 L31 20 H9"/>`,
       recruit: `<circle ${s} cx="15" cy="13" r="6"/><path ${s} d="M5 34 C5 25 25 25 25 34"/><path ${s} d="M31 12 V24 M25 18 H37"/>`

@@ -8,6 +8,7 @@
   const { WORLD_TEMPLATES, SPECIAL_CARDS, SIGNALS, SITUATIONS, BUILDINGS } = content;
 
   const REPORT_MS = 12000;
+  const STATION_GRACE_MS = 8000; // once every vote is in, this long to use your station
   const NAME_MAX = 16;
   const BOT_NAMES = ['Unit-7', 'Astra', 'Kepler', 'Halley', 'Nyx', 'Cosmo', 'Lumen', 'Vesta', 'Orbit', 'Quasar'];
 
@@ -303,6 +304,10 @@
           this.requirePhase('vote');
           core.cancelPlan(m, player.id, payload.kind);
           return null;
+        case 'station':
+          this.requirePhase('vote');
+          core.useStation(m, player.id, payload.choice);
+          return null;
         case 'harvest':
           this.requirePhase('vote', 'report');
           return core.harvest(m, player.id, payload.buildingId);
@@ -346,7 +351,8 @@
       [...this.players.values()].filter(p => p.bot).forEach(bot => this.planBot(bot, now));
     }
 
-    everyoneDecided() {
+    // Bots leave their stations to the autopilot, so only people are waited for.
+    everyoneDecided(stationsMayWait) {
       const m = this.match;
       const deciders = [...this.players.values()].filter(p => !p.left && (p.bot || p.connections > 0));
       if (!deciders.length) return false;
@@ -354,6 +360,7 @@
         const world = m.worlds[p.worldId];
         if (p.bot && this.botPlans.has(p.id)) return false;
         if (world.votes[p.id] === undefined) return false;
+        if (!stationsMayWait && !p.bot && core.stationOpen(m, p.id)) return false;
         return Object.values(core.PLAN_FIELDS).every(field => !world[field] || world[field].votes[p.id] !== undefined);
       });
     }
@@ -381,6 +388,9 @@
         let changed = this.runBots(now);
         if (now >= this.deadline || this.everyoneDecided()) {
           this.lockAndResolve(now);
+          changed = true;
+        } else if (this.deadline > now + STATION_GRACE_MS && this.everyoneDecided(true)) {
+          this.deadline = now + STATION_GRACE_MS;
           changed = true;
         }
         if (changed) this.touch(now);
@@ -585,6 +595,7 @@
         left: !!p.left,
         level: mp ? core.playerLevel(mp.exp) : 1,
         voted: !!(world && world.votes[p.id] !== undefined),
+        station: mp ? mp.station : null,
         ready: p.ready
       };
     }
@@ -678,6 +689,9 @@
         base.me.cardsLeft = core.cardsLeft(m, mine);
         base.me.cardAllowance = core.cardAllowance(m, mine.worldId);
         base.me.record = mine.record;
+        const world = m.worlds[mine.worldId];
+        base.me.station = mine.station && world.stations
+          ? { id: mine.station, used: world.stations[mine.station] || null, options: core.stationOptions(world, mine.station) } : null;
       }
       return base;
     }
@@ -693,7 +707,7 @@
     }
   }
 
-  const api = { Room, DEFAULT_SETTINGS, ALLOWED, REPORT_MS, cleanName };
+  const api = { Room, DEFAULT_SETTINGS, ALLOWED, REPORT_MS, STATION_GRACE_MS, cleanName };
   root.FleetCouncilRoom = api;
   if (isNode) module.exports = api;
 })(typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : this));

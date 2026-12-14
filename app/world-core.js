@@ -6,10 +6,11 @@
   const content = (typeof module !== 'undefined' && module.exports)
     ? require('../data/world-content.js')
     : root.FleetCouncilContent;
-  const { BUILDINGS, SHIP_COST, SPECIAL_CARDS, SITUATIONS } = content;
+  const { BUILDINGS, SHIP_COST, SPECIAL_CARDS, SITUATIONS, STATIONS, STATS } = content;
 
   const STAT_KEYS = ['morale', 'economy', 'energy', 'security'];
   const RESOURCE_KEYS = ['gold', 'ore', 'ships'];
+  const STATION_IDS = Object.keys(STATIONS);
   const START_VALUE = 50;
   const MAX_MEMBERS = 4;
   const INVENTORY_CAP = 5;
@@ -28,10 +29,11 @@
   const UNDERDOG_DEFENCE = 1.25;
   const REVENGE_ATTACK = 1.3;
   const REVENGE_TURNS = 2;
-  const SMALL_CREW_BONUS = 0.02;  // extra production per pilot fewer than the largest crew
+  const SMALL_CREW_BONUS = 0.04;  // extra production per pilot fewer than the largest crew
 
   const EXP = {
     vote: 5,
+    station: 3,
     build: 4,
     card: 3,
     aid: 5,
@@ -140,7 +142,8 @@
       poll: null,
       votes: {},
       raid: null,
-      flags: { overclock: false, shieldMatrix: false },
+      flags: {},             // this turn only: overclock, shieldMatrix, overtime (a building), course (attack or defence)
+      stations: {},          // station -> { by, text }: what it did this turn
       protectedUntilTurn: 1,
       raidedLastTurn: false,
       underdog: false,       // behind the leader: production and defence bonus this turn
@@ -156,6 +159,7 @@
       name: info.name,
       bot: !!info.bot,
       worldId: info.worldId,
+      station: null,
       exp: 0,
       inventory: [],
       cardTurn: 0,
@@ -180,6 +184,7 @@
       players: {},
       deck: [],
       nextUid: 1,
+      stationShift: (options.seed >>> 0) % STATION_IDS.length,
       log: [],
       lastReport: null,
       finished: false,
@@ -201,6 +206,7 @@
   function addPlayer(match, info, starterCard) {
     if (!match.worlds[info.worldId]) fail('Unknown world.');
     const player = createPlayer(info);
+    player.station = freeStation(match, info.worldId);
     match.players[player.id] = player;
     if (starterCard !== false) giveCard(match, player, randomCardType(match));
     return player;
@@ -302,8 +308,11 @@
       world.buildPlan = null;
       world.shipPlan = null;
       world.aidPlan = null;
-      world.flags = { overclock: false, shieldMatrix: false };
+      world.flags = {};
+      world.stations = {};
     });
+    // Also seats the crews of matches saved before stations existed.
+    Object.values(match.players).forEach(p => { if (!p.station) p.station = freeStation(match, p.worldId); });
   }
 
   function castVote(match, playerId, optionIndex) {
@@ -657,6 +666,103 @@
     return card;
   }
 
+  // ── Crew stations ────────────────────────────────────────────────────────
+  // Each pilot holds one of the four stations of their world and may act once per turn. Spending here
+  // needs no crew vote: the Quartermaster only swaps equal amounts.
+
+  // Stations shift with the match seed, so a rematch gives each pilot another one.
+  function freeStation(match, worldId) {
+    const held = membersOf(match, worldId).map(p => p.station);
+    return STATION_IDS.map((id, i) => STATION_IDS[(i + (match.stationShift || 0)) % STATION_IDS.length]).find(id => !held.includes(id)) || null;
+  }
+
+  // What a station can do this turn: { choice, lockReason }.
+  function stationOptions(world, id) {
+    if (id === 'engineer') {
+      return Object.keys(BUILDINGS).filter(b => BUILDINGS[b].produces && world.buildings[b].level).map(choice => ({ choice, lockReason: null }));
+    }
+    if (id === 'quartermaster') {
+      const amount = STATIONS.quartermaster.amount;
+      return ['gold', 'ore'].map(choice => ({ choice, lockReason: world[choice] < amount ? `Needs ${amount} ${choice}` : null }));
+    }
+    if (id === 'navigator') return ['attack', 'defence'].map(choice => ({ choice, lockReason: null }));
+    return STAT_KEYS.map(choice => ({ choice, lockReason: world.stats[choice] >= 100 ? 'Already at 100' : null }));
+  }
+
+  // The plain choice a station makes on its own (null: nothing worth doing).
+  function autopilotChoice(match, world, id) {
+    if (id === 'engineer') {
+      // The resource the treasury is short of, unless that storage is already full.
+      const full = b => (world.buildings[b].storage >= storageCap(b, world.buildings[b].level) ? 1 : 0);
+      return stationOptions(world, id).map(o => o.choice)
+        .sort((a, b) => full(a) - full(b) || world[BUILDINGS[a].produces] - world[BUILDINGS[b].produces])[0];
+    }
+    if (id === 'quartermaster') {
+      const gap = world.gold - world.ore;
+      if (Math.abs(gap) < 2 * STATIONS.quartermaster.amount) return null;
+      return gap > 0 ? 'gold' : 'ore';
+    }
+    if (id === 'navigator') return raidPasses(match, world) ? 'attack' : 'defence';
+    return STAT_KEYS.slice().sort((a, b) => world.stats[a] - world.stats[b])[0];
+  }
+
+  // Carries out a choice and says what it did.
+  function runStation(world, id, choice) {
+    const def = STATIONS[id];
+    if (!choice) return 'Nothing to trade';
+    if (id === 'engineer') {
+      world.flags.overtime = choice;
+      return `${BUILDINGS[choice].name} on overtime: +${Math.round(def.boost * 100)}% output`;
+    }
+    if (id === 'quartermaster') {
+      const other = choice === 'gold' ? 'ore' : 'gold';
+      world[choice] -= def.amount;
+      world[other] += def.amount;
+      return `${def.amount} ${choice} traded for ${def.amount} ${other}`;
+    }
+    if (id === 'navigator') {
+      world.flags.course = choice;
+      return `${choice === 'attack' ? 'Attack' : 'Defence'} course: +${Math.round(def.bonus * 100)}% ${choice}`;
+    }
+    return `+${applyEffects(world, { [choice]: def.gain })[choice] || 0} ${STATS[choice].label}`;
+  }
+
+  // choice is one of stationOptions, or 'auto' to hand this turn to the autopilot (no EXP).
+  function useStation(match, playerId, choice) {
+    const player = getPlayer(match, playerId);
+    const world = match.worlds[player.worldId];
+    const id = player.station;
+    if (!id || !world.stations) fail('You have no station this turn.');
+    if (world.stations[id]) fail('Your station already acted this turn.');
+    const auto = choice === 'auto';
+    if (!auto) {
+      const option = stationOptions(world, id).find(o => o.choice === choice);
+      if (!option) fail('Unknown choice.');
+      if (option.lockReason) fail(option.lockReason + '.');
+    }
+    const text = runStation(world, id, auto ? autopilotChoice(match, world, id) : choice);
+    world.stations[id] = { by: auto ? null : player.name, text };
+    if (!auto) {
+      player.exp += EXP.station;
+      log(match, `${player.name} (${STATIONS[id].name}): ${text}.`, world.id);
+    }
+  }
+
+  // True while a pilot could still use their station this turn.
+  function stationOpen(match, playerId) {
+    const player = match.players[playerId];
+    const world = player && match.worlds[player.worldId];
+    return !!(world && player.station && world.stations && !world.stations[player.station]
+      && stationOptions(world, player.station).some(o => !o.lockReason));
+  }
+
+  function runAutopilot(match, world, ids) {
+    world.stations = world.stations || {};
+    ids.filter(id => !world.stations[id]).forEach(id => {
+      world.stations[id] = { by: null, text: runStation(world, id, autopilotChoice(match, world, id)) };
+    });
+  }
+
   // ── Raids ────────────────────────────────────────────────────────────────
 
   function raidLockReason(match, world, target) {
@@ -699,13 +805,19 @@
     return !!attacker.revenge && attacker.revenge.targetId === defender.id && attacker.revenge.untilTurn >= match.turn;
   }
 
+  // The Navigator's course. Not set yet: the one the autopilot takes, attack to raid and defence otherwise.
+  function courseBonus(world, side) {
+    return (world.flags.course || side) === side ? 1 + STATIONS.navigator.bonus : 1;
+  }
+
   function attackStrength(match, attacker, defender, energy) {
-    const base = attacker.ships * 10 * (0.75 + energy / 200);
+    const base = attacker.ships * 10 * (0.75 + energy / 200) * courseBonus(attacker, 'attack');
     return hasRevenge(match, attacker, defender) ? base * REVENGE_ATTACK : base;
   }
 
   function defenceStrength(world) {
     let value = world.ships * 10 * (1 + 0.2 * world.buildings.shield.level) * (0.75 + world.stats.security / 200) + 10;
+    value *= courseBonus(world, 'defence');
     if (world.underdog) value *= UNDERDOG_DEFENCE;
     return world.flags.shieldMatrix ? value * 2 : value;
   }
@@ -813,10 +925,15 @@
     const reports = {};
     const before = {};
 
+    // Stations nobody used. The Quartermaster waits until the crew plans are paid.
+    match.worldOrder.forEach(id => {
+      before[id] = snapshotWorld(match.worlds[id]);
+      runAutopilot(match, match.worlds[id], STATION_IDS.filter(s => s !== 'quartermaster'));
+    });
+
     // 1. Polls.
     match.worldOrder.forEach(id => {
       const world = match.worlds[id];
-      before[id] = snapshotWorld(world);
       const situation = SITUATIONS.find(s => s.id === world.poll.situationId);
       const tally = tallyPoll(match, world);
       const tiedOptions = tally.tied ? tally.tied.map(o => situation.options[o.index]) : null;
@@ -876,6 +993,10 @@
       settleShipPlan(match, match.worlds[id], reports[id]);
       settleAidPlan(match, match.worlds[id], reports);
     });
+    match.worldOrder.forEach(id => {
+      runAutopilot(match, match.worlds[id], ['quartermaster']);
+      reports[id].stations = STATION_IDS.map(s => Object.assign({ id: s }, match.worlds[id].stations[s]));
+    });
 
     // 4. Production, upkeep and passive effects.
     match.worldOrder.forEach(id => {
@@ -887,7 +1008,8 @@
         const b = world.buildings[bid];
         if (!def.produces || b.level < 1) return;
         const cap = storageCap(bid, b.level);
-        const produced = Math.round(def.rate * b.level * mult);
+        const overtime = world.flags.overtime === bid ? 1 + STATIONS.engineer.boost : 1;
+        const produced = Math.round(def.rate * b.level * mult * overtime);
         const room = cap - b.storage;
         b.storage = Math.min(cap, b.storage + produced);
         if (produced > room) report.notes.push(`${def.name} storage is full: ${produced - Math.max(0, room)} ${def.produces} was lost. Harvest sooner!`);
@@ -999,11 +1121,11 @@
     AID_AMOUNT, AID_GOODWILL, AID_RECEIVED, DEFENCE_BOUNTY, EXP, MAX_MEMBERS, MAX_SHIP_ORDER, INVENTORY_CAP, PACT_TURNS,
     PLAN_FIELDS, RAID_ENERGY_COST, RAID_SPOILS, REVENGE_ATTACK, REVENGE_TURNS, SHIP_COST, START_VALUE, STAT_KEYS,
     UNDERDOG_DEFENCE, UNDERDOG_PRODUCTION, UNDERDOG_RATIO, GameError,
-    addPlayer, aidLockReason, applyEffects, averageEffects, buildCost, effectSize, matchSummary, buildOptions, buildPasses, cancelBuild, cancelPlan,
+    addPlayer, aidLockReason, applyEffects, autopilotChoice, averageEffects, buildCost, effectSize, matchSummary, buildOptions, buildPasses, cancelBuild, cancelPlan,
     cancelRaid, cardAllowance, cardsLeft, castVote, clamp, createMatch, fleetCap, harvest, largestCrew, membersOf,
     optionLockReason, optionValue, planPasses, playCard, playerLevel, playerRanking, pollOptions, proposeAid, proposeBuild,
     proposeRaid, proposeShips, raidLockReason, raidOdds, raidPasses, random, resolveTurn, shipOrderLockReason, shipUpkeep,
-    standings, startTurn, storageCap, storageOf, tallyPoll, voteBuild, votePlan, voteRaid, worldPower
+    standings, startTurn, stationOpen, stationOptions, storageCap, storageOf, tallyPoll, useStation, voteBuild, votePlan, voteRaid, worldPower
   };
 
   root.FleetCouncilCore = api;
