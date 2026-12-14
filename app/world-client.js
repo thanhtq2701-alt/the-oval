@@ -388,7 +388,7 @@
                 <li><b>Kế hoạch của đội.</b> Xây, đóng tàu, đột kích và viện trợ đều tiêu tài nguyên chung nên cả đội bỏ phiếu: thông qua khi số Đồng ý nhiều hơn Không và ít nhất nửa đội đồng ý; im lặng không chặn.</li>
                 <li><b>Đột kích hay viện trợ.</b> Đột kích thắng lấy được nhiều vàng và quặng của đối thủ; bên thua được bảo vệ một lượt và được cộng sức tấn công để phục thù. Viện trợ gửi 20 nhận 30, và bên nhận không được đột kích bên gửi trong 2 lượt.</li>
                 <li><b>Hiệp ước thương mại.</b> Trận có từ ba thế giới: đội bạn bỏ phiếu gửi lời mời, lượt sau đội kia bỏ phiếu trả lời. Ký xong, mỗi bên nhận thêm 5 vàng và 5 quặng mỗi lượt trong 3 lượt, và hai bên không đột kích nhau.</li>
-                <li><b>Thắng trận.</b> Hết lượt, thế giới có Sức mạnh cao nhất thắng (chỉ số, tài nguyên, tàu và công trình). Mỗi phi công còn có EXP riêng trên bảng xếp hạng.</li>
+                <li><b>Thắng trận.</b> Hết lượt, thế giới có Sức mạnh cao nhất thắng (chỉ số, tài nguyên, tàu và công trình). Công trình được tính theo số vàng và quặng đã bỏ ra, nên nâng cấp không làm giảm Sức mạnh. Mỗi phi công còn có EXP riêng trên bảng xếp hạng.</li>
               </ol>
               <p class="note">Mọi thế giới bắt đầu như nhau: mọi chỉ số 50, 50 vàng, 50 quặng, 3 tàu.</p>
             </div>
@@ -401,7 +401,7 @@
                 <li><b>Crew plans.</b> Building, ordering ships, raids and aid spend the world's shared resources, so the crew votes: a plan passes with more yes than no and at least half the crew saying yes; silence does not block it.</li>
                 <li><b>Raid or aid.</b> A winning raid takes a big share of the rival's gold and ore; the loser is protected for a turn and gets a revenge bonus. Aid sends 20 and arrives as 30, and the receiver cannot raid the giver for 2 turns.</li>
                 <li><b>Trade treaty.</b> In matches with three worlds or more, your crew votes to make an offer and the other crew votes on it next turn. Once signed, each world gets 5 gold and 5 ore a turn for 3 turns, and neither can raid the other.</li>
-                <li><b>Winning.</b> After the last turn the world with the highest Power wins (stats, resources, ships and buildings). Every pilot also earns EXP for the ranking.</li>
+                <li><b>Winning.</b> After the last turn the world with the highest Power wins (stats, resources, ships and buildings). Buildings count for the gold and ore you put into them, so an upgrade does not lower your Power. Every pilot also earns EXP for the ranking.</li>
               </ol>
               <p class="note">All worlds start equal: every stat at 50, 50 gold, 50 ore, 3 ships.</p>
             </div>

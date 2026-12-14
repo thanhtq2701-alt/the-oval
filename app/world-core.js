@@ -32,7 +32,7 @@
   const UNDERDOG_DEFENCE = 1.25;
   const REVENGE_ATTACK = 1.3;
   const REVENGE_TURNS = 2;
-  const SMALL_CREW_BONUS = 0.04;  // extra production per pilot fewer than the largest crew
+  const SMALL_CREW_BONUS = 0.02;  // extra production per pilot fewer than the largest crew
 
   const EXP = {
     vote: 5,
@@ -112,12 +112,18 @@
     return { gold: def.cost.gold * targetLevel, ore: def.cost.ore * targetLevel };
   }
 
+  // Half of what the building cost in all, the same rate as gold, ore and ships: an upgrade never lowers Power by itself.
+  function buildingPower(buildingId, level) {
+    const { gold, ore } = BUILDINGS[buildingId].cost;
+    return Math.floor((gold + ore) * level * (level + 1) / 4);
+  }
+
   function worldPower(world) {
     let power = 0;
     STAT_KEYS.forEach(key => { power += world.stats[key]; });
     power += Math.floor(world.gold / 2) + Math.floor(world.ore / 2);
     power += world.ships * 8;
-    Object.values(world.buildings).forEach(b => { power += b.level * 12; });
+    Object.keys(world.buildings).forEach(id => { power += buildingPower(id, world.buildings[id].level); });
     return power;
   }
 
@@ -1218,7 +1224,7 @@
     PLAN_FIELDS, RAID_ENERGY_COST, RAID_SPOILS, REVENGE_ATTACK, REVENGE_TURNS, SHIP_COST, START_VALUE, STAT_KEYS,
     TREATY_INCOME, TREATY_MIN_WORLDS, TREATY_TURNS,
     UNDERDOG_DEFENCE, UNDERDOG_PRODUCTION, UNDERDOG_RATIO, GameError,
-    activeTreaty, addPlayer, aidLockReason, applyEffects, autopilotChoice, averageEffects, buildCost, effectSize, matchSummary, buildOptions, buildPasses, cancelBuild, cancelPlan,
+    activeTreaty, addPlayer, aidLockReason, applyEffects, autopilotChoice, averageEffects, buildCost, buildingPower, effectSize, matchSummary, buildOptions, buildPasses, cancelBuild, cancelPlan,
     cancelRaid, cardAllowance, cardsLeft, castVote, clamp, createMatch, fleetCap, harvest, largestCrew, membersOf,
     optionLockReason, optionValue, planPasses, playCard, playerLevel, playerRanking, pollOptions, proposeAid, proposeBuild,
     proposeRaid, proposeShips, proposeTreaty, raidLockReason, raidOdds, raidPasses, random, resolveTurn, shipOrderLockReason, shipUpkeep,
