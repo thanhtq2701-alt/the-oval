@@ -113,6 +113,7 @@ Cập nhật lần cuối: 14/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | #36 | Nối hai chế độ: kết thúc đã đạt ở chơi đơn mở khóa danh hiệu cùng tên, hiện cạnh tên phi công trong Fleet Council (+1 test) |
 | #37 | Thêm nội dung cho cả hai chế độ: 8 tình huống Fleet Council (5 khủng hoảng, 3 thường) và 10 thẻ chơi đơn (mỗi chủ đề 2 thẻ); luật không đổi |
 | #38 | Fleet Council: hiệp ước thương mại giữa hai thế giới (trận 3–4 thế giới): một đội bỏ phiếu mời, đội kia bỏ phiếu trả lời ở lượt sau; +5 vàng, +5 quặng mỗi lượt trong 3 lượt, không đột kích nhau (+2 test) |
+| #39 | Fleet Council: gợi ý ván đầu cho trạm và hiệp ước thương mại; gợi ý xây dựng dời sang lượt 2, đột kích sang lượt 3 |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 
@@ -158,7 +159,7 @@ Còn mở: không có.
 
 **Giai đoạn 1 — Playtest & người mới (2–3 tuần)**
 - Nhóm bạn chơi thử (17/11/2026, xem `docs/PLAYTEST.md`): đo thời gian thật, chỗ khó hiểu, có muốn chơi lại không, trận 1v4 có thấy công bằng không. ~~Rà giao diện điện thoại~~ — đã làm (xem mục 3).
-- ~~Hướng dẫn trận đầu tiên~~ — đã làm: phần "Cách chơi" song ngữ ở cả hai chế độ, cộng **gợi ý trong ván/trận đầu** (`app/tips.js`): khung gợi ý ngắn hiện đúng lúc, từng cái một, có "Đã hiểu" / "Tắt gợi ý"; máy nhớ gợi ý đã xem; nút "Xem lại gợi ý" ở màn hình chính chơi đơn và trang chủ Fleet Council. Chơi đơn 5 gợi ý (chỉ số, thẻ đầu, kết quả đầu, cảnh báo khủng hoảng đầu, tuyến truyện đầu); Fleet Council 6 gợi ý (phòng chờ, bỏ phiếu, thu hoạch, kế hoạch đội, báo cáo lượt, đột kích từ lượt 2).
+- ~~Hướng dẫn trận đầu tiên~~ — đã làm: phần "Cách chơi" song ngữ ở cả hai chế độ, cộng **gợi ý trong ván/trận đầu** (`app/tips.js`): khung gợi ý ngắn hiện đúng lúc, từng cái một, có "Đã hiểu" / "Tắt gợi ý"; máy nhớ gợi ý đã xem; nút "Xem lại gợi ý" ở màn hình chính chơi đơn và trang chủ Fleet Council. Chơi đơn 5 gợi ý (chỉ số, thẻ đầu, kết quả đầu, cảnh báo khủng hoảng đầu, tuyến truyện đầu); Fleet Council 8 gợi ý (phòng chờ, bỏ phiếu, trạm, báo cáo lượt; thu hoạch và kế hoạch đội từ lượt 2, đột kích từ lượt 3; hiệp ước khi được mời lần đầu).
 - ~~Giao diện tiếng Việt~~ — đã làm: cả giao diện lẫn nội dung, hai chế độ (xem mục 3).
 - ~~Tóm tắt sau trận: quyết định bước ngoặt, trận raid lớn, ai đóng góp gì; thẻ chia sẻ~~ — đã làm cho cả hai chế độ (xem mục 3).
 - Cân bằng lại theo dữ liệu thật (branch `balance_solo_N` cho chơi đơn, `balance_multi_N` cho Fleet Council).

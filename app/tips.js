@@ -14,10 +14,12 @@
     // Fleet Council
     'fleet-lobby': 'Pick the number of worlds, turns and vote time, add bots or share the invite link, then launch the match.',
     'fleet-vote': 'Every pilot votes for one card; the most votes wins. You can change your vote until the timer runs out.',
+    'fleet-station': 'You hold one of your world\'s four stations. Its action is yours alone and needs no crew vote; if you skip it, the autopilot acts for you.',
     'fleet-harvest': 'Your buildings filled their storage. Press Harvest to move it into the treasury and earn EXP.',
     'fleet-build': 'Building and ordering ships spend the shared treasury, so they are crew plans: propose one, then the crew votes yes or no.',
     'fleet-report': 'The report shows what your crew chose and what changed this turn. Press Ready when you are done.',
-    'fleet-raid': 'From turn 2 you can propose a raid on a rival in the Galaxy tab. Check the raid estimate before you attack.'
+    'fleet-raid': 'From turn 2 you can propose a raid on a rival in the Galaxy tab. Check the raid estimate before you attack.',
+    'fleet-treaty': 'Another world offers you a trade treaty. Vote on it in the Trade treaty box: both worlds get gold and ore every turn, and neither can raid the other.'
   };
   const queue = [];
   let showing = null;

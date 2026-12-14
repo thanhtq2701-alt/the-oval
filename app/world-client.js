@@ -610,10 +610,13 @@
     renderSide(s, world);
     // First-game tips (app/tips.js), each shown once.
     if (s.phase === 'vote') {
+      // Spread over the first turns: the vote and the station, then the planet, then raids.
+      if (world.treatyPlan && world.treatyPlan.answer) tip('fleet-treaty');
       tip('fleet-vote');
+      if (s.me.station) tip('fleet-station');
       if (Object.values(world.buildings).some(b => b.storage > 0)) tip('fleet-harvest');
-      tip('fleet-build');
-      if (s.match.turn >= 2) tip('fleet-raid');
+      if (s.match.turn >= 2) tip('fleet-build');
+      if (s.match.turn >= 3) tip('fleet-raid');
     } else {
       tip('fleet-report');
     }
