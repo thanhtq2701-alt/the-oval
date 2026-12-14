@@ -6,6 +6,7 @@
   const C = window.FleetCouncilContent;
   const Art = window.FleetCouncilArt;
   const Core = window.FleetCouncilCore;
+  const Seals = window.TheOvalArt; // the seals of the solo endings, shown with a pilot's title
   const { Room } = window.FleetCouncilRoom;
   const view = document.getElementById('view');
 
@@ -129,6 +130,32 @@
   function hueOf(id) {
     const t = C.WORLD_TEMPLATES.find(w => w.id === id);
     return t ? t.hue : 200;
+  }
+
+  // ── Titles from the solo story ───────────────────────────────────────────
+  // The solo story keeps the endings a player reached in oval.endings; each one unlocks its title here.
+
+  function unlockedTitles() {
+    const reached = store.get('oval.endings', []);
+    return Array.isArray(reached) ? Object.keys(C.TITLES).filter(id => reached.includes(id)) : [];
+  }
+
+  function chosenTitle() {
+    const id = store.get('fc.title', '');
+    return unlockedTitles().includes(id) ? id : '';
+  }
+
+  function titleHtml(id) {
+    return id && C.TITLES[id] ? `<span class="pilot-title" style="--tone: ${Seals.endingTone(id)}">${Seals.endingSeal(id)}<span>${C.TITLES[id]}</span></span>` : '';
+  }
+
+  function titlePicker() {
+    const titles = unlockedTitles();
+    if (!titles.length) return '<p class="note title-hint"><a href="index.html">Reach an ending in the solo story</a> <span>to unlock a title to wear here.</span></p>';
+    const chosen = chosenTitle();
+    return `<div class="title-row"><label class="field">Title
+        <select id="title"><option value="">No title</option>${titles.map(id => `<option value="${id}" ${id === chosen ? 'selected' : ''}>${C.TITLES[id]}</option>`).join('')}</select>
+      </label><span id="title-preview">${titleHtml(chosen)}</span></div>`;
   }
 
   // ── Local ranking (offline practice) ─────────────────────────────────────
@@ -260,6 +287,7 @@
       history.replaceState(null, '', `world.html?room=${transport.code}`);
     }
     transport.connect(onSnapshot);
+    if (unlockedTitles().length) transport.send('title', { id: chosenTitle() }).catch(() => { /* the pilot plays without a title */ });
   }
 
   function leaveToHome(message) {
@@ -327,6 +355,7 @@
                 </label>
               </div>
               <p class="note pin-note">A PIN (4–8 digits) reserves your pilot name and keeps your EXP in the all-time ranking. Without one you play as a guest. The first PIN you use for a name becomes its PIN.</p>
+              ${titlePicker()}
               <div class="home-actions">
                 <button type="button" class="btn primary" data-home="create">Create online room</button>
                 <div class="join-row">
@@ -527,7 +556,7 @@
         <header><span class="dot"></span><h3>${esc(w.name)}</h3><span class="count">${w.members.length}/4</span></header>
         <ul class="members">${w.members.map(m => `<li>
           <span class="online ${m.online ? 'on' : ''}" title="${m.online ? 'Online' : 'Offline'}"></span>
-          ${esc(m.name)}${m.id === s.me.id ? ' <em>(you)</em>' : ''}${m.id === s.hostId ? ' <span class="tag">HOST</span>' : ''}
+          ${esc(m.name)}${m.id === s.me.id ? ' <em>(you)</em>' : ''}${m.id === s.hostId ? ' <span class="tag">HOST</span>' : ''} ${titleHtml(m.title)}
           ${host && m.bot ? `<button class="x" data-act="removeBot" data-id="${m.id}" aria-label="Remove ${esc(m.name)}">×</button>` : ''}
         </li>`).join('') || '<li class="empty">No pilots yet</li>'}</ul>
         <footer>
@@ -859,7 +888,7 @@
           <span>Gold <b>${r.gold}</b></span><span>Ore <b>${r.ore}</b></span>
         </div>
         <div class="mini-stats">${STAT_ORDER.map(k => `<div class="mini ${k}" title="${LABEL[k]} ${r.stats[k]}"><span style="width:${r.stats[k]}%"></span></div>`).join('')}</div>
-        <p class="crew-line">${r.members.map(m => esc(m.name)).join(', ')}</p>
+        <p class="crew-line">${r.members.map(m => `<span>${esc(m.name)}</span>${titleHtml(m.title)}`).join(' ')}</p>
         <div class="row">
           ${voting ? `<button class="btn tiny danger" data-act="raid" data-id="${r.id}" ${reason ? 'disabled' : ''} title="${esc(reason || 'Propose a raid to your crew')}">⚔ Propose raid</button>` : ''}
           ${voting ? ['gold', 'ore'].map(res => {
@@ -920,6 +949,7 @@
     const winners = results.winners.map(id => worldName(id));
     const mineWon = results.winners.includes(s.me.worldId);
     const top = Math.max(...results.worlds.map(w => w.power), 1);
+    const titles = Object.fromEntries(s.match.worlds.flatMap(w => w.members).map(m => [m.id, m.title]));
     setRegion('end', `
       <div class="end-hero ${mineWon ? 'won' : ''}">
         <span class="eyebrow">Match over · ${s.match.maxTurns} turns</span>
@@ -935,7 +965,7 @@
         <article class="panel">
           <h2>Pilot ranking</h2>
           <table class="rank-table"><thead><tr><th>#</th><th>Pilot</th><th>Lv</th><th>EXP</th><th>Votes</th><th>Harvested</th><th>Raids won</th></tr></thead><tbody>
-          ${results.players.map((p, i) => `<tr class="${p.id === s.me.id ? 'me' : ''}"><td>${i + 1}</td><td><span class="dot" style="--h:${hueOf(p.worldId)}"></span>${esc(p.name)}</td><td>${p.level}</td><td>${p.exp}</td><td>${p.record.votes}</td><td>${p.record.harvested}</td><td>${p.record.raidsWon}</td></tr>`).join('')}
+          ${results.players.map((p, i) => `<tr class="${p.id === s.me.id ? 'me' : ''}"><td>${i + 1}</td><td><span class="dot" style="--h:${hueOf(p.worldId)}"></span>${esc(p.name)}${titleHtml(titles[p.id])}</td><td>${p.level}</td><td>${p.exp}</td><td>${p.record.votes}</td><td>${p.record.harvested}</td><td>${p.record.raidsWon}</td></tr>`).join('')}
           </tbody></table>
           <p class="note">${app.transport && app.transport.offline ? 'Saved to this device\'s practice ranking.' : (s.me.registered ? 'Your EXP was added to the all-time ranking.' : 'You played as a guest, so this match is not in the all-time ranking. Add a PIN next time to keep your EXP.')}</p>
         </article>
@@ -1085,6 +1115,12 @@
     const button = event.target.closest('[data-act]');
     if (!button || button.disabled) return;
     act(button.dataset);
+  });
+
+  view.addEventListener('change', event => {
+    if (event.target.id !== 'title') return;
+    store.set('fc.title', event.target.value);
+    document.getElementById('title-preview').innerHTML = titleHtml(event.target.value);
   });
 
   view.addEventListener('keydown', event => {

@@ -5,7 +5,7 @@
   const isNode = typeof module !== 'undefined' && module.exports;
   const content = isNode ? require('../data/world-content.js') : root.FleetCouncilContent;
   const core = isNode ? require('./world-core.js') : root.FleetCouncilCore;
-  const { WORLD_TEMPLATES, SPECIAL_CARDS, SIGNALS, SITUATIONS, BUILDINGS } = content;
+  const { WORLD_TEMPLATES, SPECIAL_CARDS, SIGNALS, SITUATIONS, BUILDINGS, TITLES } = content;
 
   const REPORT_MS = 12000;
   const STATION_GRACE_MS = 8000; // once every vote is in, this long to use your station
@@ -214,6 +214,11 @@
           if (this.signals.length > 30) this.signals.shift();
           return null;
         }
+        // A title from the solo story, or none. The endings live in the pilot's browser, so this is taken
+        // on trust: a title changes nothing in the match.
+        case 'title':
+          player.title = Object.keys(TITLES).includes(payload.id) ? payload.id : null;
+          return null;
         case 'settings': {
           this.requirePhase('lobby');
           this.requireHost(player);
@@ -596,6 +601,7 @@
         level: mp ? core.playerLevel(mp.exp) : 1,
         voted: !!(world && world.votes[p.id] !== undefined),
         station: mp ? mp.station : null,
+        title: p.title || null,
         ready: p.ready
       };
     }
@@ -663,7 +669,7 @@
       if (!this.match || this.phase === 'lobby') {
         base.lobby = WORLD_TEMPLATES.slice(0, this.settings.worldCount).map(t => ({
           id: t.id, name: t.name, hue: t.hue,
-          members: this.worldMembers(t.id).map(p => ({ id: p.id, name: p.name, bot: p.bot, online: p.bot || p.connections > 0 }))
+          members: this.worldMembers(t.id).map(p => ({ id: p.id, name: p.name, bot: p.bot, online: p.bot || p.connections > 0, title: p.title || null }))
         }));
         return base;
       }

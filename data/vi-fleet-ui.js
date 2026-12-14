@@ -21,6 +21,10 @@
     'Optional': 'Tùy chọn',
     'A PIN (4–8 digits) reserves your pilot name and keeps your EXP in the all-time ranking. Without one you play as a guest. The first PIN you use for a name becomes its PIN.':
       'Mã PIN (4–8 chữ số) giữ tên phi công cho riêng bạn và lưu EXP vào bảng xếp hạng mọi thời đại. Không có PIN thì bạn chơi với tư cách khách. PIN đầu tiên dùng cho một tên sẽ trở thành PIN của tên đó.',
+    'Title': 'Danh hiệu',
+    'No title': 'Không dùng',
+    'Reach an ending in the solo story': 'Đạt một kết thúc ở chế độ chơi đơn',
+    'to unlock a title to wear here.': 'để mở khóa danh hiệu hiện cạnh tên bạn.',
     'Create online room': 'Tạo phòng online',
     'CODE': 'MÃ',
     'Room code': 'Mã phòng',

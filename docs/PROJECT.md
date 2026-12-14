@@ -26,6 +26,7 @@ Cập nhật lần cuối: 14/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | Hòa phiếu | Hòa tuyệt đối → lấy **trung bình hiệu ứng** các lá hòa; lệch (3–1) → theo số đông |
 | Công bằng đội lớn/nhỏ | Mỗi world cùng số thẻ và cùng lượt dùng thẻ; đội nhỏ +4% sản xuất mỗi người thiếu (2% trước khi có trạm); mục tiêu đội 4 vs đội 1 ≈ 51–52% (đạt 51%) |
 | Trạm của phi công (chốt 13/12/2026) | Mỗi thế giới có 4 trạm, mỗi phi công giữ một trạm và có một hành động riêng mỗi lượt, không thêm phiếu: Kỹ sư (một công trình +50% sản lượng), Thủ kho (đổi 10 vàng và 10 quặng cho nhau), Hoa tiêu (+10% tấn công hoặc phòng thủ), Đặc sứ (+2 một chỉ số). Trạm chưa dùng khi hết bỏ phiếu thì máy tự làm, nên đội ít người hay người rớt mạng không bị thiệt. Chia tự động, trận sau đổi trạm. Thủ kho là ngoại lệ duy nhất của luật "chi tiêu chung phải bỏ phiếu" vì chỉ đổi ngang giá |
+| Danh hiệu (chốt 14/12/2026) | Kết thúc đã đạt ở chơi đơn mở khóa danh hiệu cùng tên trong Fleet Council. Chỉ để trang trí, không có lợi ích trong trận. Danh sách kết thúc nằm trên máy người chơi nên server không kiểm chứng được, chấp nhận vì không ảnh hưởng trận đấu. Danh hiệu đi theo phòng và bị xóa cùng phòng, không lưu vào tài khoản |
 | Thời gian | Bỏ phiếu 45 giây (30/45/75), báo cáo 12 giây |
 | Từ chức (The Oval) | "Offer your resignation": Approval < 50 **lúc đề nghị** (số người chơi đang thấy) → dân chấp nhận, ván kết thúc (The Resignation); ≥ 50 → ở lại. 15 lựa chọn khác trong hồi III tuyến Revolution có lời kể là rời ghế ("Resign…", "Release them and resign", "Retire from public life", "Sign the papers and go quietly") → kết thúc ván ngay bằng The Resignation, không cần dân đồng ý (`leavesOffice`, chốt 15/11/2026). "Delegate daily command to your Deputy" (hồi III.15 tuyến Convergence, trước là "Hand over power to your Deputy") **không** kết thúc ván: chỉ giao quyền điều hành hằng ngày, câu chữ sửa cho khỏi hiểu nhầm là rời ghế. Lời kể The Resignation viết chung cho mọi lý do tự rời ghế, không gắn bối cảnh riêng (chốt 21/11/2026) |
 | Phế truất trong cách mạng | Approval ≤ 0 hoặc Economy ≤ 10 trong tuyến Revolution → The Impeached |
@@ -46,7 +47,7 @@ Cập nhật lần cuối: 14/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 - **Lưu trữ:** Upstash Redis (Singapore) — phòng chơi lưu mỗi 15 giây và khi server tắt; tài khoản và bảng xếp hạng lưu vĩnh viễn; số đếm ẩn danh (`stats`) và góp ý (`feedback`) ghi cùng lượt lưu phòng, chỉ khi có thay đổi.
 - **Ngôn ngữ:** toàn bộ game (giao diện + nội dung cả hai chế độ, trang góp ý) có tiếng Việt và tiếng Anh; mặc định tiếng Việt, nút Tiếng Việt / English ở màn hình chính chơi đơn, trang chủ Fleet Council và trang góp ý; lựa chọn nhớ trên máy. Cách làm: game vẫn viết bằng tiếng Anh, `app/i18n.js` dịch chữ khi hiện lên trang bằng từ điển `data/vi-*.js` (khoảng 2.100 đoạn nội dung + giao diện + mẫu cho câu có số/tên). Test bắt buộc mọi nội dung và mọi thông báo của trận bot có bản tiếng Việt. Thuật ngữ: thế giới, phi công, đội, đột kích, viện trợ, Sức mạnh, Lõi Chỉ huy; chơi đơn: Chỉ huy trưởng, thuộc địa, Dân ủng hộ, Căng thẳng liên sao, Quyền kiểm soát, Lòng trung thành của Đảng, Lõi năng lượng.
 - **Góp ý & thống kê:** trang `/feedback.html` (link từ cả hai chế độ) — gửi góp ý ẩn danh + mục "What this game stores". Số đếm xem ở `/api/stats`; góp ý đọc trong Upstash (key `fc:feedback`) hoặc `var/feedback.json` khi chạy local. The Oval đếm số ván bắt đầu/kết thúc, màn kết thúc, lượt kết thúc, thời lượng; Fleet Council đếm trận bắt đầu/kết thúc, số world, số lượt, số người thật, thời lượng (chỉ trận online). Trận bỏ dở = bắt đầu − kết thúc.
-- **Kiểm thử:** 64 test (`tools\run-checks.cmd`): 32 cho chế độ chơi đơn, 32 cho Fleet Council và server.
+- **Kiểm thử:** 65 test (`tools\run-checks.cmd`): 32 cho chế độ chơi đơn, 33 cho Fleet Council và server.
 - **Tóm tắt cuối ván (chơi đơn):** màn kết thúc hiện "Bước ngoặt" (3 lựa chọn làm các chỉ số và Lõi năng lượng thay đổi nhiều nhất, tính trên thay đổi đã áp dụng, xếp theo lượt) thay cho 5 lựa chọn cuối cùng như trước, và "Tuyến truyện đã gặp" (ghi "chưa xong" nếu ván kết thúc giữa tuyến). Luật trong `runSummary` (`app/game-core.js`).
 - **Tóm tắt sau trận (Fleet Council):** màn kết thúc có khung "Tóm tắt trận": bước ngoặt của thế giới mình (quyết định hội đồng làm thay đổi nhiều nhất, tính trên thay đổi đã áp dụng), trận đột kích thắng lấy được nhiều vàng + quặng nhất, và đóng góp của từng phi công trong đội (phiếu, kế hoạch được thực hiện, thẻ đã dùng, số lần đột kích tham gia). Nút "Sao chép tóm tắt" chép một đoạn chữ theo ngôn ngữ đang dùng để dán vào nhóm chat. Luật trong `matchSummary` (`app/world-core.js`), lưu ở `results.summary`.
 - **Cấu trúc code chế độ chơi đơn:** luật của một ván (áp lựa chọn, sang lượt, khủng hoảng, tuyến truyện, màn kết thúc) nằm trong `app/game-core.js` dưới dạng hàm nhận trạng thái ván; `app/client.js` chỉ hiển thị — giống cách Fleet Council tách `world-core.js` khỏi `world-client.js`.
@@ -107,6 +108,7 @@ Cập nhật lần cuối: 14/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | #33 | Chơi đơn: lưu ván đang chơi trên máy và nút chơi tiếp; nút lưu và rời ván trong cài đặt; màn kết thúc ghi lý do khi ván kết thúc sớm. Luật không đổi: mô phỏng cùng seed ra đúng kết quả cũ (+3 test) |
 | #34 | Chơi đơn: kết thúc thứ 13 "Kẻ phá sản" cho kinh tế sụp đổ; Giao thức Lazarus vào chung danh sách (tổng 14 kết thúc); bộ sưu tập kết thúc trong kho lưu trữ, đếm ở màn hình chính và màn kết thúc (+1 test) |
 | #35 | Fleet Council: bốn trạm cho phi công, máy tự làm trạm chưa dùng; bỏ phiếu chờ thêm tối đa 8 giây để mọi người dùng trạm; thưởng đội ít người 2% → 4%; tiêu đề dùng phông có đủ dấu tiếng Việt (+5 test) |
+| #36 | Nối hai chế độ: kết thúc đã đạt ở chơi đơn mở khóa danh hiệu cùng tên, hiện cạnh tên phi công trong Fleet Council (+1 test) |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 
@@ -160,7 +162,7 @@ Còn mở: không có.
 **Giai đoạn 2 — Chiều sâu nội dung (1–2 tháng)**
 - Fleet Council: ~~vai trò cho từng pilot (không thêm phiếu)~~ (đã làm: bốn trạm, PR #35); thêm tình huống/khủng hoảng (hiện 37 thẻ tình huống, trong đó 10 khủng hoảng); công trình Lv4–5; ngoại giao có cấu trúc (trao đổi, liên minh).
 - Chơi đơn: ~~đồng bộ bối cảnh vũ trụ~~ (đã làm: 698 đoạn chữ viết lại, số liệu giữ nguyên); ~~cơ chế kế nhiệm~~ (chốt: không có); ~~chọn độ dài ván 20/30/40~~ (đã làm; điều kiện tuyến truyện cho ván ngắn chỉnh ở `balance_solo_1`).
-- Kết nối hai chế độ: kết quả The Oval mở khóa danh hiệu/giao diện trong hồ sơ pilot.
+- ~~Kết nối hai chế độ: kết quả The Oval mở khóa danh hiệu~~ (đã làm: danh hiệu từ kết thúc chơi đơn, PR #36).
 
 **Giai đoạn 3 — Cộng đồng (khi có người chơi đều)**
 - Mùa xếp hạng; lịch sử trận và hồ sơ pilot (chỉ pilot có PIN, có nút xóa — xem quyết định "Dữ liệu người chơi").

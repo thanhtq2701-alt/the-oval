@@ -81,6 +81,25 @@
     envoy: { name: 'Envoy', gain: 2, text: 'Speak to your people: raise one stat by 2.' }
   };
 
+  // Titles a pilot can wear, unlocked by reaching the solo story's endings (same ids and names as
+  // ENDINGS in data/content.js, which this page does not load). Decoration only.
+  const TITLES = {
+    impeached: 'The Impeached',
+    resigned: 'The Resignation',
+    warmonger: 'The Warmonger',
+    peacemaker: 'The Peacemaker',
+    pacifist: 'The Pacifist',
+    lazarus: 'The Lazarus Protocol',
+    tyrant: 'The Tyrant',
+    martyr: 'The Martyr',
+    populist: 'The Populist',
+    bankrupt: 'The Bankrupt',
+    statesman: 'The Statesman',
+    technocrat: 'The Technocrat',
+    survivor: 'The Survivor',
+    neutral: 'The Neutral'
+  };
+
   const SIGNALS = [
     'Requesting a trade 🤝',
     'Truce? 🕊️',
@@ -431,7 +450,7 @@
   ];
 
   const content = {
-    WORLD_TEMPLATES, STATS, RESOURCES, BUILDINGS, SHIP_COST, SPECIAL_CARDS, STATIONS, SIGNALS, SITUATIONS
+    WORLD_TEMPLATES, STATS, RESOURCES, BUILDINGS, SHIP_COST, SPECIAL_CARDS, STATIONS, TITLES, SIGNALS, SITUATIONS
   };
 
   root.FleetCouncilContent = content;
