@@ -387,6 +387,7 @@
                 <li><b>Xây và thu hoạch.</b> Công trình tích dần vào kho mỗi lượt. Thu hoạch để lấy vàng, quặng, EXP và cơ hội nhận thẻ đặc biệt. Lõi Chỉ huy giới hạn cấp của mọi công trình khác.</li>
                 <li><b>Kế hoạch của đội.</b> Xây, đóng tàu, đột kích và viện trợ đều tiêu tài nguyên chung nên cả đội bỏ phiếu: thông qua khi số Đồng ý nhiều hơn Không và ít nhất nửa đội đồng ý; im lặng không chặn.</li>
                 <li><b>Đột kích hay viện trợ.</b> Đột kích thắng lấy được nhiều vàng và quặng của đối thủ; bên thua được bảo vệ một lượt và được cộng sức tấn công để phục thù. Viện trợ gửi 20 nhận 30, và bên nhận không được đột kích bên gửi trong 2 lượt.</li>
+                <li><b>Hiệp ước thương mại.</b> Trận có từ ba thế giới: đội bạn bỏ phiếu gửi lời mời, lượt sau đội kia bỏ phiếu trả lời. Ký xong, mỗi bên nhận thêm 5 vàng và 5 quặng mỗi lượt trong 3 lượt, và hai bên không đột kích nhau.</li>
                 <li><b>Thắng trận.</b> Hết lượt, thế giới có Sức mạnh cao nhất thắng (chỉ số, tài nguyên, tàu và công trình). Mỗi phi công còn có EXP riêng trên bảng xếp hạng.</li>
               </ol>
               <p class="note">Mọi thế giới bắt đầu như nhau: mọi chỉ số 50, 50 vàng, 50 quặng, 3 tàu.</p>
@@ -399,6 +400,7 @@
                 <li><b>Build &amp; harvest.</b> Buildings fill their storage every turn. Harvest for gold, ore, EXP and a chance at a special card. The Command Core caps the level of every other building.</li>
                 <li><b>Crew plans.</b> Building, ordering ships, raids and aid spend the world's shared resources, so the crew votes: a plan passes with more yes than no and at least half the crew saying yes; silence does not block it.</li>
                 <li><b>Raid or aid.</b> A winning raid takes a big share of the rival's gold and ore; the loser is protected for a turn and gets a revenge bonus. Aid sends 20 and arrives as 30, and the receiver cannot raid the giver for 2 turns.</li>
+                <li><b>Trade treaty.</b> In matches with three worlds or more, your crew votes to make an offer and the other crew votes on it next turn. Once signed, each world gets 5 gold and 5 ore a turn for 3 turns, and neither can raid the other.</li>
                 <li><b>Winning.</b> After the last turn the world with the highest Power wins (stats, resources, ships and buildings). Every pilot also earns EXP for the ranking.</li>
               </ol>
               <p class="note">All worlds start equal: every stat at 50, 50 gold, 50 ore, 3 ships.</p>
@@ -837,7 +839,7 @@
       </div>`);
   }
 
-  // Open crew plans (raid, construction, ship order, aid), each with Yes / No / Cancel.
+  // Open crew plans (raid, construction, ship order, aid, trade treaty), each with Yes / No / Cancel.
   // All are decided when the vote ends: more yes than no, and at least half the crew says yes.
   function plansHtml(s, w) {
     if (s.phase !== 'vote') return '';
@@ -856,6 +858,8 @@
     const b = w.buildPlan;
     const sp = w.shipPlan;
     const a = w.aidPlan;
+    const t = w.treatyPlan;
+    const terms = `Each world gets ${Core.TREATY_INCOME.gold} gold and ${Core.TREATY_INCOME.ore} ore a turn for ${Core.TREATY_TURNS} turns, and neither can raid the other.`;
     return [
       panel('raid', w.raid, 'raid-plan', '⚔ Raid plan', w.raid ? `Raid ${esc(worldById(w.raid.targetId).name)}?` : '',
         'Costs 10 Energy.', 'Yes, attack', 'Will launch'),
@@ -864,7 +868,9 @@
       panel('ships', sp, 'build-plan', '🚀 Ship order', sp ? `Order ${sp.count} ship${sp.count > 1 ? 's' : ''}?` : '',
         sp ? `Costs ${cost(sp.cost)} from the shared treasury. Ships cost 1 gold each per turn in upkeep.` : '', 'Yes, order', 'Will be built'),
       panel('aid', a, 'build-plan', '🤝 Aid plan', a ? `Send ${a.amount} ${a.resource} to ${esc(a.targetName)}?` : '',
-        'Paid from the shared treasury.', 'Yes, send', 'Will be sent')
+        'Paid from the shared treasury.', 'Yes, send', 'Will be sent'),
+      panel('treaty', t, 'build-plan', '📜 Trade treaty', !t ? '' : t.answer ? `Sign a trade treaty with ${esc(t.targetName)}?` : `Offer ${esc(t.targetName)} a trade treaty?`,
+        t && t.answer ? terms : `${terms} They answer next turn.`, t && t.answer ? 'Yes, sign' : 'Yes, offer', t && t.answer ? 'Will be signed' : 'Will be sent')
     ].join('');
   }
 
@@ -876,11 +882,13 @@
       const odds = (s.match.raidOdds || {})[r.id];
       const pact = (w.pacts || {})[r.id] >= s.match.turn;
       const favoured = odds && odds.attack > odds.defence;
+      const treatyWhy = (s.match.treatyReasons || {})[r.id];
       return `<div class="rival" style="--h:${r.hue}">
         <div class="rival-head"><span class="dot"></span><b>${esc(r.name)}</b>
           ${r.protected ? '<span class="tag">PROTECTED</span>' : ''}${r.raidedLastTurn ? '<span class="tag red">RAIDED</span>' : ''}
           ${r.underdog ? '<span class="tag" title="Behind the leader: production and defence bonus">UNDERDOG</span>' : ''}
           ${pact ? '<span class="tag" title="They sent you aid: you cannot raid them for now">PACT</span>' : ''}
+          ${r.treaty ? '<span class="tag" title="This world has a trade treaty">TREATY</span>' : ''}
           ${w.revenge && w.revenge.targetId === r.id ? '<span class="tag red" title="They raided you: +30% attack against them">REVENGE</span>' : ''}</div>
         ${odds ? `<p class="odds ${favoured ? 'ok' : 'warn'}">Raid estimate: your attack ~${odds.attack} vs their defence ~${odds.defence} (±15% in battle)</p>` : ''}
         <div class="rival-stats">
@@ -889,18 +897,21 @@
         </div>
         <div class="mini-stats">${STAT_ORDER.map(k => `<div class="mini ${k}" title="${LABEL[k]} ${r.stats[k]}"><span style="width:${r.stats[k]}%"></span></div>`).join('')}</div>
         <p class="crew-line">${r.members.map(m => `<span>${esc(m.name)}</span>${titleHtml(m.title)}`).join(' ')}</p>
+        ${r.treaty && r.treaty.withId !== w.id ? `<p class="note">Trade treaty with ${esc(worldName(r.treaty.withId))} until the end of turn ${r.treaty.untilTurn}.</p>` : ''}
         <div class="row">
           ${voting ? `<button class="btn tiny danger" data-act="raid" data-id="${r.id}" ${reason ? 'disabled' : ''} title="${esc(reason || 'Propose a raid to your crew')}">⚔ Propose raid</button>` : ''}
           ${voting ? ['gold', 'ore'].map(res => {
             const why = Core.aidLockReason(w, r, res);
             return `<button class="btn tiny" data-act="aid" data-id="${r.id}" data-res="${res}" ${why ? 'disabled' : ''} title="${esc(why || 'Propose this shipment to your crew')}">Propose aid: ${Core.AID_AMOUNT} ${res} (they get ${Core.AID_RECEIVED})</button>`;
           }).join('') : ''}
+          ${voting && rivals.length + 1 >= Core.TREATY_MIN_WORLDS ? `<button class="btn tiny" data-act="treaty" data-id="${r.id}" ${treatyWhy ? 'disabled' : ''} title="${esc(treatyWhy || 'Propose this treaty to your crew')}">📜 Propose trade treaty</button>` : ''}
         </div>
         ${voting && reason ? `<p class="lock">${esc(reason)}</p>` : ''}
       </div>`;
     }).join('') + `<p class="note">Raids and aid are crew plans: one of each per turn, approved by vote.
       <b>Raid win:</b> half their gold, 40% of their ore, half their unharvested storage, plus ${Core.RAID_SPOILS.gold} gold and ${Core.RAID_SPOILS.ore} ore in spoils. Repelling a raid pays ${Core.DEFENCE_BOUNTY} gold.
-      <b>Aid:</b> you send ${Core.AID_AMOUNT}, they receive ${Core.AID_RECEIVED}; you gain +${Core.AID_GOODWILL.morale} Morale and +${Core.AID_GOODWILL.economy} Economy, and they cannot raid you for ${Core.PACT_TURNS} turns.</p>`;
+      <b>Aid:</b> you send ${Core.AID_AMOUNT}, they receive ${Core.AID_RECEIVED}; you gain +${Core.AID_GOODWILL.morale} Morale and +${Core.AID_GOODWILL.economy} Economy, and they cannot raid you for ${Core.PACT_TURNS} turns.
+      ${rivals.length + 1 >= Core.TREATY_MIN_WORLDS ? `<b>Trade treaty:</b> both crews have to agree. Each world gets ${Core.TREATY_INCOME.gold} gold and ${Core.TREATY_INCOME.ore} ore a turn for ${Core.TREATY_TURNS} turns, and neither can raid the other.` : ''}</p>`;
   }
 
   function cardsHtml(s, w) {
@@ -933,7 +944,7 @@
       <table class="rank-table"><thead><tr><th>#</th><th>Pilot</th><th>Lv</th><th>EXP</th></tr></thead><tbody>
       ${s.match.players.map((p, i) => `<tr class="${p.id === s.me.id ? 'me' : ''}"><td>${i + 1}</td><td><span class="dot" style="--h:${hueOf(p.worldId)}"></span>${esc(p.name)}</td><td>${p.level}</td><td>${p.exp}</td></tr>`).join('')}
       </tbody></table>
-      <p class="note">EXP: vote +5, station +3, approved build (proposer) +4, harvest +1 per 4 units, special card +3, approved aid (proposer) +5, winning raid +20, repelling a raid +8, finishing +10, winning world +30.</p>`;
+      <p class="note">EXP: vote +5, station +3, approved build (proposer) +4, harvest +1 per 4 units, special card +3, approved aid (proposer) +5, signed treaty (proposer) +5, winning raid +20, repelling a raid +8, finishing +10, winning world +30.</p>`;
   }
 
   function logHtml(s) {
@@ -1066,6 +1077,9 @@
       case 'raid': await send('proposeRaid', { targetId: d.id }); break;
       case 'aid':
         if (await send('proposeAid', { targetId: d.id, resource: d.res }) !== null) toast(`Proposed sending ${Core.AID_AMOUNT} ${d.res} to ${worldName(d.id)}. Your crew votes until the vote ends.`);
+        break;
+      case 'treaty':
+        if (await send('proposeTreaty', { targetId: d.id }) !== null) toast(`Proposed a trade treaty with ${worldName(d.id)}. Your crew votes until the vote ends.`);
         break;
       case 'card': {
         const r = await send('playCard', { uid: d.uid, target: d.target });

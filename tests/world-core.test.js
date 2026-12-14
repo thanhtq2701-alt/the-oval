@@ -307,6 +307,84 @@ test('aid is a crew plan: a teammate can block it, an approved shipment moves 20
   assert.equal(match.players.a1.exp - expBefore, core.EXP.aid + core.EXP.vote);
 });
 
+test('a trade treaty needs both crews, pays both worlds for three turns and stops raids between them', function () {
+  const match = crewMatch([2, 1, 1]);
+  const [a, b, c] = match.worldOrder.map(id => match.worlds[id]);
+  const next = () => { core.startTurn(match); idleStations(match); match.worldOrder.forEach(id => neutralPoll(match, id)); };
+  next();
+  core.proposeTreaty(match, 'w0p0', b.id);
+  assert.throws(() => core.proposeTreaty(match, 'w0p1', c.id), /One treaty offer per turn/);
+  let reports = core.resolveTurn(match).worlds;
+  assert.ok(reports[b.id].notes.some(n => /offers you a trade treaty/.test(n)));
+  assert.equal(a.treaty, null);
+
+  // The other crew answers the next turn; nobody can cancel an offer that came from outside.
+  next();
+  assert.equal(b.treatyPlan.answer, true);
+  assert.throws(() => core.proposeTreaty(match, 'w1p0', c.id), /Answer the offer/);
+  assert.throws(() => core.cancelPlan(match, 'w1p0', 'treaty'), /Only the proposer/);
+  const expBefore = match.players.w0p0.exp;
+  core.votePlan(match, 'w1p0', 'treaty', true);
+  reports = core.resolveTurn(match).worlds;
+  assert.deepEqual([a.treaty.withId, b.treaty.withId, a.treaty.untilTurn], [b.id, a.id, 5]);
+  assert.equal(match.players.w0p0.exp - expBefore, core.EXP.treaty + core.EXP.vote);
+  assert.ok(!reports[a.id].notes.some(n => /: \+5 gold, \+5 ore/.test(n)), 'paid from the turn after signing');
+
+  // Turns 3 to 5: both are paid, and neither can raid the other. Others still can.
+  for (let turn = 3; turn <= 5; turn++) {
+    next();
+    assert.match(core.raidLockReason(match, a, b), /^Trade treaty with/);
+    assert.match(core.raidLockReason(match, b, a), /^Trade treaty with/);
+    assert.equal(core.raidLockReason(match, c, a), null);
+    assert.match(core.treatyLockReason(match, c, a), /already has a trade treaty/);
+    reports = core.resolveTurn(match).worlds;
+    [a, b].forEach(w => assert.ok(reports[w.id].notes.some(n => /^Trade treaty with .*: \+5 gold, \+5 ore\.$/.test(n))));
+    assert.ok(!reports[c.id].notes.some(n => /Trade treaty/.test(n)));
+  }
+  next();
+  assert.equal(core.activeTreaty(match, a), null);
+  assert.equal(core.raidLockReason(match, a, b), null);
+});
+
+test('a treaty falls through after a battle or another signature, silence declines it, and two worlds cannot sign one', function () {
+  const start = () => { const match = crewMatch([1, 1, 1]); core.startTurn(match); return match; };
+  const offer = (match, from, to) => core.proposeTreaty(match, `w${from}p0`, match.worldOrder[to]);
+  const turn = match => { const r = core.resolveTurn(match).worlds; core.startTurn(match); return match.worldOrder.map(id => r[id].notes.join(' ')); };
+
+  let match = start();
+  offer(match, 0, 1);
+  turn(match);
+  let notes = turn(match); // nobody answered
+  assert.match(notes[0], /turned down your trade treaty/);
+  assert.equal(match.worlds[match.worldOrder[0]].treaty, null);
+
+  match = start();
+  offer(match, 0, 1);
+  turn(match);
+  core.votePlan(match, 'w1p0', 'treaty', true);
+  core.proposeRaid(match, 'w0p0', match.worldOrder[1]);
+  notes = turn(match);
+  assert.match(notes[1], /your worlds fought this turn/);
+  assert.equal(match.worlds[match.worldOrder[1]].treaty, null);
+
+  // Offers to each other in the same turn sign at once; a third world asking one of them is too late.
+  match = start();
+  offer(match, 0, 1);
+  offer(match, 1, 0);
+  turn(match);
+  const [a, b, c] = match.worldOrder.map(id => match.worlds[id]);
+  assert.deepEqual([a.treaty.withId, b.treaty.withId, a.treaty.fromTurn], [b.id, a.id, 2]);
+  assert.throws(() => offer(match, 2, 0), /already has a trade treaty/);
+  assert.equal(c.treaty, null);
+
+  match.turn = match.maxTurns - 1;
+  a.treaty = b.treaty = null;
+  assert.match(core.treatyLockReason(match, a, b), /Too late/);
+  const duel = twoWorldMatch();
+  core.startTurn(duel);
+  assert.throws(() => core.proposeTreaty(duel, 'a1', 'nova'), /need at least 3 worlds/);
+});
+
 function crewMatch(sizes) {
   const players = [];
   sizes.forEach((size, w) => {
@@ -654,6 +732,12 @@ test('Fleet Council content and every message of a full bot match read in Vietna
   ['Give 10 gold, get 10 ore', '+10% attack', '+10% defence', '+2 Morale', 'Autopilot', 'Your station', 'Crew stations', 'Leave it to the autopilot', 'Already at 100',
     'Needs 10 ore.', 'You have no station this turn.', 'Your station already acted this turn.'].forEach(check);
   assert.equal(i18n.t('Thanh (Engineer): Gold Mine on overtime: +50% output.'), 'Thanh (Kỹ sư): Mỏ vàng tăng ca: +50% sản lượng.');
+
+  ['Your world already has a trade treaty.', 'Nova Kepler already has a trade treaty.', 'Answer the offer you received first.', 'One treaty offer per turn.', 'Too late in the match for a treaty.',
+    'Treaties need at least 3 worlds.', 'Sign a trade treaty with Nova Kepler?', 'Offer Nova Kepler a trade treaty?', 'There is no treaty plan.',
+    'The trade treaty with Nova Kepler fell through: your worlds fought this turn.', 'The trade treaty with Nova Kepler fell through: one of you has just signed with another world.',
+    'The treaty offer to Nova Kepler was voted down (1 yes, 1 no).', 'Trade treaty with Nova Kepler until the end of turn 5.'].forEach(check);
+  assert.equal(i18n.t('Proposed by Nova Kepler. Each world gets 5 gold and 5 ore a turn for 3 turns, and neither can raid the other. Decided when the vote ends: more yes than no, and at least half the crew says yes. Staying silent counts as not objecting.').includes('Each'), false);
 
   // Every log line, report note, battle text and vote reason of several bot matches.
   for (let seed = 1; seed <= 6; seed++) {
