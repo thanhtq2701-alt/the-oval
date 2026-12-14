@@ -22,6 +22,9 @@
   const AID_RECEIVED = 30;        // received: trade makes aid worth more on arrival
   const AID_GOODWILL = { morale: 4, economy: 2 };
   const PACT_TURNS = 2;           // a world that receives aid cannot raid the giver for this long
+  const TREATY_TURNS = 3;         // a trade treaty pays both worlds and stops raids between them for this long
+  const TREATY_INCOME = { gold: 5, ore: 5 }; // each world, each turn
+  const TREATY_MIN_WORLDS = 3;    // with two worlds a treaty would simply end the raids
   const RAID_SPOILS = { gold: 30, ore: 30 };
   const DEFENCE_BOUNTY = 15;      // gold for repelling a raid
   const UNDERDOG_RATIO = 0.9;     // below 90% of the leader's power
@@ -37,6 +40,7 @@
     build: 4,
     card: 3,
     aid: 5,
+    treaty: 5,
     raidWin: 20,
     defend: 8,
     finish: 10,
@@ -139,6 +143,7 @@
       buildPlan: null,
       shipPlan: null,
       aidPlan: null,
+      treatyPlan: null,      // { targetId, answer }: our own offer, or (answer) their offer to accept
       poll: null,
       votes: {},
       raid: null,
@@ -149,6 +154,8 @@
       underdog: false,       // behind the leader: production and defence bonus this turn
       revenge: null,         // { targetId, untilTurn }: attack bonus against the world that raided us
       pacts: {},             // giverId -> last turn this world may not raid that giver
+      treatyOffer: null,     // { fromId, by }: arrived this turn, the crew answers it next turn
+      treaty: null,          // { withId, fromTurn, untilTurn }
       history: []
     };
   }
@@ -308,6 +315,10 @@
       world.buildPlan = null;
       world.shipPlan = null;
       world.aidPlan = null;
+      // An offer that arrived last turn opens as a plan: the crew signs it or lets it go.
+      const offer = world.treatyOffer;
+      world.treatyPlan = offer ? { targetId: offer.fromId, answer: true, by: null, offeredBy: offer.by, votes: {} } : null;
+      world.treatyOffer = null;
       world.flags = {};
       world.stations = {};
     });
@@ -437,10 +448,10 @@
 
   // ── Crew plans ───────────────────────────────────────────────────────────
   // Everything that spends the world's shared resources or fleet is a plan the crew votes on:
-  // a raid, a construction, a ship order or an aid shipment. One plan of each kind per turn.
+  // a raid, a construction, a ship order, an aid shipment or a trade treaty. One plan of each kind per turn.
 
-  const PLAN_FIELDS = { raid: 'raid', build: 'buildPlan', ships: 'shipPlan', aid: 'aidPlan' };
-  const PLAN_LABELS = { raid: 'raid plan', build: 'build plan', ships: 'ship order', aid: 'aid plan' };
+  const PLAN_FIELDS = { raid: 'raid', build: 'buildPlan', ships: 'shipPlan', aid: 'aidPlan', treaty: 'treatyPlan' };
+  const PLAN_LABELS = { raid: 'raid plan', build: 'build plan', ships: 'ship order', aid: 'aid plan', treaty: 'treaty plan' };
 
   function openPlan(match, playerId, kind) {
     const field = PLAN_FIELDS[kind];
@@ -618,6 +629,83 @@
     log(match, `${world.name} sent ${label} (${AID_RECEIVED} arrived) and signed a peace pact.`);
   }
 
+  // ── Trade treaties ───────────────────────────────────────────────────────
+  // Two crews have to agree: one votes to offer, the other votes on it the next turn. Two worlds that
+  // offer each other a treaty in the same turn sign at once.
+
+  function activeTreaty(match, world) {
+    return world.treaty && world.treaty.untilTurn >= match.turn ? world.treaty : null;
+  }
+
+  function treatyLockReason(match, world, target) {
+    if (match.worldOrder.length < TREATY_MIN_WORLDS) return `Treaties need at least ${TREATY_MIN_WORLDS} worlds`;
+    if (!target || target === world) return 'Choose another world';
+    if (activeTreaty(match, world)) return 'Your world already has a trade treaty';
+    if (activeTreaty(match, target)) return `${target.name} already has a trade treaty`;
+    if (world.treatyPlan) return world.treatyPlan.answer ? 'Answer the offer you received first' : 'One treaty offer per turn';
+    if (match.turn > match.maxTurns - 2) return 'Too late in the match for a treaty'; // answered next turn, paid from the one after
+    return null;
+  }
+
+  function proposeTreaty(match, playerId, targetId) {
+    const player = getPlayer(match, playerId);
+    const world = match.worlds[player.worldId];
+    const target = match.worlds[targetId];
+    const reason = treatyLockReason(match, world, target);
+    if (reason) fail(reason + '.');
+    world.treatyPlan = { targetId, answer: false, by: player.id, votes: { [player.id]: true } };
+    log(match, `${player.name} proposed a trade treaty with ${target.name}.`, world.id);
+  }
+
+  function signTreaty(match, a, b, proposerIds, reports) {
+    const untilTurn = Math.min(match.maxTurns, match.turn + TREATY_TURNS);
+    [[a, b], [b, a]].forEach(([world, other]) => {
+      world.treaty = { withId: other.id, fromTurn: match.turn + 1, untilTurn };
+      reports[world.id].notes.push(`Trade treaty with ${other.name} signed: +${TREATY_INCOME.gold} gold and +${TREATY_INCOME.ore} ore each turn, and no raids between you, until the end of turn ${untilTurn}.`);
+    });
+    proposerIds.forEach(id => {
+      const proposer = match.players[id];
+      if (proposer) proposer.exp += EXP.treaty;
+      addRecord(proposer, 'plans');
+    });
+    log(match, `${a.name} and ${b.name} signed a trade treaty until the end of turn ${untilTurn}.`);
+  }
+
+  function settleTreatyPlans(match, reports) {
+    const approved = [];
+    match.worldOrder.forEach(id => {
+      const world = match.worlds[id];
+      const plan = world.treatyPlan;
+      world.treatyPlan = null;
+      if (!plan) return;
+      const target = match.worlds[plan.targetId];
+      if (crewApproves(match, world, plan.votes)) approved.push({ world, target, plan });
+      else if (plan.answer) {
+        reports[id].notes.push(`Your crew turned down the trade treaty with ${target.name} (${tallyText(plan)}).`);
+        reports[target.id].notes.push(`${world.name} turned down your trade treaty.`);
+      } else reports[id].notes.push(`The treaty offer to ${target.name} was voted down (${tallyText(plan)}).`);
+    });
+    // A fair random order, because a world signs only one treaty at a time.
+    (approved.length > 1 ? shuffle(match, approved) : approved).forEach(({ world, target, plan }) => {
+      const notes = reports[world.id].notes;
+      const mutual = approved.find(x => x.world === target && x.target === world);
+      if (mutual && world.treaty && world.treaty.withId === target.id && world.treaty.fromTurn > match.turn) return; // just signed from the other side
+      if (reports[world.id].battles.some(b => !b.aborted && [b.attackerId, b.defenderId].includes(target.id))) {
+        notes.push(`The trade treaty with ${target.name} fell through: your worlds fought this turn.`);
+      } else if (activeTreaty(match, world) || activeTreaty(match, target)) {
+        notes.push(`The trade treaty with ${target.name} fell through: one of you has just signed with another world.`);
+      } else if (plan.answer || mutual) {
+        signTreaty(match, world, target, plan.answer ? [plan.offeredBy] : [plan.by, mutual.plan.by], reports);
+      } else if (target.treatyOffer) {
+        notes.push(`The treaty offer to ${target.name} was approved (${tallyText(plan)}), but another world asked them first.`);
+      } else {
+        target.treatyOffer = { fromId: world.id, by: plan.by };
+        notes.push(`Crew approved a treaty offer to ${target.name} (${tallyText(plan)}). They answer next turn.`);
+        reports[target.id].notes.push(`${world.name} offers you a trade treaty. Your crew votes on it next turn.`);
+      }
+    });
+  }
+
   // ── Special cards ────────────────────────────────────────────────────────
 
   function playCard(match, playerId, uid, target) {
@@ -773,6 +861,8 @@
     if (world.stats.energy < RAID_ENERGY_COST) return `Needs ${RAID_ENERGY_COST} Energy.`;
     if (target.protectedUntilTurn >= match.turn) return `${target.name} is under protection this turn.`;
     if ((world.pacts || {})[target.id] >= match.turn) return `${target.name} sent you aid: peace pact until the end of turn ${world.pacts[target.id]}.`;
+    const treaty = activeTreaty(match, world);
+    if (treaty && treaty.withId === target.id) return `Trade treaty with ${target.name} until the end of turn ${treaty.untilTurn}.`;
     return null;
   }
 
@@ -987,12 +1077,13 @@
       log(match, battle.text);
     });
 
-    // 3. Construction, ship orders and aid the crew voted on.
+    // 3. Construction, ship orders, aid and treaties the crew voted on.
     match.worldOrder.forEach(id => {
       settleBuildPlan(match, match.worlds[id], reports[id]);
       settleShipPlan(match, match.worlds[id], reports[id]);
       settleAidPlan(match, match.worlds[id], reports);
     });
+    settleTreatyPlans(match, reports);
     match.worldOrder.forEach(id => {
       runAutopilot(match, match.worlds[id], ['quartermaster']);
       reports[id].stations = STATION_IDS.map(s => Object.assign({ id: s }, match.worlds[id].stations[s]));
@@ -1015,6 +1106,11 @@
         if (produced > room) report.notes.push(`${def.name} storage is full: ${produced - Math.max(0, room)} ${def.produces} was lost. Harvest sooner!`);
       });
       if (mult === 0) report.notes.push('Blackout: no production this turn.');
+      const treaty = activeTreaty(match, world);
+      if (treaty && treaty.fromTurn <= turn) {
+        const paid = applyEffects(world, TREATY_INCOME);
+        report.notes.push(`Trade treaty with ${match.worlds[treaty.withId].name}: +${paid.gold} gold, +${paid.ore} ore.`);
+      }
       addStat(world, 'energy', 3 * world.buildings.reactor.level - (2 + Math.floor(world.ships / 3)));
       addStat(world, 'morale', 2 * world.buildings.habitat.level - 1);
       const upkeep = shipUpkeep(world);
@@ -1120,12 +1216,13 @@
   const api = {
     AID_AMOUNT, AID_GOODWILL, AID_RECEIVED, DEFENCE_BOUNTY, EXP, MAX_MEMBERS, MAX_SHIP_ORDER, INVENTORY_CAP, PACT_TURNS,
     PLAN_FIELDS, RAID_ENERGY_COST, RAID_SPOILS, REVENGE_ATTACK, REVENGE_TURNS, SHIP_COST, START_VALUE, STAT_KEYS,
+    TREATY_INCOME, TREATY_MIN_WORLDS, TREATY_TURNS,
     UNDERDOG_DEFENCE, UNDERDOG_PRODUCTION, UNDERDOG_RATIO, GameError,
-    addPlayer, aidLockReason, applyEffects, autopilotChoice, averageEffects, buildCost, effectSize, matchSummary, buildOptions, buildPasses, cancelBuild, cancelPlan,
+    activeTreaty, addPlayer, aidLockReason, applyEffects, autopilotChoice, averageEffects, buildCost, effectSize, matchSummary, buildOptions, buildPasses, cancelBuild, cancelPlan,
     cancelRaid, cardAllowance, cardsLeft, castVote, clamp, createMatch, fleetCap, harvest, largestCrew, membersOf,
     optionLockReason, optionValue, planPasses, playCard, playerLevel, playerRanking, pollOptions, proposeAid, proposeBuild,
-    proposeRaid, proposeShips, raidLockReason, raidOdds, raidPasses, random, resolveTurn, shipOrderLockReason, shipUpkeep,
-    standings, startTurn, stationOpen, stationOptions, storageCap, storageOf, tallyPoll, useStation, voteBuild, votePlan, voteRaid, worldPower
+    proposeRaid, proposeShips, proposeTreaty, raidLockReason, raidOdds, raidPasses, random, resolveTurn, shipOrderLockReason, shipUpkeep,
+    standings, startTurn, stationOpen, stationOptions, storageCap, storageOf, tallyPoll, treatyLockReason, useStation, voteBuild, votePlan, voteRaid, worldPower
   };
 
   root.FleetCouncilCore = api;

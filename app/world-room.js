@@ -300,7 +300,11 @@
           this.requirePhase('vote');
           core.proposeAid(m, player.id, payload.targetId, payload.resource);
           return null;
-        // Yes/no and cancel for any crew plan: kind is raid, build, ships or aid.
+        case 'proposeTreaty':
+          this.requirePhase('vote');
+          core.proposeTreaty(m, player.id, payload.targetId);
+          return null;
+        // Yes/no and cancel for any crew plan: kind is raid, build, ships, aid or treaty.
         case 'planVote':
           this.requirePhase('vote');
           core.votePlan(m, player.id, payload.kind, !!payload.yes);
@@ -445,7 +449,7 @@
     }
 
     // Bots back builds they can afford, ship orders that keep a small reserve,
-    // raids they expect to win, and aid that leaves the treasury healthy.
+    // raids they expect to win, aid that leaves the treasury healthy, and treaties that do not feed a runaway leader.
     botLikesPlan(world, kind, plan) {
       const m = this.match;
       if (kind === 'raid') {
@@ -457,6 +461,7 @@
         return world.gold >= cost.gold && world.ore >= cost.ore;
       }
       if (kind === 'ships') return world.gold - core.SHIP_COST.gold * plan.count >= 8 && world.ore >= core.SHIP_COST.ore * plan.count;
+      if (kind === 'treaty') return core.worldPower(m.worlds[plan.targetId]) <= core.worldPower(world) * 1.2;
       return world[plan.resource] - plan.amount >= 15;
     }
 
@@ -529,6 +534,14 @@
         if (resource) attempt(() => core.proposeAid(m, bot.id, target.id, resource));
       }
 
+      // A trade treaty, first with a rival that could beat us. A crew of bots offers as often as a single one.
+      const partners = rivals.filter(r => !core.treatyLockReason(m, world, r) && this.botLikesPlan(world, 'treaty', { targetId: r.id }));
+      if (partners.length && core.random(this.botRng) < 0.4 / core.membersOf(m, world.id).length) {
+        const wanted = partners.filter(r => threats.includes(r));
+        const pool = wanted.length ? wanted : partners;
+        attempt(() => core.proposeTreaty(m, bot.id, pool[Math.floor(core.random(this.botRng) * pool.length)].id));
+      }
+
       this.botVotePlans(bot);
     }
 
@@ -585,6 +598,7 @@
         raidedLastTurn: world.raidedLastTurn,
         underdog: !!world.underdog,
         revenge: world.revenge && world.revenge.untilTurn >= this.match.turn ? world.revenge : null,
+        treaty: core.activeTreaty(this.match, world),
         members: this.worldMembers(world.id).map(p => this.memberView(p))
       };
     }
@@ -634,6 +648,7 @@
         aidPlan: this.planView(world, 'aid', me, p => ({
           targetId: p.targetId, targetName: this.match.worlds[p.targetId].name, resource: p.resource, amount: p.amount
         })),
+        treatyPlan: this.planView(world, 'treaty', me, p => ({ targetId: p.targetId, targetName: this.match.worlds[p.targetId].name, answer: p.answer })),
         history: world.history.slice(-6)
       });
     }
@@ -644,7 +659,7 @@
       if (!plan) return null;
       const name = id => (this.players.get(id) || {}).name;
       return Object.assign(details(plan), {
-        by: name(plan.by),
+        by: plan.by ? name(plan.by) : this.match.worlds[plan.targetId].name, // a treaty offer comes from the other world
         byMe: plan.by === me.id,
         yes: Object.entries(plan.votes).filter(([, v]) => v).map(([id]) => name(id)),
         no: Object.entries(plan.votes).filter(([, v]) => !v).map(([id]) => name(id)),
@@ -684,6 +699,7 @@
         lastReport: m.lastReport ? this.reportView(m.lastReport, me) : null,
         results: m.results,
         raidReasons: me ? Object.fromEntries(m.worldOrder.filter(id => id !== me.worldId).map(id => [id, core.raidLockReason(m, m.worlds[me.worldId], m.worlds[id])])) : {},
+        treatyReasons: me ? Object.fromEntries(m.worldOrder.filter(id => id !== me.worldId).map(id => [id, core.treatyLockReason(m, m.worlds[me.worldId], m.worlds[id])])) : {},
         // Expected strengths if my world raided each rival (before the ±15% battle roll).
         raidOdds: me ? Object.fromEntries(m.worldOrder.filter(id => id !== me.worldId).map(id => [id, core.raidOdds(m, m.worlds[me.worldId], m.worlds[id])])) : {}
       };

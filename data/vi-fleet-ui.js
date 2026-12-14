@@ -171,38 +171,47 @@
     '🏗 Build plan': '🏗 Kế hoạch xây dựng',
     '🚀 Ship order': '🚀 Đặt đóng tàu',
     '🤝 Aid plan': '🤝 Kế hoạch viện trợ',
+    '📜 Trade treaty': '📜 Hiệp ước thương mại',
     'Not enough support yet': 'Chưa đủ ủng hộ',
     'Will launch': 'Sẽ xuất kích',
     'Will be built': 'Sẽ được xây',
     'Will be sent': 'Sẽ được gửi',
+    'Will be signed': 'Sẽ được ký',
     'Yes, attack': 'Đồng ý tấn công',
     'Yes, build': 'Đồng ý xây',
     'Yes, order': 'Đồng ý đặt',
     'Yes, send': 'Đồng ý gửi',
+    'Yes, offer': 'Đồng ý mời',
+    'Yes, sign': 'Đồng ý ký',
     'No': 'Không',
     'Cancel plan': 'Hủy kế hoạch',
     'PROTECTED': 'ĐƯỢC BẢO VỆ',
     'RAIDED': 'BỊ ĐỘT KÍCH',
     'UNDERDOG': 'YẾU THẾ',
     'PACT': 'HIỆP ƯỚC',
+    'TREATY': 'GIAO THƯƠNG',
     'REVENGE': 'PHỤC THÙ',
     'Behind the leader: production and defence bonus': 'Bị bỏ xa: được thưởng sản xuất và phòng thủ',
     'They sent you aid: you cannot raid them for now': 'Họ đã viện trợ bạn: tạm thời không thể đột kích họ',
+    'This world has a trade treaty': 'Thế giới này đang có hiệp ước thương mại',
     'They raided you: +30% attack against them': 'Họ đã đột kích bạn: +30% tấn công khi đánh họ',
     '⚔ Propose raid': '⚔ Đề xuất đột kích',
     'Propose a raid to your crew': 'Đề xuất một cuộc đột kích với đội',
     'Propose this shipment to your crew': 'Đề xuất chuyến hàng này với đội',
+    '📜 Propose trade treaty': '📜 Đề xuất hiệp ước thương mại',
+    'Propose this treaty to your crew': 'Đề xuất hiệp ước này với đội',
     'Raids and aid are crew plans: one of each per turn, approved by vote.': 'Đột kích và viện trợ là kế hoạch của đội: mỗi loại một lần mỗi lượt, phải được bỏ phiếu thông qua.',
     'Raid win:': 'Đột kích thắng:',
     'Aid:': 'Viện trợ:',
+    'Trade treaty:': 'Hiệp ước thương mại:',
     'No special cards. Harvesting has a 25% chance to find one.': 'Chưa có thẻ đặc biệt. Mỗi lần thu hoạch có 25% cơ hội tìm được một thẻ.',
     'Cards can be played during the council vote.': 'Chỉ dùng thẻ được trong lúc Hội đồng bỏ phiếu.',
     'No card plays left this turn.': 'Lượt này bạn đã hết lượt dùng thẻ.',
     'Play': 'Dùng',
     'Worlds by power': 'Thế giới theo Sức mạnh',
     'Pilots by EXP': 'Phi công theo EXP',
-    'EXP: vote +5, station +3, approved build (proposer) +4, harvest +1 per 4 units, special card +3, approved aid (proposer) +5, winning raid +20, repelling a raid +8, finishing +10, winning world +30.':
-      'EXP: bỏ phiếu +5, dùng trạm +3, công trình được duyệt (người đề xuất) +4, thu hoạch +1 mỗi 4 đơn vị, thẻ đặc biệt +3, viện trợ được duyệt (người đề xuất) +5, đột kích thắng +20, đẩy lui đột kích +8, chơi hết trận +10, thế giới thắng +30.',
+    'EXP: vote +5, station +3, approved build (proposer) +4, harvest +1 per 4 units, special card +3, approved aid (proposer) +5, signed treaty (proposer) +5, winning raid +20, repelling a raid +8, finishing +10, winning world +30.':
+      'EXP: bỏ phiếu +5, dùng trạm +3, công trình được duyệt (người đề xuất) +4, thu hoạch +1 mỗi 4 đơn vị, thẻ đặc biệt +3, viện trợ được duyệt (người đề xuất) +5, hiệp ước được ký (người đề xuất) +5, đột kích thắng +20, đẩy lui đột kích +8, chơi hết trận +10, thế giới thắng +30.',
     'Nothing yet.': 'Chưa có gì.',
 
     // Ended
@@ -244,6 +253,10 @@
     'Choose another world': 'Hãy chọn thế giới khác',
     'Only gold or ore can be sent': 'Chỉ gửi được vàng hoặc quặng',
     'One aid shipment per turn': 'Mỗi lượt một chuyến viện trợ',
+    'Your world already has a trade treaty': 'Thế giới của bạn đang có hiệp ước thương mại',
+    'Answer the offer you received first': 'Hãy trả lời lời mời vừa nhận trước',
+    'One treaty offer per turn': 'Mỗi lượt một lời mời ký hiệp ước',
+    'Too late in the match for a treaty': 'Trận sắp hết, không kịp ký hiệp ước nữa',
     'You do not hold that card.': 'Bạn không có thẻ này.',
     'No special card plays left this turn.': 'Lượt này bạn đã hết lượt dùng thẻ đặc biệt.',
     'Fleet is at its cap.': 'Hạm đội đã đạt giới hạn.',
@@ -392,9 +405,30 @@
       m => `Đội duyệt gửi ${m[1]} ${res(m[2])} cho ${m[3]} (${m[4]} đồng ý, ${m[5]} không). Thiện chí: +${m[6]} Tinh thần, +${m[7]} Kinh tế. ${m[8]} không thể đột kích bạn đến hết lượt ${m[9]}.`],
     [/^(.+) sent you aid: \+(\d+) (gold|ore)\. Peace pact: you cannot raid them until the end of turn (\d+)\.$/,
       m => `${m[1]} viện trợ bạn: +${m[2]} ${res(m[3])}. Hiệp ước hòa bình: bạn không thể đột kích họ đến hết lượt ${m[4]}.`],
+    [/^(.+) proposed a trade treaty with (.+)\.$/, m => `${m[1]} đề xuất hiệp ước thương mại với ${m[2]}.`],
+    [/^(.+) and (.+) signed a trade treaty until the end of turn (\d+)\.$/, m => `${m[1]} và ${m[2]} ký hiệp ước thương mại đến hết lượt ${m[3]}.`],
+    [/^Trade treaty with (.+) signed: \+(\d+) gold and \+(\d+) ore each turn, and no raids between you, until the end of turn (\d+)\.$/,
+      m => `Đã ký hiệp ước thương mại với ${m[1]}: +${m[2]} vàng và +${m[3]} quặng mỗi lượt, hai bên không đột kích nhau, đến hết lượt ${m[4]}.`],
+    [/^Trade treaty with (.+): \+(\d+) gold, \+(\d+) ore\.$/, m => `Hiệp ước thương mại với ${m[1]}: +${m[2]} vàng, +${m[3]} quặng.`],
+    [/^Trade treaty with (.+) until the end of turn (\d+)\.$/, m => `Hiệp ước thương mại với ${m[1]} đến hết lượt ${m[2]}.`],
+    [/^The trade treaty with (.+) fell through: (your worlds fought this turn|one of you has just signed with another world)\.$/,
+      m => `Hiệp ước thương mại với ${m[1]} không thành: ${m[2].startsWith('your') ? 'hai bên vừa giao chiến trong lượt này' : 'một trong hai bên vừa ký với thế giới khác'}.`],
+    [/^Your crew turned down the trade treaty with (.+) \((\d+) yes, (\d+) no\)\.$/, m => `Đội bạn từ chối hiệp ước thương mại với ${m[1]} (${m[2]} đồng ý, ${m[3]} không).`],
+    [/^(.+) turned down your trade treaty\.$/, m => `${m[1]} từ chối hiệp ước thương mại của bạn.`],
+    [/^The treaty offer to (.+) was voted down \((\d+) yes, (\d+) no\)\.$/, m => `Lời mời ký hiệp ước gửi ${m[1]} bị bác bỏ (${m[2]} đồng ý, ${m[3]} không).`],
+    [/^The treaty offer to (.+) was approved \((\d+) yes, (\d+) no\), but another world asked them first\.$/,
+      m => `Lời mời ký hiệp ước gửi ${m[1]} được duyệt (${m[2]} đồng ý, ${m[3]} không), nhưng thế giới khác đã mời họ trước.`],
+    [/^Crew approved a treaty offer to (.+) \((\d+) yes, (\d+) no\)\. They answer next turn\.$/, m => `Đội duyệt gửi lời mời ký hiệp ước cho ${m[1]} (${m[2]} đồng ý, ${m[3]} không). Lượt sau họ trả lời.`],
+    [/^(.+) offers you a trade treaty\. Your crew votes on it next turn\.$/, m => `${m[1]} mời bạn ký hiệp ước thương mại. Lượt sau đội bạn bỏ phiếu trả lời.`],
+    [/^Treaties need at least (\d+) worlds$/, m => `Hiệp ước cần ít nhất ${m[1]} thế giới`],
+    [/^(.+) already has a trade treaty$/, m => `${m[1]} đang có hiệp ước thương mại`],
+    [/^both crews have to agree\. Each world gets (\d+) gold and (\d+) ore a turn for (\d+) turns, and neither can raid the other\.$/, m => `cả hai đội phải cùng đồng ý. ${treatyTerms(m)}`],
+    [/^Offer (.+) a trade treaty\?$/, m => `Mời ${m[1]} ký hiệp ước thương mại?`],
+    [/^Sign a trade treaty with (.+)\?$/, m => `Ký hiệp ước thương mại với ${m[1]}?`],
+    [/^Proposed a trade treaty with (.+)\. Your crew votes until the vote ends\.$/, m => `Đã đề xuất hiệp ước thương mại với ${m[1]}. Đội bỏ phiếu cho đến khi hết giờ.`],
     [/^(.+) storage is full: (\d+) (gold|ore) was lost\. Harvest sooner!$/, (m, t) => `Kho ${t(m[1])} đã đầy: mất ${m[2]} ${res(m[3])}. Hãy thu hoạch sớm hơn!`],
     [/^(.+) reached Lv(\d+)\.$/, (m, t) => `${t(m[1])} đã lên cấp ${m[2]}.`],
-    [/^There is no (raid plan|build plan|ship order|aid plan)\.$/, m => `Không có ${{ 'raid plan': 'kế hoạch đột kích', 'build plan': 'kế hoạch xây dựng', 'ship order': 'lệnh đóng tàu', 'aid plan': 'kế hoạch viện trợ' }[m[1]]}.`],
+    [/^There is no (raid plan|build plan|ship order|aid plan|treaty plan)\.$/, m => `Không có ${{ 'raid plan': 'kế hoạch đột kích', 'build plan': 'kế hoạch xây dựng', 'ship order': 'lệnh đóng tàu', 'aid plan': 'kế hoạch viện trợ', 'treaty plan': 'hiệp ước nào để bỏ phiếu' }[m[1]]}.`],
     [/^(.+) is under protection this turn\.$/, m => `${m[1]} đang được bảo vệ trong lượt này.`],
     [/^(.+) sent you aid: peace pact until the end of turn (\d+)\.$/, m => `${m[1]} đã viện trợ bạn: hiệp ước hòa bình đến hết lượt ${m[2]}.`],
     [/^"(.+)" is protected by a PIN\. Enter its PIN to use this name\.$/, m => `"${m[1]}" được bảo vệ bằng PIN. Hãy nhập PIN để dùng tên này.`]
@@ -411,6 +445,12 @@
     if (m) return `Tốn ${m[1]} vàng · ${m[2]} quặng từ ngân khố chung. Mỗi tàu tốn 1 vàng mỗi lượt để duy trì.`;
     m = /^Costs (\d+)g · (\d+)o from the shared treasury\.$/.exec(text);
     if (m) return `Tốn ${m[1]} vàng · ${m[2]} quặng từ ngân khố chung.`;
+    m = /^Each world gets (\d+) gold and (\d+) ore a turn for (\d+) turns, and neither can raid the other\.( They answer next turn\.)?$/.exec(text);
+    if (m) return treatyTerms(m) + (m[4] ? ' Lượt sau họ trả lời.' : '');
     return text;
+  }
+
+  function treatyTerms(m) {
+    return `Mỗi thế giới nhận ${m[1]} vàng và ${m[2]} quặng mỗi lượt trong ${m[3]} lượt, và hai bên không đột kích nhau.`;
   }
 })(typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : this));
