@@ -9,7 +9,7 @@
     url: 'https://thanhcity.onrender.com/',
     products: [
       { name: 'Cờ Chill', url: 'https://cochill.vn/', building: 'Quảng trường', code: 'quang-truong' },
-      { name: 'Khoa học 12', url: 'https://science-phenomenons.onrender.com/', building: 'Trường học', code: 'truong-hoc' },
+      { name: 'Science Lab', url: 'https://science-phenomenons.onrender.com/', building: 'Trường học', code: 'truong-hoc' },
       { name: 'Quote Sim', url: 'https://quote-sim.onrender.com/', building: 'Khu làm việc', code: 'khu-lam-viec' },
       { name: 'Dual Face', url: 'https://dualface.onrender.com/', building: 'Cầu tàu vui chơi', code: 'khu-vui-choi' },
       { name: 'The Oval', url: 'https://fleet-council.onrender.com/', building: 'Công viên giải trí', code: 'cong-vien-giai-tri' }

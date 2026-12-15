@@ -2,6 +2,10 @@
 
 Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
 
+## 15/12/2026
+
+- **Cả hai chế độ:** biển Thanh's City ghi tên mới của sản phẩm ở Trường học: Science Lab. (#42)
+
 ## 14/12/2026
 
 - **Fleet Council:** công trình lên được cấp 4. Trận 14 lượt giờ vẫn còn mục tiêu để xây ở cuối trận. (#40)
