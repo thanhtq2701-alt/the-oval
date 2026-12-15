@@ -37,7 +37,7 @@ Cập nhật lần cuối: 14/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | Dữ liệu người chơi (chốt 15/11/2026) | Chỉ lưu tối thiểu: tên + PIN đã băm + xếp hạng (pilot có PIN), phòng đang chơi, **số đếm ẩn danh** (không tên/ID/IP) và **góp ý ẩn danh** (giữ 200 tin mới nhất). Trang `feedback.html#privacy` liệt kê mọi thứ được lưu; xóa dữ liệu khi có yêu cầu (chủ dự án xóa tay). Để sau: lịch sử trận/hồ sơ gắn tài khoản chỉ cho pilot có PIN, kèm nút xóa. Không làm: lưu email/số điện thoại/Zalo, công cụ phân tích bên thứ ba (Google Analytics…). Khôi phục PIN: **không làm lúc này** (chốt 15/11/2026; nếu làm sau thì dùng mã khôi phục một lần, không cần dữ liệu cá nhân). Ghi hình playtest chỉ khi đã hỏi và được đồng ý. Thêm dữ liệu mới → cập nhật trang `feedback.html#privacy` |
 | Hạ tầng | Miễn phí: Render Web Service (free) + Upstash Redis (free); không mua tên miền |
 | Tên repo (chốt 17/11/2026) | Repo GitHub đổi từ `Hackathon` thành **`the-oval`** (tên game; Fleet Council là một chế độ). Địa chỉ chơi giữ nguyên `fleet-council.onrender.com` (đổi phải tạo service Render mới). Câu chia sẻ của demo ví dùng hashtag `#TheOval` |
-| Thanh's City (chốt 11/12/2026) | The Oval là công trình **Công viên giải trí** của [Thanh's City](https://thanhcity.onrender.com), thành phố 3D giới thiệu các sản phẩm của Thanh. Cuối màn hình tiêu đề chơi đơn và chân trang Fleet Council có biển dẫn về `https://thanhcity.onrender.com/#cong-vien-giai-tri` và link sang các sản phẩm khác. Danh sách sản phẩm nằm ở một chỗ duy nhất (`CITY` trong `app/city.js`), sau này thay bằng danh sách chung của thành phố. Chỉ là liên kết: không theo dõi, không cookie, không gọi mạng ra ngoài. Đổi tên, đổi link hay có đường dẫn thẳng mới thì báo chủ dự án để cập nhật bên thành phố |
+| Thanh's City (chốt 11/12/2026, cập nhật 15/12/2026) | The Oval là công trình **Công viên giải trí** (mã `cong-vien-giai-tri`) của [Thanh's City](https://thanhcity.onrender.com), thành phố 3D giới thiệu các sản phẩm của Thanh. Cuối màn hình tiêu đề chơi đơn và chân trang Fleet Council có biển dẫn về `https://thanhcity.onrender.com/#cong-vien-giai-tri` và link sang các sản phẩm khác. Danh sách sản phẩm nằm ở một chỗ duy nhất (`CITY` trong `app/city.js`), sau này thay bằng danh sách chung của thành phố. Chỉ là liên kết: không theo dõi, không cookie, không gọi mạng ra ngoài. Đổi tên, địa chỉ, phạm vi hay câu giới thiệu, hoặc có đường dẫn thẳng mới thì báo chủ dự án để cập nhật bên thành phố; không tự đổi một phía. Lộ trình và bản tin: mục 7 |
 | Quy trình | Làm trên branch, commit; **hỏi chủ dự án trước mỗi lần push**; chỉ merge khi chủ dự án xác nhận. Đợt cân bằng dùng branch riêng cho từng chế độ: `balance_solo_1`, `balance_solo_2`… (chơi đơn) và `balance_multi_1`, `balance_multi_2`… (Fleet Council); chỉ push khi chủ dự án nói cân bằng đã ổn. `main` được bảo vệ (cấm xóa, cấm force push, job CI `checks` phải qua mới merge được) nên mọi thay đổi đi qua PR |
 
 ## 3. Trạng thái hiện tại
@@ -116,6 +116,7 @@ Cập nhật lần cuối: 14/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | #38 | Fleet Council: hiệp ước thương mại giữa hai thế giới (trận 3–4 thế giới): một đội bỏ phiếu mời, đội kia bỏ phiếu trả lời ở lượt sau; +5 vàng, +5 quặng mỗi lượt trong 3 lượt, không đột kích nhau (+2 test) |
 | #39 | Fleet Council: gợi ý ván đầu cho trạm và hiệp ước thương mại; gợi ý xây dựng dời sang lượt 2, đột kích sang lượt 3 |
 | #40 | Fleet Council: công trình lên cấp 4; Sức mạnh tính công trình bằng một nửa số tài nguyên đã bỏ ra (trước: 12 mỗi cấp); thưởng đội ít người 4% → 2% (+1 test) |
+| #42 | Biển Thanh's City: sản phẩm ở Trường học đổi tên thành Science Lab, theo thành phố |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 
@@ -182,20 +183,15 @@ Còn mở: không có.
 - Web3/Sui thật chỉ khi có lợi ích rõ cho người chơi; không bắt buộc ví để chơi.
 - Nếu kiếm tiền: chỉ đồ trang trí, không bán sức mạnh.
 
-**The Oval trong Thanh's City** (định hướng 11/12/2026; các mốc là dự kiến, mỗi bước vẫn cần kế hoạch và chủ dự án duyệt)
+**The Oval trong Thanh's City** (cập nhật 15/12/2026 theo lộ trình của thành phố; thay cho định hướng bốn chặng ngày 11/12/2026, đã bỏ)
 
-Vai trò: trò chiến lược của Công viên giải trí, và là mầm của bộ máy bỏ phiếu dùng chung của thành phố.
+Vai trò: trò chiến lược của Công viên giải trí (mã `cong-vien-giai-tri`). The Oval vẫn chạy và làm tiếp theo kế hoạch riêng ở trên (Giai đoạn 1–4); bước tiếp theo vẫn là playtest với người thật (Giai đoạn 1). Web3/Sui thật và kiếm tiền giữ ở Giai đoạn 4, "khi cần". Việc lớn thì đề xuất trước, chờ chủ dự án duyệt. Có những quãng tạm dừng theo lịch của Thanh: khi đó chỉ sửa khi trang hỏng.
 
-| Chặng của thành phố | Việc của The Oval |
-|---|---|
-| 1. Gắn kết (12/2026–1/2027) | ~~Biển hiệu và link sang các sản phẩm khác~~ (PR #29); `CHANGELOG.md` cho bản tin tuần; playtest với người thật (Giai đoạn 1) |
-| 2. Bộ máy dùng chung (2–4/2027) | Cân bằng lại theo dữ liệu playtest; khi playtest đã ổn (khoảng 3–4/2027) thì tách luật bỏ phiếu; chiều sâu nội dung (Giai đoạn 2) |
-| 3. Người dùng thật (tới 6/2027) | Các buổi chơi chung báo qua bản tin tuần; cộng đồng (Giai đoạn 3) khi đã có người chơi đều |
-| 4. Một thành phố (sau 6/2027) | Nối hai chế độ; sản phẩm ở Tòa thị chính dùng lại luật bỏ phiếu |
-
-- **Tách bộ máy bỏ phiếu:** trước hết chỉ tách luật thuần: đếm phiếu (`tallyPoll`), thông qua (`crewApproves`), vòng đời đề xuất. Mô phỏng cùng seed phải ra đúng số cũ. Nhịp phiên họp, danh sách người được bầu và bầu kín để khi bắt đầu sản phẩm ở Tòa thị chính.
-- **Buổi chơi chung:** bản tin ghi giờ chơi và link `/world.html`; gần giờ mới tạo phòng và gửi link phòng, vì phòng bị xóa sau 2 giờ không hoạt động. Chưa làm phòng hẹn giờ.
-- **Danh sách sản phẩm chung:** khi thành phố có, cập nhật `CITY` trong `app/city.js` bằng công cụ chạy tay, không tải lúc người chơi mở trang.
+- **Biển dẫn và danh sách sản phẩm:** chỗ đặt biển và hằng số `CITY` ghi ở quyết định "Thanh's City" (mục 2). Đổi tên, địa chỉ, phạm vi hay câu giới thiệu của sản phẩm thì báo chủ dự án, không tự đổi một phía.
+- **Bản tin tuần:** chủ dự án viết bản tin từ `CHANGELOG.md`. Mỗi PR làm thay đổi thứ người chơi thấy thêm một dòng: một thay đổi, ghi chế độ và số PR, viết cho người chơi, đủ gọn để chép sang bản tin. Ngày là ngày lên `main`; lô nội dung hẹn ngày mở thì ghi ngày mở. Chỉ ghi điều đã merge; không phóng đại, không ghi số người chơi hay hiệu quả chưa đo. Ngày nào nhiều dòng thì đặt thay đổi người chơi thấy rõ nhất lên đầu.
+- **Buổi chơi chung:** báo qua bản tin tuần; tin phải vừa khung bản tin (tiêu đề tối đa 90 ký tự, chi tiết tối đa 240). Bản tin ghi giờ chơi và link `/world.html`; gần giờ mới tạo phòng và gửi link phòng, vì phòng bị xóa sau 2 giờ không hoạt động. Chưa làm phòng hẹn giờ.
+- **Tách luật bỏ phiếu:** hoãn tới khi có sản phẩm thứ hai thật sự cần bỏ phiếu; không tách mã chỉ vì "sau này dùng chung". Sản phẩm ở Tòa thị chính chưa nằm trong danh sách đã duyệt của thành phố nên chưa có ngày. Khi làm: trước hết chỉ tách luật thuần: đếm phiếu (`tallyPoll`), thông qua (`crewApproves`), vòng đời đề xuất. Mô phỏng cùng seed phải ra đúng số cũ. Nhịp phiên họp, danh sách người được bầu và bầu kín để khi bắt đầu sản phẩm cần chúng.
+- **Danh sách sản phẩm chung:** thành phố chưa có, chưa hẹn ngày. Khi có, cập nhật `CITY` trong `app/city.js` bằng công cụ chạy tay, không tải lúc người chơi mở trang.
 
 ## 8. Thư mục `old/` (lưu trữ, không chỉnh sửa)
 
