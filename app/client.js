@@ -85,8 +85,8 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
         <div class="cheat-stat-row">
           <span>${label}: <span class="cheat-val">${gs.bars[key]}</span></span>
           <div class="cheat-btn-group">
-            <button class="cheat-btn" onclick="cheatModifyStat('${key}', -5)">-</button>
-            <button class="cheat-btn" onclick="cheatModifyStat('${key}', 5)">+</button>
+            <button type="button" class="cheat-btn" aria-label="Lower ${label} by 5" onclick="cheatModifyStat('${key}', -5)">-</button>
+            <button type="button" class="cheat-btn" aria-label="Raise ${label} by 5" onclick="cheatModifyStat('${key}', 5)">+</button>
           </div>
         </div>
       `).join('');

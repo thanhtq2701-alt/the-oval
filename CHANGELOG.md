@@ -2,6 +2,11 @@
 
 Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
 
+## 18/12/2026
+
+- **Cả hai chế độ:** ô gợi ý ván đầu không còn che nút Tiếp tục. Khi gợi ý đang mở, trang chừa chỗ phía dưới nên luôn cuộn tới được các nút. (#44)
+- **Chơi đơn:** các nút trong bảng điều khiển (Console) có tên cho trình đọc màn hình, ví dụ "Tăng Ủng hộ 5 điểm"; nút đóng × bấm được bằng bàn phím. (#44)
+
 ## 15/12/2026
 
 - **Cả hai chế độ:** biển Thanh's City ghi tên mới của sản phẩm ở Trường học: Science Lab. (#42)
