@@ -66,6 +66,22 @@
     panel.querySelector('.tip-ok').onclick = () => close(panel, false);
     panel.querySelector('.tip-off').onclick = () => close(panel, true);
     doc.body.appendChild(panel);
+    makeRoom(doc, panel);
+  }
+
+  // While a tip is open the page keeps room below its content, and scrolling stops above the tip,
+  // so the page's buttons can always be reached. A main button (.btn.primary) already under the tip moves up.
+  function makeRoom(doc, panel) {
+    const space = panel ? panel.offsetHeight + 24 + 'px' : '';
+    doc.body.style.paddingBottom = space;
+    doc.documentElement.style.scrollPaddingBottom = space;
+    if (!panel) return;
+    const tip = panel.getBoundingClientRect();
+    const covered = [...doc.querySelectorAll('.btn.primary')].find(button => {
+      const box = button.getBoundingClientRect();
+      return box.height > 0 && box.bottom > tip.top && box.top < tip.bottom && box.right > tip.left && box.left < tip.right;
+    });
+    if (covered) covered.scrollIntoView({ block: 'nearest' });
   }
 
   function close(panel, turnOff) {
@@ -76,7 +92,8 @@
     panel.remove();
     showing = null;
     if (turnOff) queue.length = 0;
-    else if (queue.length) render(queue.shift());
+    if (queue.length) render(queue.shift());
+    else makeRoom(root.document, null);
   }
 
   // Shows a tip once (queued behind the one on screen). Does nothing outside a browser page.
