@@ -135,6 +135,11 @@ function createApp(options) {
       if ([20, 30, 40].includes(Number(body.turns))) count('oval.length.' + Number(body.turns));
       return;
     }
+    if (body.event === 'oval_turn') { // shows where unfinished runs stop
+      if (![5, 10, 20, 30].includes(body.turn)) throw new HttpError(400, 'Unknown turn.');
+      count('oval.reached.' + body.turn);
+      return;
+    }
     if (body.event !== 'oval_end') throw new HttpError(400, 'Unknown event.');
     count('oval.finished');
     count('oval.ending.' + (OVAL_ENDINGS.has(body.ending) ? body.ending : 'Other'));

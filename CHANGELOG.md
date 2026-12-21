@@ -2,6 +2,10 @@
 
 Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
 
+## 21/12/2026
+
+- **Chơi đơn:** game đếm ẩn danh số ván đi tới lượt 5, 10, 20 và 30, để biết người chơi thường dừng ở đâu. Không lưu tên, mã hay địa chỉ IP; mục "Game lưu những gì" đã ghi rõ. (#46)
+
 ## 20/12/2026
 
 - **Cả hai chế độ:** biển Thanh's City giới thiệu Combina ở Trường học, bên cạnh Science Lab. (#45)

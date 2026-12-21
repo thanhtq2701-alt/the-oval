@@ -405,6 +405,8 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
         showEndScreen();
         return;
       }
+      // Counted once per run: the new turn is saved below, before the page can be reloaded.
+      if ([5, 10, 20, 30].includes(gs.turn)) sendStat({ event: 'oval_turn', turn: gs.turn });
       if (step.arcStarted) showArcTriggerOverlay(step.arcStarted.name);
       updateHUD(true);
       if (gs.cheatMode) updateCheatUI();
