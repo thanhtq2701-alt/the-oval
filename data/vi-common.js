@@ -53,8 +53,8 @@
     ': the names in the room, the titles shown with them and the match in progress. A room is removed after two hours without activity.':
       ': tên những người trong phòng, danh hiệu hiện kèm tên và trận đang diễn ra. Phòng bị xóa sau hai giờ không có hoạt động.',
     'Anonymous play counters': 'Bộ đếm ẩn danh',
-    ': for example how many runs ended with each ending, after how many turns and roughly how long, which run length (20, 30 or 40 turns) was chosen, and the settings of finished matches. They contain no names, no IDs and no IP addresses.':
-      ': ví dụ bao nhiêu ván kết thúc ở mỗi màn kết thúc, sau bao nhiêu lượt và khoảng bao lâu, độ dài ván đã chọn (20, 30 hay 40 lượt) và cài đặt của các trận đã chơi xong. Không có tên, mã định danh hay địa chỉ IP.',
+    ': for example how many runs ended with each ending, after how many turns and roughly how long, how many runs reached turn 5, 10, 20 and 30, which run length (20, 30 or 40 turns) was chosen, and the settings of finished matches. They contain no names, no IDs and no IP addresses.':
+      ': ví dụ bao nhiêu ván kết thúc ở mỗi màn kết thúc, sau bao nhiêu lượt và khoảng bao lâu, bao nhiêu ván đi tới lượt 5, 10, 20 và 30, độ dài ván đã chọn (20, 30 hay 40 lượt) và cài đặt của các trận đã chơi xong. Không có tên, mã định danh hay địa chỉ IP.',
     'Feedback messages': 'Góp ý',
     ': the text, which mode it is about and the day it was sent. Only the newest 200 are kept.':
       ': nội dung, chế độ được góp ý và ngày gửi. Chỉ giữ 200 góp ý mới nhất.',
