@@ -609,10 +609,65 @@ test('the solo rules messages and endings read in Vietnamese', function () {
   i18n._setLangForTests('vi');
 });
 
+// ── How the game presents itself: page heads, link previews, the share text ──
+
+const { loadGame } = require('../tools/sim/oval.js');
+
+test('every page has a title without a version, a description and an icon; both modes have a link preview', function () {
+  i18n._setLangForTests('vi');
+  const root = path.join(__dirname, '..');
+  ['index.html', 'world.html', 'feedback.html'].forEach(page => {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    const meta = name => (html.match(`<meta (?:name|property)="${name}" content="([^"]*)">`) || [])[1];
+    const link = rel => (html.match(`<link rel="${rel}" href="([^"]*)"`) || [])[1];
+    const picture = file => {
+      const png = fs.readFileSync(path.join(root, file));
+      assert.equal(png.toString('latin1', 1, 4), 'PNG', file);
+      return [png.readUInt32BE(16), png.readUInt32BE(20)];
+    };
+    const title = html.match(/<title>(.*)<\/title>/)[1];
+    assert.doesNotMatch(title, /\d\.\d/, page);
+    if (page !== 'world.html') assert.ok(i18n.has(title), title); // its dictionary is not loaded here
+    assert.ok(meta('description'), page);
+    assert.ok(link('icon'), page + ' has no icon');
+    assert.deepEqual(picture(link('icon')), [192, 192]);
+    assert.equal(link('apple-touch-icon'), link('icon'));
+    if (page === 'feedback.html') return;
+    assert.equal(meta('og:title'), title);
+    assert.equal(meta('og:description'), meta('description'));
+    const [, file] = meta('og:image').match(/^https:\/\/thanhtq2701-alt\.github\.io\/the-oval\/(web\/.+)$/);
+    assert.deepEqual(picture(file), [1200, 630]);
+    assert.equal(meta('twitter:card'), 'summary_large_image');
+  });
+});
+
+test('the share text tells how this run ended, in the language on screen, and links to the game', function () {
+  const game = loadGame();
+  const { context } = game;
+  let post;
+  context.open = address => { post = new URL(address).searchParams; };
+  context.startGame('normal', 20);
+  const run = game.state();
+  run.turn = 9;
+  run.bars.publicApproval = 62.5;
+  run.bars.economicState = 48;
+  context.showEndScreen();
+  const share = context.document.getElementById('end-screen').innerHTML.match(/onclick="(shareToX\(.*?\))"/)[1];
+
+  vm.runInContext(share, context);
+  assert.equal(post.get('text'), `I ruled The Oval for 9 turns and got the ending “${game.ending}” (Approval 63, Economy 48). Which ending would you get? #TheOval`);
+  assert.equal(post.get('url'), 'https://fleet-council.onrender.com/');
+
+  i18n._setLangForTests('vi');
+  context.TheOvalI18n = i18n;
+  vm.runInContext(share, context);
+  assert.equal(post.get('text'), `Mình đã chỉ huy The Oval 9 lượt và nhận kết thúc “${i18n.t(game.ending)}” (Ủng hộ 63, Kinh tế 48). Bạn sẽ nhận kết thúc nào? #TheOval`);
+  assert.equal(post.get('url'), 'https://fleet-council.onrender.com/?lang=vi');
+});
+
 // ── GitHub Pages: a copy of the site without the game server ────────────────
 
 test('play counters go to the game server; from GitHub Pages or a file nothing is sent', function () {
-  const { loadGame } = require('../tools/sim/oval.js');
   const sentFrom = address => {
     const routes = [];
     const { context } = loadGame();

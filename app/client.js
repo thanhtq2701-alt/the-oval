@@ -551,7 +551,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
         </div>
         <div class="btn-row end-foot">
           <button type="button" class="btn primary" onclick="restartGame()">Play Again</button>
-          <button type="button" class="btn" onclick="shareToX()">Share on X</button>
+          <button type="button" class="btn" onclick="shareToX('${ending.id}')">Share on X</button>
           <button type="button" class="btn" onclick="mockMintNFT()">Mint Legacy NFT (demo)</button>
         </div>`;
       document.getElementById('end-title').focus({ preventScroll: true });
@@ -813,12 +813,13 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       }, 1200);
     }
 
-    // SHARE TO X (TWITTER) LOGIC
-    function shareToX() {
-      const approval = gs.bars.publicApproval;
-      const economy = gs.bars.economicState;
-      const text = `I just ruled The Oval space station with an Approval Rating of ${approval}% and an Economy score of ${economy}%. Do you have what it takes to survive the @EveFrontier universe? Try my dApp now! #TheOval #SUI`;
-      const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    // SHARE ON X: how this run ended, in the language on screen, with a link to the game
+    function shareToX(endingId) {
+      const I18n = window.TheOvalI18n;
+      const { title } = ENDINGS.find(e => e.id === endingId);
+      const text = `I ruled The Oval for ${gs.turn} turns and got the ending “${title}” (Approval ${Math.round(gs.bars.publicApproval)}, Economy ${Math.round(gs.bars.economicState)}). Which ending would you get? #TheOval`;
+      const link = 'https://fleet-council.onrender.com/' + (I18n ? '?lang=' + I18n.lang : '');
+      const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(I18n ? I18n.t(text) : text)}&url=${encodeURIComponent(link)}`;
       window.open(url, '_blank');
     }
 
