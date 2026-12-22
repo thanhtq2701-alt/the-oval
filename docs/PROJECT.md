@@ -1,7 +1,7 @@
 # The Oval & Fleet Council — Hồ sơ dự án
 
 Tài liệu sống duy nhất của dự án: quyết định đã chốt, trạng thái, lịch sử, việc còn mở và lộ trình.
-Cập nhật lần cuối: 14/12/2026. Tài liệu cũ (tháng 10/2026) nằm trong `old/` — xem mục 8.
+Cập nhật lần cuối: 22/12/2026. Bản tiếng Anh cho người ngoài dự án: `README.md` và `docs/GAME.md` (luật chơi, bảng file). Tài liệu cũ (tháng 10/2026) nằm trong `old/` — xem mục 8.
 
 ---
 
@@ -15,7 +15,6 @@ Cập nhật lần cuối: 14/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 - **Người chơi mục tiêu:** bạn bè là học sinh Việt Nam, chưa biết gì về game → cần lời giới thiệu ban đầu. Phổ biến song song tiếng Việt và tiếng Anh (mặc định tiếng Việt, có nút English).
 - **Nền tảng:** máy tính và điện thoại, qua trình duyệt web.
 - **Mục tiêu bản đầu:** prototype chơi đơn hoàn chỉnh + chơi online theo team; mọi tính năng trong bản phác thảo đều chạy được.
-- **Bối cảnh dùng cho hồ sơ:** dự án có thể dùng trong portfolio (du học) — mô tả phải trung thực: tính năng nào là thật, cái nào là demo (ví/NFT Sui là demo, đã gắn nhãn).
 
 ## 2. Quyết định đã chốt
 
@@ -24,7 +23,7 @@ Cập nhật lần cuối: 14/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | Ghi chú viết tay gốc | Bắt đầu 50 điểm (mọi chỉ số 50, 50 vàng, 50 quặng, 3 tàu); chiến đấu + tương tác online; 3–4 lá mỗi poll; mỗi team là một world; chỉ số các lá gần bằng nhau; minh họa tàu/thế giới; tự xây quốc gia; thu hoạch (kho đồ, EXP, vàng, thẻ đặc biệt); ranking từng người — **đã làm đủ** |
 | Chi tiêu chung | Mọi thứ tiêu tài nguyên chung (xây, đặt tàu, viện trợ, raid), và cả hiệp ước thương mại, là **kế hoạch đội**: Yes > No và ít nhất nửa đội đồng ý; im lặng không chặn |
 | Hòa phiếu | Hòa tuyệt đối → lấy **trung bình hiệu ứng** các lá hòa; lệch (3–1) → theo số đông |
-| Công bằng đội lớn/nhỏ | Mỗi world cùng số thẻ và cùng lượt dùng thẻ; đội nhỏ +4% sản xuất mỗi người thiếu (2% trước khi có trạm); mục tiêu đội 4 vs đội 1 ≈ 51–52% (đạt 51%) |
+| Công bằng đội lớn/nhỏ | Mỗi world cùng số thẻ và cùng lượt dùng thẻ; đội nhỏ +2% sản xuất mỗi người thiếu (4% từ PR #35 tới PR #40); mục tiêu đội 4 vs đội 1 ≈ 51–52% (đạt 51%) |
 | Trạm của phi công (chốt 13/12/2026) | Mỗi thế giới có 4 trạm, mỗi phi công giữ một trạm và có một hành động riêng mỗi lượt, không thêm phiếu: Kỹ sư (một công trình +50% sản lượng), Thủ kho (đổi 10 vàng và 10 quặng cho nhau), Hoa tiêu (+10% tấn công hoặc phòng thủ), Đặc sứ (+2 một chỉ số). Trạm chưa dùng khi hết bỏ phiếu thì máy tự làm, nên đội ít người hay người rớt mạng không bị thiệt. Chia tự động, trận sau đổi trạm. Thủ kho là ngoại lệ duy nhất của luật "chi tiêu chung phải bỏ phiếu" vì chỉ đổi ngang giá |
 | Danh hiệu (chốt 14/12/2026) | Kết thúc đã đạt ở chơi đơn mở khóa danh hiệu cùng tên trong Fleet Council. Chỉ để trang trí, không có lợi ích trong trận. Danh sách kết thúc nằm trên máy người chơi nên server không kiểm chứng được, chấp nhận vì không ảnh hưởng trận đấu. Danh hiệu đi theo phòng và bị xóa cùng phòng, không lưu vào tài khoản |
 | Thời gian | Bỏ phiếu 45 giây (30/45/75), báo cáo 12 giây |
@@ -35,19 +34,23 @@ Cập nhật lần cuối: 14/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | Nội dung = cả hai chế độ | Khi chủ dự án nói "chỉnh nội dung", hiểu là chỉnh cả chơi đơn (`data/content.js`) và Fleet Council (`data/world-content.js`) |
 | Tài khoản | PIN 4–8 số (tùy chọn) giữ tên; chỉ pilot có PIN được xếp hạng mọi thời đại |
 | Dữ liệu người chơi (chốt 15/11/2026) | Chỉ lưu tối thiểu: tên + PIN đã băm + xếp hạng (pilot có PIN), phòng đang chơi, **số đếm ẩn danh** (không tên/ID/IP) và **góp ý ẩn danh** (giữ 200 tin mới nhất). Trang `feedback.html#privacy` liệt kê mọi thứ được lưu; xóa dữ liệu khi có yêu cầu (chủ dự án xóa tay). Để sau: lịch sử trận/hồ sơ gắn tài khoản chỉ cho pilot có PIN, kèm nút xóa. Không làm: lưu email/số điện thoại/Zalo, công cụ phân tích bên thứ ba (Google Analytics…). Khôi phục PIN: **không làm lúc này** (chốt 15/11/2026; nếu làm sau thì dùng mã khôi phục một lần, không cần dữ liệu cá nhân). Ghi hình playtest chỉ khi đã hỏi và được đồng ý. Thêm dữ liệu mới → cập nhật trang `feedback.html#privacy` |
-| Hạ tầng | Miễn phí: Render Web Service (free) + Upstash Redis (free); không mua tên miền |
+| Hạ tầng | Miễn phí: Render Web Service (free) + Upstash Redis (free) + GitHub Pages; không mua tên miền |
+| Hai địa chỉ (chốt 22/12/2026) | Địa chỉ chính là `fleet-council.onrender.com`, đủ mọi tính năng: Thanh's City và ô Website của repo trỏ về đây. README dẫn người đọc tiếng Anh sang bản GitHub Pages vì bản đó không ngủ |
+| Giấy phép (chốt 22/12/2026) | Chưa có, nên không gọi dự án là mã nguồn mở. Bản hackathon là của cả năm người nhóm Auraa. Nếu sau này cả nhóm đồng ý: MIT cho code, CC BY 4.0 cho nội dung và hình vẽ |
 | Tên repo (chốt 17/11/2026) | Repo GitHub đổi từ `Hackathon` thành **`the-oval`** (tên game; Fleet Council là một chế độ). Địa chỉ chơi giữ nguyên `fleet-council.onrender.com` (đổi phải tạo service Render mới). Câu chia sẻ của demo ví dùng hashtag `#TheOval` |
 | Thanh's City (chốt 11/12/2026, cập nhật 15/12/2026) | The Oval là công trình **Công viên giải trí** (mã `cong-vien-giai-tri`) của [Thanh's City](https://thanhcity.onrender.com), thành phố 3D giới thiệu các sản phẩm của Thanh. Cuối màn hình tiêu đề chơi đơn và chân trang Fleet Council có biển dẫn về `https://thanhcity.onrender.com/#cong-vien-giai-tri` và link sang các sản phẩm khác. Danh sách sản phẩm nằm ở một chỗ duy nhất (`CITY` trong `app/city.js`), sau này thay bằng danh sách chung của thành phố. Chỉ là liên kết: không theo dõi, không cookie, không gọi mạng ra ngoài. Đổi tên, địa chỉ, phạm vi hay câu giới thiệu, hoặc có đường dẫn thẳng mới thì báo chủ dự án để cập nhật bên thành phố; không tự đổi một phía. Lộ trình và bản tin: mục 7 |
 | Quy trình | Làm trên branch, commit; **hỏi chủ dự án trước mỗi lần push**; chỉ merge khi chủ dự án xác nhận. Đợt cân bằng dùng branch riêng cho từng chế độ: `balance_solo_1`, `balance_solo_2`… (chơi đơn) và `balance_multi_1`, `balance_multi_2`… (Fleet Council); chỉ push khi chủ dự án nói cân bằng đã ổn. `main` được bảo vệ (cấm xóa, cấm force push, job CI `checks` phải qua mới merge được) nên mọi thay đổi đi qua PR |
 
 ## 3. Trạng thái hiện tại
 
-- **Live:** https://fleet-council.onrender.com — `/` The Oval, `/world.html` Fleet Council (online + luyện tập với bot). Free tier: ngủ sau 15 phút không ai vào (lần mở đầu chờ 30–60 giây).
-- **Vercel:** đã gỡ (17/11/2026) dự án Vercel `hackathon` từ thời hackathon và quyền truy cập repo của Vercel; Render là deployment duy nhất.
+- **Live:** https://fleet-council.onrender.com — `/` The Oval, `/world.html` Fleet Council (online + luyện tập với bot). Free tier: ngủ sau 15 phút không ai vào (lần mở đầu có thể chờ khoảng một phút).
+- **Bản GitHub Pages** (từ 22/12/2026, PR #51): https://thanhtq2701-alt.github.io/the-oval/ — chơi đơn và luyện tập Fleet Council, mở được ngay. Trên `*.github.io` trang không gọi server: không gửi số đếm, không hỏi bảng xếp hạng; phòng online và góp ý dẫn sang Render.
+- **Vercel:** đã gỡ (17/11/2026) dự án Vercel `hackathon` từ thời hackathon và quyền truy cập repo của Vercel.
 - **Lưu trữ:** Upstash Redis (Singapore) — phòng chơi lưu mỗi 15 giây và khi server tắt; tài khoản và bảng xếp hạng lưu vĩnh viễn; số đếm ẩn danh (`stats`) và góp ý (`feedback`) ghi cùng lượt lưu phòng, chỉ khi có thay đổi.
-- **Ngôn ngữ:** toàn bộ game (giao diện + nội dung cả hai chế độ, trang góp ý) có tiếng Việt và tiếng Anh; mặc định tiếng Việt, nút Tiếng Việt / English ở màn hình chính chơi đơn, trang chủ Fleet Council và trang góp ý; lựa chọn nhớ trên máy. Cách làm: game vẫn viết bằng tiếng Anh, `app/i18n.js` dịch chữ khi hiện lên trang bằng từ điển `data/vi-*.js` (khoảng 2.100 đoạn nội dung + giao diện + mẫu cho câu có số/tên). Test bắt buộc mọi nội dung và mọi thông báo của trận bot có bản tiếng Việt. Thuật ngữ: thế giới, phi công, đội, đột kích, viện trợ, Sức mạnh, Lõi Chỉ huy; chơi đơn: Chỉ huy trưởng, thuộc địa, Dân ủng hộ, Căng thẳng liên sao, Quyền kiểm soát, Lòng trung thành của Đảng, Lõi năng lượng.
+- **Ngôn ngữ:** toàn bộ game (giao diện + nội dung cả hai chế độ, trang góp ý) có tiếng Việt và tiếng Anh; mặc định tiếng Việt, nút Tiếng Việt / English ở màn hình chính chơi đơn, trang chủ Fleet Council và trang góp ý; lựa chọn nhớ trên máy. Link thêm `?lang=en` hoặc `?lang=vi` mở sẵn ngôn ngữ đó (PR #49). Cách làm: game vẫn viết bằng tiếng Anh, `app/i18n.js` dịch chữ khi hiện lên trang bằng từ điển `data/vi-*.js` (khoảng 2.300 đoạn nội dung + giao diện + mẫu cho câu có số/tên). Test bắt buộc mọi nội dung và mọi thông báo của trận bot có bản tiếng Việt. Thuật ngữ: thế giới, phi công, đội, đột kích, viện trợ, Sức mạnh, Lõi Chỉ huy; chơi đơn: Chỉ huy trưởng, thuộc địa, Dân ủng hộ, Căng thẳng liên sao, Quyền kiểm soát, Lòng trung thành của Đảng, Lõi năng lượng.
 - **Góp ý & thống kê:** trang `/feedback.html` (link từ cả hai chế độ) — gửi góp ý ẩn danh + mục "What this game stores". Số đếm xem ở `/api/stats`; góp ý đọc trong Upstash (key `fc:feedback`) hoặc `var/feedback.json` khi chạy local. The Oval đếm số ván bắt đầu/kết thúc, màn kết thúc, lượt kết thúc, thời lượng, số ván đi tới lượt 5/10/20/30 (`oval.reached.N`, để biết ván bỏ dở dừng ở đâu); Fleet Council đếm trận bắt đầu/kết thúc, số world, số lượt, số người thật, thời lượng (chỉ trận online). Trận bỏ dở = bắt đầu − kết thúc.
-- **Kiểm thử:** 68 test (`tools\run-checks.cmd`): 32 cho chế độ chơi đơn, 36 cho Fleet Council và server.
+- **Phòng online** (PR #48, #50): tải lại trang, rớt mạng hay server khởi động lại đều giữ chỗ, trang tự nối lại. Chủ phòng vắng 30 giây ở phòng chờ hoặc sau trận thì quyền chủ phòng chuyển cho người đang có mặt; đang trong trận thì giữ nguyên.
+- **Kiểm thử:** 79 test (`tools\run-checks.cmd`): 37 cho chế độ chơi đơn, 42 cho Fleet Council và server.
 - **Tóm tắt cuối ván (chơi đơn):** màn kết thúc hiện "Bước ngoặt" (3 lựa chọn làm các chỉ số và Lõi năng lượng thay đổi nhiều nhất, tính trên thay đổi đã áp dụng, xếp theo lượt) thay cho 5 lựa chọn cuối cùng như trước, và "Tuyến truyện đã gặp" (ghi "chưa xong" nếu ván kết thúc giữa tuyến). Luật trong `runSummary` (`app/game-core.js`).
 - **Tóm tắt sau trận (Fleet Council):** màn kết thúc có khung "Tóm tắt trận": bước ngoặt của thế giới mình (quyết định hội đồng làm thay đổi nhiều nhất, tính trên thay đổi đã áp dụng), trận đột kích thắng lấy được nhiều vàng + quặng nhất, và đóng góp của từng phi công trong đội (phiếu, kế hoạch được thực hiện, thẻ đã dùng, số lần đột kích tham gia). Nút "Sao chép tóm tắt" chép một đoạn chữ theo ngôn ngữ đang dùng để dán vào nhóm chat. Luật trong `matchSummary` (`app/world-core.js`), lưu ở `results.summary`.
 - **Cấu trúc code chế độ chơi đơn:** luật của một ván (áp lựa chọn, sang lượt, khủng hoảng, tuyến truyện, màn kết thúc) nằm trong `app/game-core.js` dưới dạng hàm nhận trạng thái ván; `app/client.js` chỉ hiển thị — giống cách Fleet Council tách `world-core.js` khỏi `world-client.js`.
@@ -116,10 +119,20 @@ Cập nhật lần cuối: 14/12/2026. Tài liệu cũ (tháng 10/2026) nằm tr
 | #38 | Fleet Council: hiệp ước thương mại giữa hai thế giới (trận 3–4 thế giới): một đội bỏ phiếu mời, đội kia bỏ phiếu trả lời ở lượt sau; +5 vàng, +5 quặng mỗi lượt trong 3 lượt, không đột kích nhau (+2 test) |
 | #39 | Fleet Council: gợi ý ván đầu cho trạm và hiệp ước thương mại; gợi ý xây dựng dời sang lượt 2, đột kích sang lượt 3 |
 | #40 | Fleet Council: công trình lên cấp 4; Sức mạnh tính công trình bằng một nửa số tài nguyên đã bỏ ra (trước: 12 mỗi cấp); thưởng đội ít người 4% → 2% (+1 test) |
+| #41 | Tài liệu: chuyển #40 trong `CHANGELOG.md` từ "Sắp có" sang ngày merge 14/12/2026 |
 | #42 | Biển Thanh's City: sản phẩm ở Trường học đổi tên thành Science Lab, theo thành phố |
+| #43 | Tài liệu: mục 7 theo lộ trình mới của Thanh's City (bỏ bốn chặng, hoãn tách luật bỏ phiếu); quy tắc viết `CHANGELOG.md`; báo chủ dự án trước khi đổi tên, địa chỉ, phạm vi hay câu giới thiệu |
 | #44 | Ô gợi ý ván đầu không còn che nút chính (`app/tips.js`); các nút của bảng Console có tên cho trình đọc màn hình, nút đóng × dùng được bằng bàn phím |
 | #45 | Biển Thanh's City: thêm Combina ở Trường học |
 | #46 | Chơi đơn: đếm ẩn danh số ván đi tới lượt 5, 10, 20 và 30; trang quyền riêng tư đã ghi |
+| #47 | Server: địa chỉ hoặc JSON sai định dạng nhận lỗi 400, trước đó một địa chỉ sai có thể làm server dừng; địa chỉ mã hóa không còn đọc được file ngoài các thư mục công khai (+2 test) |
+| #48 | Fleet Council: tải lại trang trong phòng online vẫn giữ chỗ; server khởi động lại thì trang tự nối lại (+1 test) |
+| #49 | Link có `?lang=en` hoặc `?lang=vi` mở sẵn ngôn ngữ đó (+2 test) |
+| #50 | Fleet Council: chủ phòng vắng 30 giây ở phòng chờ hoặc sau trận thì quyền chủ phòng chuyển cho người đang có mặt (+1 test) |
+| #51 | Bản GitHub Pages: trang không gọi server không có ở đó; trang quyền riêng tư ghi thêm GitHub Pages và Google Fonts (+3 test) |
+| #52 | Nút chia sẻ ở chơi đơn kể đúng kết quả ván; tiêu đề trang bỏ "V1.5"; biểu tượng thẻ trình duyệt, ảnh và mô tả khi gửi link (+2 test) |
+| #53 | README tiếng Anh viết lại cho người ngoài dự án; luật chơi và bảng file chuyển sang `docs/GAME.md`; hai ảnh chụp màn hình tiếng Anh |
+| #54 | Tài liệu: ghi rõ buổi playtest mới là kế hoạch; cập nhật số liệu, địa chỉ và lịch sử PR (`docs/PROJECT.md`, `docs/PLAYTEST.md`) |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 
@@ -146,12 +159,12 @@ Mười lỗi trong `old/THE-OVAL-LOI-HE-THONG-VA-CHU-TRINH-KHAC-PHUC.txt` và `
 2. **Ngôn ngữ:** tiếng Việt cho toàn bộ giao diện và nội dung cả hai chế độ, mặc định tiếng Việt, có nút chuyển sang tiếng Anh, lựa chọn được nhớ trên máy người chơi.
 3. **Web3 / Sui:** chưa tính đến; giữ phần demo như hiện tại (có nhãn demo).
 4. **Ngân sách:** 0 đồng — giữ Render free + Upstash free (server ngủ sau 15 phút không ai vào).
-5. **Playtest:** ngày 17/11/2026, khoảng 10 bạn trong lớp, vài nhóm, chế độ Fleet Council, khoảng 30 phút, không ghi hình. Cách tổ chức và câu hỏi: `docs/PLAYTEST.md`.
+5. **Playtest:** kế hoạch cho ngày 17/11/2026, khoảng 10 bạn trong lớp, vài nhóm, chế độ Fleet Council, khoảng 30 phút, không ghi hình. **Chưa diễn ra** (tính tới 22/12/2026). Cách tổ chức và câu hỏi: `docs/PLAYTEST.md`.
 6. **Thành viên:** nhóm Auraa ban đầu; hiện chỉ còn chủ dự án phát triển tiếp.
 
 7. **Khôi phục PIN:** không làm lúc này.
 
-Còn mở: không có.
+Còn mở: ngày mới cho buổi playtest; giấy phép (cần cả nhóm Auraa đồng ý, xem mục 2).
 
 ## 7. Lộ trình phát triển
 
@@ -164,7 +177,7 @@ Còn mở: không có.
 - Theo dõi giới hạn Upstash và Render free.
 
 **Giai đoạn 1 — Playtest & người mới (2–3 tuần)**
-- Nhóm bạn chơi thử (17/11/2026, xem `docs/PLAYTEST.md`): đo thời gian thật, chỗ khó hiểu, có muốn chơi lại không, trận 1v4 có thấy công bằng không. ~~Rà giao diện điện thoại~~ — đã làm (xem mục 3).
+- Nhóm bạn chơi thử (kế hoạch 17/11/2026, chưa diễn ra; xem `docs/PLAYTEST.md`): đo thời gian thật, chỗ khó hiểu, có muốn chơi lại không, trận 1v4 có thấy công bằng không. ~~Rà giao diện điện thoại~~ — đã làm (xem mục 3).
 - ~~Hướng dẫn trận đầu tiên~~ — đã làm: phần "Cách chơi" song ngữ ở cả hai chế độ, cộng **gợi ý trong ván/trận đầu** (`app/tips.js`): khung gợi ý ngắn hiện đúng lúc, từng cái một, có "Đã hiểu" / "Tắt gợi ý"; máy nhớ gợi ý đã xem; nút "Xem lại gợi ý" ở màn hình chính chơi đơn và trang chủ Fleet Council. Chơi đơn 5 gợi ý (chỉ số, thẻ đầu, kết quả đầu, cảnh báo khủng hoảng đầu, tuyến truyện đầu); Fleet Council 8 gợi ý (phòng chờ, bỏ phiếu, trạm, báo cáo lượt; thu hoạch và kế hoạch đội từ lượt 2, đột kích từ lượt 3; hiệp ước khi được mời lần đầu).
 - ~~Giao diện tiếng Việt~~ — đã làm: cả giao diện lẫn nội dung, hai chế độ (xem mục 3).
 - ~~Tóm tắt sau trận: quyết định bước ngoặt, trận raid lớn, ai đóng góp gì; thẻ chia sẻ~~ — đã làm cho cả hai chế độ (xem mục 3).
@@ -206,4 +219,4 @@ Vai trò: trò chiến lược của Công viên giải trí (mã `cong-vien-gia
 | `old/THE-OVAL-LOI-HE-THONG-VA-CHU-TRINH-KHAC-PHUC.txt` | 10 lỗi + quy trình sửa từng lỗi (27/10/2026) | Đã xử lý hết — xem mục 5 |
 | `old/Danh-gia-bo-sung-The-Oval.md` | Đánh giá bổ sung lỗi (21/10/2026) | Đã xử lý hết |
 | `old/copilot_instructions_uiux.md.txt` | Hướng dẫn UI/UX cho Copilot | Tham khảo khi làm lại giao diện |
-| `old/hackathon/Hackathon Script.docx`, `Slide.pdf` | Bài nộp hackathon gốc (kịch bản + slide) | Hồ sơ / portfolio |
+| `old/hackathon/Hackathon Script.docx`, `Slide.pdf` | Bài nộp hackathon gốc (kịch bản + slide) | Xem lại bài nộp gốc |

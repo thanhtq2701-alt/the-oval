@@ -1,4 +1,6 @@
-# Playtest Fleet Council — 17/11/2026
+# Kế hoạch playtest Fleet Council
+
+**Trạng thái (22/12/2026): mới là kế hoạch.** Buổi chơi dự kiến ngày 17/11/2026 chưa diễn ra, chưa có ngày mới và chưa có kết quả nào.
 
 Khoảng 10 bạn trong lớp, chế độ nhiều người chơi (Fleet Council), khoảng 30 phút, **không ghi hình**.
 Mục tiêu: xem người mới có hiểu luật không, một trận dài bao lâu, có muốn chơi lại không, đội đông/ít có thấy công bằng không.
@@ -6,11 +8,11 @@ Mục tiêu: xem người mới có hiểu luật không, một trận dài bao 
 ## Trước buổi chơi
 
 - [ ] Hôm trước: xem dashboard Upstash (số lệnh đã dùng so với giới hạn) và mở thử game trên điện thoại của mình.
-- [ ] **1 phút trước khi bắt đầu**, mở https://fleet-council.onrender.com/world.html để Render thức dậy (lần mở đầu chờ 30–60 giây).
+- [ ] **2 phút trước khi bắt đầu**, mở https://fleet-council.onrender.com/world.html để Render thức dậy (có thể mất khoảng một phút).
 - [ ] Mở https://fleet-council.onrender.com/api/stats, chụp hoặc chép lại số (số **trước**).
 - [ ] Chuẩn bị link mời: tạo phòng → "Sao chép link mời" → gửi vào nhóm chat lớp.
 
-Dặn người chơi: game mặc định tiếng Việt; **PIN không bắt buộc**. Ai đặt PIN thì phải nhớ, vì chưa có cách lấy lại PIN (5 lần sai bị khóa 10 phút).
+Dặn người chơi: game mặc định tiếng Việt (thêm `?lang=en` vào cuối địa chỉ để mở bằng tiếng Anh); **PIN không bắt buộc**. Ai đặt PIN thì phải nhớ, vì chưa có cách lấy lại PIN (5 lần sai bị khóa 10 phút).
 
 ## Chia phòng và lịch (≈ 30 phút)
 
@@ -58,13 +60,15 @@ Sau đó nhờ mọi người mở https://fleet-council.onrender.com/feedback.h
   - `fleet.worlds.N`, `fleet.turns.N`, `fleet.humans.N`: số thế giới, số lượt, số người thật mỗi trận.
   - `fleet.minutes.X`: trận dài bao nhiêu phút (`0-5`, `5-10`, `10-20`…).
 - [ ] Đọc góp ý trong Upstash (key `fc:feedback`).
-- [ ] Gửi Claude: số trước/sau, bảng ghi chép và câu trả lời. Claude sẽ so với số đo bằng bot rồi đề xuất `balance_multi_1` (và `balance_solo_2` nếu cần) để bạn duyệt trước khi sửa.
+- [ ] Gửi Claude: số trước/sau, bảng ghi chép và câu trả lời. Claude sẽ so với số đo bằng bot rồi đề xuất `balance_multi_2` (và `balance_solo_3` nếu cần) để bạn duyệt trước khi sửa.
 
 ## Sự cố thường gặp
 
 | Sự cố | Cách xử lý |
 |---|---|
-| Trang trắng hoặc quay lâu | Render đang thức dậy, chờ 30–60 giây rồi tải lại |
-| Một người bị rớt mạng | Mở lại **đúng tab cũ**, nhập lại mã phòng 4 chữ để vào lại chỗ của mình |
-| Server khởi động lại giữa trận | Phòng được lưu mỗi 15 giây, vào lại bằng mã phòng là chơi tiếp |
+| Trang trắng hoặc quay lâu | Render đang thức dậy, chờ khoảng một phút rồi tải lại |
+| Một người bị rớt mạng hoặc lỡ tải lại trang | Giữ **đúng tab cũ**: trang tự nối lại và trả về chỗ cũ, không cần nhập mã |
+| Một người lỡ đóng tab | Ai có PIN: vào lại bằng mã phòng, đúng tên và PIN thì về chỗ cũ. Ai không có PIN sẽ nhận một chỗ mới |
+| Server khởi động lại giữa trận | Giữ nguyên tab, trang tự nối lại (có thể mất khoảng một phút). Phòng được lưu mỗi 15 giây nên trận chơi tiếp từ lần lưu gần nhất |
+| Chủ phòng thoát hoặc rớt mạng | Ở phòng chờ hoặc sau trận: chờ 30 giây, quyền chủ phòng tự chuyển cho một người đang có mặt |
 | Quên PIN | Chưa lấy lại được: chơi tên khác hoặc chơi không PIN |
