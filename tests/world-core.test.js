@@ -901,6 +901,59 @@ test('a full room with bots plays to the end and ranks every pilot', function ()
   for (let i = 1; i < ended.players.length; i++) assert.ok(ended.players[i - 1].exp >= ended.players[i].exp);
 });
 
+test('a host who stays away hands the role to a pilot who is there, so nobody is stuck in the lobby', function () {
+  let now = 0;
+  const room = new Room({ code: 'HOST', seed: 3, now });
+  const wait = seconds => { for (const end = now + seconds * 1000; now < end;) room.tick(now += 500); };
+  const come = player => room.setConnected(player.id, 1, now);
+  const go = player => room.setConnected(player.id, -1, now);
+  const ada = room.join('Ada', now);
+  room.command(ada.id, 'addBot', {}, now);
+  room.join('Bo', now); // never connects
+  const cy = room.join('Cy', now);
+  come(ada);
+  come(cy);
+  wait(60);
+  assert.equal(room.hostId, ada.id);
+
+  // A reload or a short drop keeps the role, and the time starts again after it.
+  go(ada);
+  wait(25);
+  come(ada);
+  wait(5);
+  go(ada);
+  wait(25);
+  assert.equal(room.hostId, ada.id);
+
+  // Nobody is waiting, so the host loses nothing.
+  go(cy);
+  wait(60);
+  come(cy);
+  wait(25);
+  assert.equal(room.hostId, ada.id);
+
+  const version = room.version;
+  wait(6);
+  assert.equal(room.hostId, cy.id);
+  assert.ok(room.version > version, 'every page hears about it');
+  assert.equal(room.snapshot(cy.id, now).me.isHost, true);
+
+  // The first host comes back as a pilot like the others. During a match nobody is blocked, so the role stays.
+  come(ada);
+  wait(60);
+  assert.equal(room.hostId, cy.id);
+  room.command(cy.id, 'settings', { maxTurns: 6 }, now);
+  assert.equal(room.command(cy.id, 'start', {}, now).ok, true);
+  go(cy);
+  while (room.phase !== 'ended') {
+    wait(35);
+    if (room.phase !== 'ended') assert.equal(room.hostId, cy.id);
+  }
+  wait(31);
+  assert.equal(room.hostId, ada.id);
+  assert.equal(room.command(ada.id, 'restart', {}, now).ok, true);
+});
+
 test('snapshots hide rival polls, raid plans and inventories', function () {
   const now = 0;
   const room = new Room({ code: 'HIDE', seed: 3, now });
