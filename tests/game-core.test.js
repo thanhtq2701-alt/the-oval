@@ -1,6 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const core = require('../app/game-core.js');
 const content = require('../data/content.js');
 
@@ -464,6 +465,55 @@ const i18n = require('../app/i18n.js');
 require('../data/vi-common.js');
 require('../data/vi-solo-ui.js');
 require('../data/vi-solo-content.js');
+
+// Opens app/i18n.js the way a page does, with an address and what the browser remembers (nothing when storage is blocked).
+function visit(address, memory) {
+  const page = { address, reloads: 0 };
+  const context = {
+    URL,
+    URLSearchParams,
+    location: {
+      href: address,
+      search: new URL(address).search,
+      reload() { page.reloads++; },
+      replace(next) { page.address = String(next); }
+    },
+    get localStorage() {
+      if (!memory) throw new Error('storage is blocked');
+      return { getItem: key => (key in memory ? memory[key] : null), setItem(key, value) { memory[key] = value; } };
+    },
+    document: { readyState: 'complete', documentElement: {}, body: {}, addEventListener() {} }
+  };
+  context.window = context;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../app/i18n.js'), 'utf8'), context);
+  page.lang = context.TheOvalI18n.lang;
+  page.setLang = context.TheOvalI18n.setLang;
+  return page;
+}
+
+test('a link can ask for English or Vietnamese and nothing else; the language buttons still win', function () {
+  const site = 'https://example.org/the-oval/';
+  const memory = {};
+  assert.equal(visit(site, memory).lang, 'vi');
+  assert.equal(visit(site + '?lang=en', memory).lang, 'en');
+  assert.equal(visit(site + 'world.html', memory).lang, 'en'); // remembered on the next page
+  assert.equal(visit(site + 'world.html?room=ABCD&lang=vi', memory).lang, 'vi');
+  assert.equal(visit(site + '?lang=en').lang, 'en');
+  ['fr', 'EN', '', 'en ', 'en,vi', '<b>en</b>'].forEach(other => {
+    const link = site + '?lang=' + encodeURIComponent(other);
+    assert.equal(visit(link, {}).lang, 'vi', other);
+    assert.equal(visit(link, { 'oval.lang': 'en' }).lang, 'en', other);
+  });
+
+  // The button changes the address too, or the old link would bring its language back after the reload.
+  const opened = visit(site + 'feedback.html?lang=en&room=ABCD#privacy', memory);
+  opened.setLang('vi');
+  assert.equal(opened.address, site + 'feedback.html?lang=vi&room=ABCD#privacy');
+  assert.equal(visit(opened.address, memory).lang, 'vi');
+  const plain = visit(site, memory);
+  plain.setLang('en');
+  assert.deepEqual([plain.address, plain.reloads, memory['oval.lang']], [site, 1, 'en']);
+});
 
 test('every solo story text has a Vietnamese translation', function () {
   i18n._setLangForTests('vi');

@@ -4,6 +4,10 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 
 ## Sắp có
 
+- **Cả hai chế độ:** link có thể mở sẵn một ngôn ngữ: thêm `?lang=en` (tiếng Anh) hoặc `?lang=vi` (tiếng Việt) vào cuối địa chỉ. Các nút đổi ngôn ngữ vẫn dùng như cũ. (#49)
+
+## 22/12/2026
+
 - **Fleet Council:** tải lại trang (F5) trong phòng online không còn làm bạn mất chỗ: bạn trở lại đúng phi công của mình, chủ phòng vẫn là chủ phòng. Khi server khởi động lại, trang tự nối lại thay vì đưa bạn ra ngoài. (#48)
 
 ## 21/12/2026

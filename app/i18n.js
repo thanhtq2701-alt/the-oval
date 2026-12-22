@@ -5,16 +5,21 @@
 // a translation stays in English, so a missing entry never breaks the page.
 // Blocks written in both languages carry data-guide-text="vi|en"; only the current language is shown.
 // Buttons with data-set-lang="vi|en" switch the language (the page reloads in the new language).
+// A link can choose it too: ?lang=en or ?lang=vi in the address of any page, remembered in the same way.
 (function (root) {
   const KEY = 'oval.lang';
   const ATTRS = ['title', 'placeholder', 'aria-label'];
   const phrases = Object.create(null);
   const patterns = []; // [RegExp, (match, t) => string]
+  const known = value => value === 'vi' || value === 'en';
   let lang = 'vi';
-  try {
-    const saved = root.document && root.localStorage && root.localStorage.getItem(KEY);
-    if (saved === 'en' || saved === 'vi') lang = saved;
-  } catch (error) { /* storage unavailable: keep the default */ }
+  if (root.document) {
+    const asked = new URLSearchParams(root.location.search).get('lang');
+    let saved = null;
+    try { saved = root.localStorage.getItem(KEY); } catch (error) { /* storage unavailable */ }
+    lang = [asked, saved].find(known) || lang;
+    if (lang === asked) remember(lang);
+  }
 
   // Adds dictionary entries ({ English: Vietnamese }) and patterns ([RegExp, build]).
   function add(dict, list) {
@@ -70,10 +75,20 @@
     node.childNodes.forEach(translateNode);
   }
 
-  function setLang(next) {
-    if (next !== 'vi' && next !== 'en' || next === lang) return;
+  function remember(next) {
     try { root.localStorage.setItem(KEY, next); } catch (error) { /* not remembered */ }
-    root.location.reload();
+  }
+
+  function setLang(next) {
+    if (!known(next) || next === lang) return;
+    remember(next);
+    const url = new URL(root.location.href);
+    if (url.searchParams.has('lang')) {
+      url.searchParams.set('lang', next); // the old one would bring its language back
+      root.location.replace(url.href);
+    } else {
+      root.location.reload();
+    }
   }
 
   function start() {
