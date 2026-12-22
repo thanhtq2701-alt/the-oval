@@ -63,6 +63,7 @@
         <li><b>On your device only</b>: your browser remembers your language, which first-game tips you have seen, your solo run in progress, the solo endings you have reached, your last pilot name and title, and your offline practice ranking, and, while the tab is open, the room you are in so you can rejoin it.</li>
       </ul>
       <p class="note">Not stored: email, phone number, real name, IP address or location. There are no cookies and no third-party analytics. The Sui wallet and NFT buttons are demos: nothing is sent or recorded. The game runs on Render and keeps its data in Upstash Redis; these hosts may keep short technical logs.</p>
+      <p class="note">A copy of the game also runs on GitHub Pages, without online rooms, counters or feedback; GitHub logs the IP addresses of its visitors for security. On every page the fonts come from Google Fonts, so your browser also contacts Google.</p>
       <h4>Deleting your data</h4>
       <p class="note">Want your pilot (name, PIN and ranking) or one of your messages deleted? Send a feedback message with the pilot name and what to delete, and the project owner will remove it by hand.</p>
     </article>
@@ -74,6 +75,11 @@
     (function () {
       const ONLINE = 'https://fleet-council.onrender.com/feedback.html';
       const form = document.getElementById('feedback-form');
+      // GitHub Pages has no game server to take a message: link to the page that has one.
+      if (/\.github\.io$/.test(location.hostname)) {
+        form.innerHTML = `<div class="row"><a class="btn primary" href="${ONLINE}?lang=${TheOvalI18n.lang}">Open the online feedback page →</a></div>`;
+        return;
+      }
       const text = document.getElementById('text');
       const status = document.getElementById('status');
       const button = form.querySelector('button');

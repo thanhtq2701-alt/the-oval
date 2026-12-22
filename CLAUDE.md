@@ -30,10 +30,11 @@ Thanh's City: The Oval is the Công viên giải trí building of Thanh's City (
 - CI: `.github/workflows/checks.yml` runs the same checks on every pull request and push to `main`; the `protect-main` ruleset requires the `checks` job to pass before merging, so every change to `main` goes through a pull request.
 - Balance simulations: `node tools/sim/fleet.js` (Fleet Council bot vs bot) and `node tools/sim/oval.js` (The Oval auto-play through the real `client.js`). Seeded; options are listed at the top of each file.
 
-## Deployment (Render, auto-deploy from `main`)
+## Deployment (Render and GitHub Pages, auto-deploy from `main`)
 
-- `https://fleet-council.onrender.com` — the only deployment: Web Service (`npm start`, health check `/healthz`), serving the solo story at `/` and Fleet Council at `/world.html` including online rooms. Free tier: sleeps after 15 minutes idle, no persistent disk, so it relies on Upstash (Singapore) for storage.
+- `https://fleet-council.onrender.com` — the game with its server: Web Service (`npm start`, health check `/healthz`), serving the solo story at `/` and Fleet Council at `/world.html` including online rooms. Free tier: sleeps after 15 minutes idle, no persistent disk, so it relies on Upstash (Singapore) for storage.
 - The Render Static Sites (`hackathon-gu8x`, `hackathon-z00g`) were deleted on 2026-11-14. `ONLINE_URL` in `app/world-client.js` still points static copies (e.g. `start-local.cmd`) to the Web Service.
+- `https://thanhtq2701-alt.github.io/the-oval/` — GitHub Pages, published from the root of `main` file by file (`.nojekyll`): the solo story and Fleet Council practice, never asleep; add `?lang=en` for English. No server there: on a `*.github.io` host the pages send no counters, do not ask for the ranking, and link online rooms and feedback to Render.
 
 ## Things to keep in mind
 

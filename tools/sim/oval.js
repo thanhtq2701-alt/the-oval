@@ -210,4 +210,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { playRun, STRATEGIES };
+module.exports = { loadGame, playRun, STRATEGIES };
