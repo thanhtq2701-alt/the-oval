@@ -1027,6 +1027,40 @@ test('anonymous counters and feedback are kept without names and survive a resta
   }
 });
 
+test('a JSON body that is not an object is a bad request, not a server error', async function () {
+  const { app, post } = await startApp(tempStorage());
+  try {
+    for (const route of ['/api/create', '/api/join', '/api/command', '/api/stats', '/api/feedback']) {
+      for (const body of [null, 5, 'text']) assert.equal((await post(route, body)).status, 400, `${route} ${JSON.stringify(body)}`);
+    }
+    assert.equal(app.rooms.size, 0);
+  } finally {
+    await app.stop();
+  }
+});
+
+test('a malformed address gets an answer, never stops the server and never leaves the public folders', async function () {
+  const { app, base } = await startApp(tempStorage());
+  // fetch() tidies an address before sending it; http.request sends it as written.
+  const status = (target, method) => new Promise((done, fail) => {
+    http.request(base, { path: target, method: method || 'GET' }, res => { res.resume(); done(res.statusCode); }).on('error', fail).end();
+  });
+  try {
+    for (const target of ['/%', '/%E0%A4%A', '/app/%', '//', '///', '/\\', 'http://[', '/app/%00']) {
+      assert.equal(await status(target), 400, target);
+    }
+    assert.equal(await status('/%', 'HEAD'), 400);
+    for (const target of ['/app/..%2fserver%2fserver.js', '/app/..%2fpackage.json', '/..%2f..%2fpackage.json', '/server/server.js', '/app']) {
+      assert.equal(await status(target), 404, target);
+    }
+    for (const target of ['/', '/?room=ABCD', '/world.html', '/feedback.html', '/app/world-core.js', '/app/world%2Dcore.js', '/web/world.css', '/healthz']) {
+      assert.equal(await status(target), 200, target);
+    }
+  } finally {
+    await app.stop();
+  }
+});
+
 chain.then(() => {
   if (process.exitCode) process.exit(process.exitCode);
 });

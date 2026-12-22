@@ -322,7 +322,9 @@ function createApp(options) {
       });
       req.on('end', () => {
         try {
-          resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {});
+          const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {};
+          if (body === null || typeof body !== 'object') throw new TypeError('Not an object');
+          resolve(body);
         } catch (error) {
           reject(new HttpError(400, 'Invalid JSON.'));
         }
@@ -331,19 +333,14 @@ function createApp(options) {
     });
   }
 
+  // pathname is already decoded, so what is checked is the file it really leads to:
+  // an encoded "../" must not reach anything outside the public folders.
   function serveStatic(req, res, pathname) {
-    let rel = decodeURIComponent(pathname).replace(/^\/+/, '');
-    if (rel === '') rel = 'index.html';
-    const top = rel.split('/')[0];
-    if (!PUBLIC_FILES.includes(rel) && !PUBLIC_DIRS.includes(top)) {
+    const file = path.resolve(ROOT, pathname.replace(/^\/+/, '') || 'index.html');
+    const rel = path.relative(ROOT, file).split(path.sep);
+    if (!PUBLIC_FILES.includes(rel.join('/')) && !PUBLIC_DIRS.includes(rel[0])) {
       res.writeHead(404);
       res.end('Not found');
-      return;
-    }
-    const file = path.resolve(ROOT, rel);
-    if (!file.startsWith(ROOT + path.sep)) {
-      res.writeHead(403);
-      res.end('Forbidden');
       return;
     }
     fs.readFile(file, (error, data) => {
@@ -470,8 +467,26 @@ function createApp(options) {
     throw new HttpError(404, 'Unknown endpoint.');
   }
 
+  // The address with its path decoded, or null when it cannot be one ("//", a bad % escape, a null byte).
+  // An error thrown while answering would end the process and every room with it.
+  function parseAddress(address) {
+    try {
+      const url = new URL(address, 'http://localhost');
+      const pathname = decodeURIComponent(url.pathname);
+      return pathname.includes('\0') ? null : { url, pathname };
+    } catch (error) {
+      return null;
+    }
+  }
+
   const server = http.createServer((req, res) => {
-    const url = new URL(req.url, 'http://localhost');
+    const address = parseAddress(req.url);
+    if (!address) {
+      res.writeHead(400);
+      res.end('Bad request');
+      return;
+    }
+    const { url, pathname } = address;
     if (url.pathname === '/healthz') {
       res.writeHead(200, { 'Content-Type': 'text/plain' });
       res.end('ok');
@@ -489,7 +504,7 @@ function createApp(options) {
       res.end();
       return;
     }
-    serveStatic(req, res, url.pathname);
+    serveStatic(req, res, pathname);
   });
 
   let timers = [];
