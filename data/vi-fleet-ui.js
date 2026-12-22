@@ -36,15 +36,13 @@
     'Lv': 'Cấp',
     'Wins': 'Thắng',
     'Matches': 'Số trận',
-    '(PIN-protected pilots only)': '(chỉ phi công có PIN)',
-    '(practice matches on this device)': '(trận luyện tập trên máy này)',
+    'No finished matches yet.': 'Chưa có trận nào kết thúc.',
+    'Only pilots with a PIN are ranked.': 'Chỉ phi công có PIN được xếp hạng.',
+    'Practice matches on this device.': 'Các trận luyện tập trên máy này.',
     'Online rooms are off on this site': 'Trang này không có phòng online',
-    'because it runs without the game server. Practice with bots works right now, or open the online server.':
-      'vì nó chạy không có máy chủ game. Bạn có thể luyện tập với bot ngay, hoặc mở máy chủ online.',
-    'Online only': 'Chỉ khi online',
-    'Needs the Fleet Council server': 'Cần máy chủ Fleet Council',
-    'Create online room (server needed)': 'Tạo phòng online (cần máy chủ)',
-    'Play online at fleet-council.onrender.com →': 'Chơi online tại fleet-council.onrender.com →',
+    'because it runs without the game server. The online server sleeps when nobody plays, so its first page can take about a minute.':
+      'vì nó chạy không có máy chủ game. Máy chủ online ngủ khi không có ai chơi, nên trang đầu tiên có thể mất khoảng một phút.',
+    'Play online with other people →': 'Chơi online với người khác →',
     'Enter a pilot name first.': 'Hãy nhập tên phi công trước.',
     'The online server is not running. Try practice mode.': 'Máy chủ online không chạy. Hãy thử chế độ luyện tập.',
     'The PIN must be 4 to 8 digits, or leave it empty to play as a guest.': 'PIN phải gồm 4 đến 8 chữ số, hoặc để trống để chơi với tư cách khách.',
@@ -60,9 +58,6 @@
     'Bots are labelled BOT. Practice results are saved on this device only.': 'Bot được gắn nhãn BOT. Kết quả luyện tập chỉ lưu trên máy này.',
     'Copy invite link': 'Sao chép link mời',
     'Worlds': 'Thế giới',
-    'worldCount': 'Số thế giới',
-    'maxTurns': 'Số lượt',
-    'voteSeconds': 'Thời gian bỏ phiếu',
     'Turns': 'Số lượt',
     'Vote time': 'Thời gian bỏ phiếu',
     'Online': 'Online',
@@ -107,6 +102,7 @@
     'Propose ships': 'Đề xuất đóng tàu',
     'Nothing yet': 'Chưa có gì',
     'Max level': 'Cấp tối đa',
+    'Propose build': 'Đề xuất xây',
     'Not built': 'Chưa xây',
     'Ask your crew to approve this construction': 'Đề nghị đội duyệt công trình này',
     'Propose during the council vote': 'Đề xuất trong lúc Hội đồng bỏ phiếu',
@@ -126,8 +122,8 @@
     'Struck out': 'Đã bị gạch',
     '✓ Your vote': '✓ Phiếu của bạn',
     'Vote': 'Bỏ phiếu',
-    'The vote locks when everyone online has voted and used their station, or when the timer runs out. You can change your vote until then.':
-      'Cuộc bỏ phiếu khóa lại khi mọi người đang online đã bầu và dùng trạm của mình, hoặc khi hết giờ. Bạn có thể đổi phiếu đến lúc đó.',
+    'The vote locks when everyone online has voted, used their station and answered the crew plans, or when the timer runs out. You can change your vote until then.':
+      'Cuộc bỏ phiếu khóa lại khi mọi người đang online đã bầu, dùng trạm của mình và trả lời các kế hoạch của đội, hoặc khi hết giờ. Bạn có thể đổi phiếu đến lúc đó.',
 
     // Crew stations
     'Your station': 'Trạm của bạn',
@@ -291,15 +287,14 @@
     [/^Lv(\d+)$/, m => `Cấp ${m[1]}`],
     [/^Lv (\d+)$/, m => `Cấp ${m[1]}`],
     [/^(.+) · Lv (\d+)$/, m => `${m[1]} · Cấp ${m[2]}`],
-    [/^(\d+) · (\d+)g · (\d+)o$/, m => `${m[1]} · ${m[2]} vàng · ${m[3]} quặng`],
+    [/^(\d+) · (\d+) gold · (\d+) ore$/, m => `${m[1]} · ${m[2]} vàng · ${m[3]} quặng`],
     [/^([+-−]?\d+) (Morale|Economy|Energy|Security|Gold|Ore|Ships|gold|ore|ships)$/, m => `${m[1]} ${LABEL[m[2]] || res(m[2])}`],
     [/^(Morale|Economy|Energy|Security) (\d+)$/, m => `${LABEL[m[1]]} ${m[2]}`],
-    [/^(\d+) world\(s\) have no pilots\.$/, m => `${m[1]} thế giới chưa có phi công.`],
+    [/^(\d+) worlds? without pilots\.$/, m => `${m[1]} thế giới chưa có phi công.`],
     [/^Remove (.+)$/, m => `Bỏ ${m[1]}`],
     [/^(.*) \(offline\)$/, m => `${m[1]} (offline)`],
     [/^Crew votes (\d+)\/(\d+)$/, m => `Đội đã bỏ phiếu ${m[1]}/${m[2]}`],
     [/^Cards \((\d+)\)$/, m => `Thẻ (${m[1]})`],
-    [/^No finished matches yet ?(\(.+\))?\.$/, (m, t) => 'Chưa có trận nào kết thúc' + (m[1] ? ' ' + t(m[1]) : '') + '.'],
     // Buildings
     [/^Other buildings can reach level (\d+)\.$/, m => `Các công trình khác có thể lên cấp ${m[1]}.`],
     [/^Produces (\d+) (gold|ore) per turn into storage\.$/, m => `Mỗi lượt sản xuất ${m[1]} ${res(m[2])} vào kho.`],
@@ -310,7 +305,8 @@
     [/^Harvest \+(\d+) (gold|ore)$/, m => `Thu hoạch +${m[1]} ${res(m[2])}`],
     [/^Proposed Lv(\d+) · crew is voting$/, m => `Đã đề xuất cấp ${m[1]} · đội đang bỏ phiếu`],
     [/^Building Lv(\d+)…$/, m => `Đang xây cấp ${m[1]}…`],
-    [/^Propose (upgrade|build) Lv(\d+) · (\d+)g · (\d+)o$/, m => `Đề xuất ${m[1] === 'upgrade' ? 'nâng lên' : 'xây'} cấp ${m[2]} · ${m[3]} vàng · ${m[4]} quặng`],
+    [/^Propose Lv(\d+)$/, m => `Đề xuất cấp ${m[1]}`],
+    [/^(\d+) gold · (\d+) ore$/, m => `${m[1]} vàng · ${m[2]} quặng`],
     [/^Needs Command Core Lv(\d+)$/, m => `Cần Lõi Chỉ huy cấp ${m[1]}`],
     [/^Needs (\d+) (gold|ore|ships|Energy)\.?$/, m => `Cần ${m[1]} ${res(m[2])}`],
     [/^(.+)\.$/, (m, t) => { const inner = t(m[1]); return inner === m[1] ? m[0] : inner + '.'; }],
@@ -318,14 +314,14 @@
     [/^Order 1 to (\d+) ships$/, m => `Đặt từ 1 đến ${m[1]} tàu`],
     [/^📈 Underdog: \+(\d+)% production, \+(\d+)% defence this turn$/, m => `📈 Yếu thế: lượt này +${m[1]}% sản xuất, +${m[2]}% phòng thủ`],
     [/^🔥 Revenge on (.+): \+(\d+)% attack until turn (\d+)$/, m => `🔥 Phục thù ${m[1]}: +${m[2]}% tấn công đến hết lượt ${m[3]}`],
-    [/^Upkeep: (\d+) gold per turn for (\d+) ships \(1 gold per 2 ships\)\.$/, m => `Chi phí duy trì: ${m[1]} vàng mỗi lượt cho ${m[2]} tàu (1 vàng cho mỗi 2 tàu).`],
+    [/^Upkeep: (\d+) gold per turn for (\d+) ships? \(1 gold per 2 ships\)\.$/, m => `Chi phí duy trì: ${m[1]} vàng mỗi lượt cho ${m[2]} tàu (1 vàng cho mỗi 2 tàu).`],
     // Poll and report
     [/^Council of (.+)$/, m => `Hội đồng ${m[1]}`],
     [/^Tie between (\d+) options: the council took the average of their effects\.$/, m => `Hòa giữa ${m[1]} lựa chọn: Hội đồng lấy trung bình hiệu ứng của chúng.`],
     [/^(.+) \+ (.+)$/, (m, t) => m[0].split(' + ').map(x => t(x)).join(' + ')],
     [/^Turn (\d+) report$/, m => `Báo cáo lượt ${m[1]}`],
     [/^(\d+)\. ([\s\S]+)$/, (m, t) => `${m[1]}. ${t(m[2])}`],
-    [/^Losses: (.+) −(\d+) ship\(s\), (.+) −(\d+) ship\(s\)\.$/, m => `Thiệt hại: ${m[1]} −${m[2]} tàu, ${m[3]} −${m[4]} tàu.`],
+    [/^Losses: (.+) −(\d+) ships?, (.+) −(\d+) ships?\.$/, m => `Thiệt hại: ${m[1]} −${m[2]} tàu, ${m[3]} −${m[4]} tàu.`],
     [/^faced “(.+)” and chose “(.+)”$/, (m, t) => `gặp “${t(m[1])}” và chọn “${t(m[2])}”`],
     [/^Ready for turn (\d+)$/, m => `Sẵn sàng cho lượt ${m[1]}`],
     [/^(Waiting for (.+)|Starting…) · you can still harvest and build now\.$/, m => (m[2] ? `Đang chờ ${m[2]}` : 'Đang bắt đầu…') + ' · bạn vẫn có thể thu hoạch và xây dựng lúc này.'],
@@ -370,7 +366,7 @@
     // Toasts
     [/^\+(\d+) (gold|ore) · \+(\d+) EXP( · Found a card: (.+)!)?$/, (m, t) => `+${m[1]} ${res(m[2])} · +${m[3]} EXP` + (m[5] ? ` · Tìm được thẻ: ${t(m[5])}!` : '')],
     [/^Proposed (.+) Lv(\d+)\. Your crew votes until the vote ends\.$/, (m, t) => `Đã đề xuất ${t(m[1])} cấp ${m[2]}. Đội bỏ phiếu cho đến khi hết giờ.`],
-    [/^Proposed ordering (\d+) ship\(s\)\. Your crew votes until the vote ends\.$/, m => `Đã đề xuất đóng ${ships(m[1])}. Đội bỏ phiếu cho đến khi hết giờ.`],
+    [/^Proposed ordering (\d+) ships?\. Your crew votes until the vote ends\.$/, m => `Đã đề xuất đóng ${ships(m[1])}. Đội bỏ phiếu cho đến khi hết giờ.`],
     [/^Proposed sending (\d+) (gold|ore) to (.+)\. Your crew votes until the vote ends\.$/, m => `Đã đề xuất gửi ${m[1]} ${res(m[2])} cho ${m[3]}. Đội bỏ phiếu cho đến khi hết giờ.`],
     [/^(.+) played\.$/, (m, t) => `Đã dùng ${t(m[1])}.`],
     // Log and report notes from the rules
@@ -441,9 +437,9 @@
       'Paid from the shared treasury.': 'Trả từ ngân khố chung.'
     };
     if (fixed[text]) return fixed[text];
-    let m = /^Costs (\d+)g · (\d+)o from the shared treasury\. Ships cost 1 gold each per turn in upkeep\.$/.exec(text);
-    if (m) return `Tốn ${m[1]} vàng · ${m[2]} quặng từ ngân khố chung. Mỗi tàu tốn 1 vàng mỗi lượt để duy trì.`;
-    m = /^Costs (\d+)g · (\d+)o from the shared treasury\.$/.exec(text);
+    let m = /^Costs (\d+) gold · (\d+) ore from the shared treasury\. Upkeep is 1 gold per 2 ships each turn\.$/.exec(text);
+    if (m) return `Tốn ${m[1]} vàng · ${m[2]} quặng từ ngân khố chung. Chi phí duy trì mỗi lượt: 1 vàng cho mỗi 2 tàu.`;
+    m = /^Costs (\d+) gold · (\d+) ore from the shared treasury\.$/.exec(text);
     if (m) return `Tốn ${m[1]} vàng · ${m[2]} quặng từ ngân khố chung.`;
     m = /^Each world gets (\d+) gold and (\d+) ore a turn for (\d+) turns, and neither can raid the other\.( They answer next turn\.)?$/.exec(text);
     if (m) return treatyTerms(m) + (m[4] ? ' Lượt sau họ trả lời.' : '');

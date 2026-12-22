@@ -1,5 +1,6 @@
 // First-game tips for both modes: short hints shown once, at the moment they matter, one at a time.
 // The page calls TheOvalTips.show(id); a tip already seen (or all tips, once turned off) is skipped.
+// A tip goes into the page's [data-tips] element when there is one, else to the end of the page.
 // What was seen is remembered in this browser (oval.tips); [data-tips-reset] turns the tips back on.
 // Tip texts are English; app/i18n.js shows them in Vietnamese like the rest of the page.
 (function (root) {
@@ -43,7 +44,7 @@
         background: rgba(8, 14, 24, 0.96); border: 1px solid var(--accent, var(--gold, #7cf4ff));
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); color: var(--text, #e6eefb);
         font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
-      .tip-panel .tip-label { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+      .tip-panel .tip-label { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
         color: var(--accent, var(--gold, #7cf4ff)); margin-bottom: 4px; }
       .tip-panel .tip-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
       .tip-panel button { min-height: 32px; padding: 4px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px;
@@ -65,17 +66,20 @@
     panel.querySelectorAll('.tip-label, button').forEach(el => { el.textContent = tr(el.textContent); });
     panel.querySelector('.tip-ok').onclick = () => close(panel, false);
     panel.querySelector('.tip-off').onclick = () => close(panel, true);
-    doc.body.appendChild(panel);
+    (doc.querySelector('[data-tips]') || doc.body).appendChild(panel);
     makeRoom(doc, panel);
   }
 
   // While a tip is open the page keeps room below its content, and scrolling stops above the tip,
   // so the page's buttons can always be reached. A main button (.btn.primary) already under the tip moves up.
+  // Where the tip is a strip under the top bar (web/world.css), scrolling stops below it instead.
   function makeRoom(doc, panel) {
-    const space = panel ? panel.offsetHeight + 24 + 'px' : '';
+    const strip = panel && root.getComputedStyle(panel).position !== 'fixed';
+    const space = panel && !strip ? panel.offsetHeight + 24 + 'px' : '';
     doc.body.style.paddingBottom = space;
     doc.documentElement.style.scrollPaddingBottom = space;
-    if (!panel) return;
+    doc.documentElement.style.scrollPaddingTop = strip ? panel.offsetHeight + 72 + 'px' : '';
+    if (!panel || strip) return;
     const tip = panel.getBoundingClientRect();
     const covered = [...doc.querySelectorAll('.btn.primary')].find(button => {
       const box = button.getBoundingClientRect();
@@ -105,6 +109,13 @@
     else render(id);
   }
 
+  // Another screen has opened: the tip on screen is about the last one, and so are those behind it.
+  function clear() {
+    queue.length = 0;
+    const panel = root.document.querySelector('.tip-panel');
+    if (panel) close(panel, false);
+  }
+
   function reset() {
     save({ seen: [], off: false });
   }
@@ -117,9 +128,12 @@
       reset();
       button.textContent = tr('Tips are on again');
     });
+    root.document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && showing) close(root.document.querySelector('.tip-panel'), false);
+    });
   }
 
-  const api = { show, reset, TIPS };
+  const api = { show, clear, reset, TIPS };
   root.TheOvalTips = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : this));

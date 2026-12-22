@@ -60,8 +60,8 @@
     ': the text, which mode it is about and the day it was sent. Only the newest 200 are kept.':
       ': nội dung, chế độ được góp ý và ngày gửi. Chỉ giữ 200 góp ý mới nhất.',
     'On your device only': 'Chỉ trên máy của bạn',
-    ': your browser remembers your language, which first-game tips you have seen, your solo run in progress, the solo endings you have reached, your last pilot name and title, and your offline practice ranking, and, while the tab is open, the room you are in so you can rejoin it.':
-      ': trình duyệt nhớ ngôn ngữ bạn chọn, những gợi ý ván đầu bạn đã xem, ván chơi đơn đang dở, các kết thúc chơi đơn bạn đã đạt, tên phi công và danh hiệu gần nhất, và bảng xếp hạng luyện tập offline; khi tab còn mở, trình duyệt nhớ phòng bạn đang ở để vào lại được.',
+    ': your browser remembers your language, which first-game tips you have seen, your solo run in progress, the solo endings you have reached, your last pilot name and title, and your offline practice ranking, and, while the tab is open, the room or practice match you are in so you can go back to it.':
+      ': trình duyệt nhớ ngôn ngữ bạn chọn, những gợi ý ván đầu bạn đã xem, ván chơi đơn đang dở, các kết thúc chơi đơn bạn đã đạt, tên phi công và danh hiệu gần nhất, và bảng xếp hạng luyện tập offline; khi tab còn mở, trình duyệt nhớ phòng hoặc trận luyện tập bạn đang chơi để vào lại được.',
 
     // First-game tips (app/tips.js)
     'First game tip': 'Gợi ý ván đầu',

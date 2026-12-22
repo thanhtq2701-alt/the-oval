@@ -41,36 +41,69 @@ function firstSnapshot(base, code, token) {
 }
 
 // The real Fleet Council page script in a stand-in page, talking to a real server. The tab already holds a seat,
-// or none (null) on a first visit; hostname is where the page was opened.
+// or none (null) on a first visit; hostname is where the page was opened, session what the tab kept from before a reload.
 // Its event streams and timers are run by hand, so a test can end a stream the way a browser does.
-function openPage(base, seat, query, hostname) {
+function openPage(base, seat, query, hostname, session) {
   const elements = {};
+  const document = {
+    getElementById: id => elements[id] || (elements[id] = element(id)),
+    querySelector: () => null
+  };
+  // An element keeps its HTML and knows the buttons written in it. As in a browser, new HTML throws the old buttons away.
+  function element(id) {
+    let html = '';
+    let buttons = [];
+    const el = {
+      classList: { toggle() {} },
+      addEventListener(type, run) { this[type] = run; },
+      contains: node => node === el || (id === 'view' ? !!node : buttons.includes(node)),
+      querySelectorAll: selector => (selector === 'button' ? buttons : []),
+      focus() { document.activeElement = el; },
+      getBoundingClientRect: () => ({ top: 0 }),
+      get innerHTML() { return html; },
+      set innerHTML(value) {
+        if (el !== document.activeElement && el.contains(document.activeElement)) document.activeElement = null;
+        html = value;
+        buttons = [...value.matchAll(/<button([^>]*)>/g)].map(([, text]) => ({
+          disabled: / disabled(?= |$)/.test(text),
+          dataset: Object.fromEntries([...text.matchAll(/ data-([a-z]+)="([^"]*)"/g)].map(([, key, data]) => [key, data])),
+          focus() { document.activeElement = this; }
+        }));
+      }
+    };
+    return el;
+  }
   const storage = values => ({
     getItem: key => (key in values ? values[key] : null),
     setItem(key, value) { values[key] = value; },
     removeItem(key) { delete values[key]; }
   });
-  const page = { streams: [], timers: [], requests: [], fetched: [], serverDown: false };
-  page.session = seat ? { 'fc.session': JSON.stringify({ code: seat.code, token: seat.token }) } : {};
+  const page = { elements, streams: [], timers: [], requests: [], fetched: [], serverDown: false };
+  page.session = session || (seat ? { 'fc.session': JSON.stringify({ code: seat.code, token: seat.token }) } : {});
   page.html = id => (elements[id || 'view'] || {}).innerHTML || '';
+  page.show = snapshot => page.streams[page.streams.length - 1].onmessage({ data: JSON.stringify(snapshot) });
+  page.focus = (id, act) => elements[id].querySelectorAll('button').find(button => button.dataset.act === act && !button.disabled).focus();
+  page.focused = () => document.activeElement;
   page.endStream = () => {
     const stream = page.streams[page.streams.length - 1];
     stream.readyState = 2;
     stream.onerror();
   };
   page.runTimers = () => page.timers.splice(0).forEach(run => run());
-  page.press = act => elements.view.click({ target: { closest: selector => (selector === '[data-act]' ? { dataset: { act } } : null) } });
+  page.press = (act, kind) => elements.view.click({
+    target: { closest: selector => (selector === `[data-${kind || 'act'}]` ? { dataset: { [kind || 'act']: act } } : null) }
+  });
   const context = {
     FleetCouncilContent: content,
     FleetCouncilCore: core,
     FleetCouncilRoom: { Room },
     FleetCouncilArt: require('../app/world-art.js'),
     URLSearchParams,
-    document: {
-      getElementById: id => elements[id] || (elements[id] = { addEventListener(type, run) { this[type] = run; } }),
-      querySelector: () => null
-    },
-    location: { hostname, search: seat ? '?room=' + seat.code + (query || '') : '' },
+    TheOvalI18n: { lang: /lang=(en|vi)|$/.exec(query || '')[1] || 'vi', t: text => text },
+    addEventListener(type, run) { page[type] = run; },
+    scrollTo() {},
+    document,
+    location: { hostname, origin: base, pathname: '/world.html', search: seat ? '?room=' + seat.code + (query || '') : '' },
     history: {
       replaceState(state, title, address) {
         page.address = address;
@@ -95,9 +128,11 @@ function openPage(base, seat, query, hostname) {
     },
     setTimeout(run) { page.timers.push(run); },
     clearTimeout() {},
-    setInterval() {}
+    setInterval() {},
+    clearInterval() {}
   };
   context.window = context;
+  document.getElementById('name').value = 'Ada';
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../app/world-client.js'), 'utf8'), context);
   return page;
 }
@@ -1255,12 +1290,98 @@ test('GitHub Pages has no game server: the home screen offers practice at once a
     const copy = openPage(base, null, '', 'example.github.io');
     assert.deepEqual(copy.fetched, []);
     assert.ok(copy.html('server-note').includes('Online rooms are off on this site'));
-    assert.ok(copy.html('hall').includes('(practice matches on this device)'));
+    assert.ok(copy.html('server-note').includes('about a minute')); // the server the page links to may be asleep
+    assert.ok(copy.html('hall').includes('Practice matches on this device.'));
 
     const own = openPage(base, null, '', 'fleet-council.onrender.com');
     assert.deepEqual(own.fetched, ['/api/leaderboard']);
-    await until('the ranking is there', () => own.html('hall').includes('(PIN-protected pilots only)'));
+    await until('the ranking is there', () => own.html('hall').includes('Only pilots with a PIN are ranked.'));
     assert.equal(own.html('server-note'), '');
+  } finally {
+    await app.stop();
+  }
+});
+
+test('playing by keyboard, the focus stays on the same button when the page is drawn again', async function () {
+  const { app, base, post } = await startApp(tempStorage());
+  try {
+    const seat = await post('/api/create', { name: 'Ada' });
+    const room = app.rooms.get(seat.code);
+    const ada = room.playerByToken(seat.token);
+    const page = openPage(base, seat);
+    await until('the page takes its seat', () => page.streams.length === 1);
+    const show = (type, payload) => {
+      if (type) assert.ok(room.command(ada.id, type, payload, Date.now()).ok, type);
+      page.show(room.snapshot(ada.id, Date.now()));
+    };
+    show('fillBots');
+    page.focus('lobby-foot', 'start');
+    show('start');
+    assert.equal(page.focused().contains, page.elements.view.contains); // a new screen: the keyboard goes on from its start
+
+    page.focus('g-council', 'vote');
+    const before = page.focused();
+    show('vote', { option: Number(before.dataset.option) });
+    assert.notEqual(page.focused(), before);
+    assert.deepEqual(page.focused().dataset, before.dataset);
+
+    page.focus('g-council', 'station');
+    show('station', { choice: 'auto' });
+    assert.equal(page.focused(), page.elements['g-council']); // the station's buttons are gone
+
+    room.match.worlds[ada.worldId].buildings.mine.storage = 5;
+    show();
+    page.focus('g-base', 'harvest');
+    show('harvest', { buildingId: 'mine' });
+    assert.equal(page.focused(), page.elements['g-base']); // the button is still there, but switched off
+  } finally {
+    await app.stop();
+  }
+});
+
+test('a practice match goes on after a reload or a change of language, until the pilot leaves it', async function () {
+  const page = openPage('', null, '', 'example.github.io');
+  page.press('practice', 'home');
+  await until('the lobby is there', () => page.html('lobby-head').includes('PRACTICE'));
+  page.press('start');
+  await until('the vote is open', () => page.html('g-council').includes('data-act="vote"'));
+  page.pagehide();
+
+  const again = openPage('', null, '', 'example.github.io', page.session);
+  const vote = p => p.html('g-council').split('class="sit-body"')[1]; // the picture above it gets new ids each time
+  await until('the same vote is open', () => vote(again) === vote(page));
+  again.press('leave');
+  again.pagehide();
+  assert.deepEqual(again.session, {});
+
+  const broken = openPage('', null, '', 'example.github.io', { 'fc.session': '{"practice":{"players":[]}}' });
+  await until('a match it cannot read leads home', () => broken.html().includes('home-form'));
+  broken.pagehide();
+  assert.deepEqual(broken.session, {});
+});
+
+test('the lobby names its settings and its invite link keeps the language; a ship order states the real upkeep', async function () {
+  const { app, base, post } = await startApp(tempStorage());
+  try {
+    const seat = await post('/api/create', { name: 'Ada' });
+    const room = app.rooms.get(seat.code);
+    const ada = room.playerByToken(seat.token);
+    const page = openPage(base, seat, '&lang=en');
+    await until('the page takes its seat', () => page.streams.length === 1);
+    page.show(room.snapshot(ada.id, Date.now()));
+    const head = page.html('lobby-head');
+    assert.ok(head.includes(`${base}/world.html?room=${seat.code}&amp;lang=en"`), head);
+    assert.deepEqual([...head.matchAll(/role="group" aria-label="([^"]*)"/g)].map(m => m[1]), ['Worlds', 'Turns', 'Vote time']);
+    assert.equal(head.split('aria-pressed="true"').length - 1, 3);
+
+    ['fillBots', 'start'].forEach(type => assert.ok(room.command(ada.id, type, {}, Date.now()).ok, type));
+    const world = room.match.worlds[ada.worldId];
+    world.buildings.shipyard.level = 1;
+    assert.ok(room.command(ada.id, 'proposeShips', { count: 2 }, Date.now()).ok);
+    page.show(room.snapshot(ada.id, Date.now()));
+    assert.equal(core.shipUpkeep({ ships: 6 }), 3);
+    assert.ok(page.html('g-side').includes('1 gold per 2 ships'));
+    assert.ok(page.html('g-base').includes('1 gold per 2 ships'));
   } finally {
     await app.stop();
   }
