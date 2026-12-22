@@ -19,7 +19,7 @@
   const list = (text, t) => text.split(', ').map(x => t(x)).join(', ');
 
   I.add(Object.assign({}, BAR, TOPIC, {
-    'The Oval - V1.5': 'The Oval - V1.5',
+    'The Oval · Space governance game': 'The Oval · Game điều hành trạm vũ trụ',
     // Title screen
     'Every decision has a cost.': 'Quyết định nào cũng có cái giá của nó.',
     '🔗 CONNECT SUI WALLET · DEMO': '🔗 KẾT NỐI VÍ SUI · DEMO',
@@ -179,6 +179,8 @@
     [/^Unknown code: (.*)$/, m => `Mã không hợp lệ: ${m[1]}`],
     [/^([A-Z ]+) · (.+)$/, (m, t) => `${t(m[1])} · ${t(m[2])}`],
     [/^Endings reached: (\d+) \/ (\d+)$/, m => `Kết thúc đã đạt: ${m[1]} / ${m[2]}`],
+    [/^I ruled The Oval for (\d+) turns and got the ending “(.+)” \(Approval (\d+), Economy (\d+)\)\. Which ending would you get\? #TheOval$/,
+      (m, t) => `Mình đã chỉ huy The Oval ${m[1]} lượt và nhận kết thúc “${t(m[2])}” (Ủng hộ ${m[3]}, Kinh tế ${m[4]}). Bạn sẽ nhận kết thúc nào? #TheOval`],
     [/^Story Arcs \((\d+)\)$/, m => `Tuyến truyện (${m[1]})`],
     [/^Classified Decision Files \((\d+)\)$/, m => `Hồ sơ quyết định mật (${m[1]})`],
     [/^(\d+) files$/, m => `${m[1]} hồ sơ`],
