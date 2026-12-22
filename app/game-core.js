@@ -185,7 +185,7 @@
 
     // Party revolt: four turns with almost no party support and the party removes you.
     if (state.lowLoyaltyTurns >= 1 && state.lowLoyaltyTurns <= 3) {
-      notices.push(`⚠ Party revolt brewing: raise Party Loyalty above 10 within ${4 - state.lowLoyaltyTurns} turn(s) or your party will remove you.`);
+      notices.push(`⚠ Party revolt brewing: raise Party Loyalty above 10 within ${4 - state.lowLoyaltyTurns} turn${state.lowLoyaltyTurns === 3 ? '' : 's'} or your party will remove you.`);
     }
     if (state.lowLoyaltyTurns >= 4) {
       state.impeached = true;

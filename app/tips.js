@@ -72,14 +72,14 @@
 
   // While a tip is open the page keeps room below its content, and scrolling stops above the tip,
   // so the page's buttons can always be reached. A main button (.btn.primary) already under the tip moves up.
-  // Where the tip is a strip under the top bar (web/world.css), scrolling stops below it instead.
+  // Where the tip is a strip above the content (web/world.css, web/styles.css), scrolling stops below it instead.
   function makeRoom(doc, panel) {
-    const strip = panel && root.getComputedStyle(panel).position !== 'fixed';
-    const space = panel && !strip ? panel.offsetHeight + 24 + 'px' : '';
+    const place = panel && root.getComputedStyle(panel).position;
+    const space = place === 'fixed' ? panel.offsetHeight + 24 + 'px' : '';
     doc.body.style.paddingBottom = space;
     doc.documentElement.style.scrollPaddingBottom = space;
-    doc.documentElement.style.scrollPaddingTop = strip ? panel.offsetHeight + 72 + 'px' : '';
-    if (!panel || strip) return;
+    doc.documentElement.style.scrollPaddingTop = place === 'static' ? panel.offsetHeight + 72 + 'px' : '';
+    if (place !== 'fixed') return;
     const tip = panel.getBoundingClientRect();
     const covered = [...doc.querySelectorAll('.btn.primary')].find(button => {
       const box = button.getBoundingClientRect();
@@ -129,7 +129,8 @@
       button.textContent = tr('Tips are on again');
     });
     root.document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && showing) close(root.document.querySelector('.tip-panel'), false);
+      if (event.key !== 'Escape' || root.document.querySelector('dialog[open]')) return; // that Escape is for the dialog
+      if (showing) close(root.document.querySelector('.tip-panel'), false);
     });
   }
 

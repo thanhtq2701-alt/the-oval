@@ -7,11 +7,11 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     // SETTINGS & CHEAT ENGINE
     // ═══════════════════════════════════════════════════════════
     function openSettings() {
-      document.getElementById('settings-modal-overlay').classList.add('active');
+      document.getElementById('settings').showModal();
     }
 
     function closeSettings() {
-      document.getElementById('settings-modal-overlay').classList.remove('active');
+      document.getElementById('settings').close();
     }
 
     function changeTrack(val) {
@@ -28,6 +28,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
         btn.textContent = 'Enable Console';
         gs.cheatMode = false;
       } else {
+        closeSettings(); // nothing behind an open dialog can be used
         console.style.display = 'flex';
         btn.textContent = 'Disable Console';
         gs.cheatMode = true;
@@ -77,13 +78,13 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
         publicApproval: 'Approval',
         internationalTension: 'Tension',
         economicState: 'Economy',
-        stateAuthority: 'Authority',
+        stateAuthority: 'Control',
         partyLoyalty: 'Loyalty'
       };
 
       varsWrap.innerHTML = Object.entries(barKeys).map(([key, label]) => `
         <div class="cheat-stat-row">
-          <span>${label}: <span class="cheat-val">${gs.bars[key]}</span></span>
+          <span>${label}: <span class="cheat-val">${Math.round(gs.bars[key])}</span></span>
           <div class="cheat-btn-group">
             <button type="button" class="cheat-btn" aria-label="Lower ${label} by 5" onclick="cheatModifyStat('${key}', -5)">-</button>
             <button type="button" class="cheat-btn" aria-label="Raise ${label} by 5" onclick="cheatModifyStat('${key}', 5)">+</button>
@@ -93,10 +94,10 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
 
       // Hidden Stats
       hiddenWrap.innerHTML = `
-        <div>EMP: <span class="cheat-val">${gs.empathy}</span></div>
-        <div>INT: <span class="cheat-val">${gs.integrity}</span></div>
-        <div>COU: <span class="cheat-val">${gs.courage}</span></div>
-        <div>IDEO: <span class="cheat-val">${gs.ideologyScore}</span></div>
+        <div>EMP: <span class="cheat-val">${Math.round(gs.empathy)}</span></div>
+        <div>INT: <span class="cheat-val">${Math.round(gs.integrity)}</span></div>
+        <div>COU: <span class="cheat-val">${Math.round(gs.courage)}</span></div>
+        <div>IDEO: <span class="cheat-val">${Math.round(gs.ideologyScore)}</span></div>
       `;
     }
 
@@ -138,11 +139,11 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
 
     const BAR_KEYS = { approval: 'publicApproval', tension: 'internationalTension', eco: 'economicState', unrest: 'stateAuthority', party: 'partyLoyalty' };
 
-    // A bar's value and whether it is in its danger zone.
+    // A bar's value and whether it is in its danger zone. The Convergence Route leaves halves: they are shown rounded.
     function readBar(k) {
       const value = clamp(k === 'energy' ? gs.energy : gs.bars[BAR_KEYS[k]], 0, 100);
       const danger = (k === 'tension' || k === 'unrest') ? value > 80 : value < (k === 'party' ? 20 : 25);
-      return { value, danger };
+      return { value: Math.round(value), danger };
     }
 
     function updateHUD(animate) {
@@ -188,7 +189,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
         let isGood;
         if (k === 'unrest') isGood = authority >= 70 ? delta < 0 : delta > 0;
         else isGood = k === 'tension' ? delta < 0 : delta > 0;
-        return { key: k, label: BAR_LABELS[k], change: (delta > 0 ? '+' : '') + delta, isGood };
+        return { key: k, label: BAR_LABELS[k], change: (delta > 0 ? '+' : '-') + Math.round(Math.abs(delta)), isGood };
       });
     }
 
@@ -228,7 +229,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
 
     // locked: options the Party has closed this turn.
     function renderCard(card, topic, locked = []) {
-      updateDirectivesHUD();
+      updateDirectivesHUD(topic);
       showSituation(topic, topic.toUpperCase().replace('CIVILRIGHTS', 'CIVIL RIGHTS'), card.title, card.body);
       renderChoiceCards(card.choices, topic, card.title, false);
       const options = document.querySelectorAll('.choice-card');
@@ -246,6 +247,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
 
     function renderArcAct(arc, actIdx) {
       if (arc.id === 'convergence_route') document.getElementById('hud').style.display = 'none';
+      updateDirectivesHUD();
       const act = TheOvalCore.resolveAct(arc.acts[actIdx], gs);
       showSituation(arc.id, act.tag, act.title, act.body);
       renderChoiceCards(act.choices, 'arc', act.title, true);
@@ -361,11 +363,10 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       const next = pendingAdvance;
       awaitingContinue = false;
       pendingAdvance = null;
-      document.getElementById('notif').innerHTML = ''; // messages belong to the turn that raised them
+      document.getElementById('notices').innerHTML = ''; // they belong to the turn that raised them
       window.scrollTo(0, 0);
       advanceRun(next);
-      // Keyboard players carry on from the new situation.
-      document.getElementById('card-title').focus({ preventScroll: true });
+      focusSituation();
     }
 
     function advanceRun(next) {
@@ -398,7 +399,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     // Between turns the rules (TheOvalCore.nextTurn) move the run on; this shows the next card or the end.
     function advanceTurn() {
       const step = TheOvalCore.nextTurn(gs);
-      step.notices.forEach(showNotif);
+      step.notices.forEach(showNotice);
       if (step.notices.some(n => n.startsWith('⚠'))) tip('solo-crisis');
       if (step.end) {
         updateHUD(false);
@@ -431,15 +432,17 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       showNotif('⚡ Arc triggered: ' + name);
     }
 
-    function updateDirectivesHUD() {
+    // What very high or low bars do to this card (the rules: drawCard and checkFailSafes in app/game-core.js).
+    // They change neither gifts nor the acts of a story arc (no topic).
+    function updateDirectivesHUD(topic) {
       const hud = document.getElementById('active-directives');
-      if (!gs.bars) return;
+      const drawn = topic && topic !== 'gift';
 
       let lines = [];
-      if (gs.bars.publicApproval >= 80) lines.push(`<div class="directive-line directive-good"><span class="directive-icon">✦</span> App >80%: Economy boosts +3, but Approval decays faster.</div>`);
-      if (gs.bars.stateAuthority >= 80) lines.push(`<div class="directive-line directive-bad"><span class="directive-icon">✦</span> Auth >80%: Heavy hand magnifies Approval penalties.</div>`);
-      if (gs.bars.partyLoyalty >= 80) lines.push(`<div class="directive-line directive-good"><span class="directive-icon">✦</span> Party >80%: Scandal mgmt easier, but costs steep capital.</div>`);
-      if (gs.bars.stateAuthority < 30) lines.push(`<div class="directive-line directive-bad"><span class="directive-icon">✦</span> Auth <30: Bleeding 1 Party Loyalty/turn.</div>`);
+      if (drawn && gs.bars.publicApproval >= 80) lines.push(`<div class="directive-line directive-good"><span class="directive-icon">✦</span> Public Approval is at 80 or more: this turn the Economy does better, but Approval rises only half as much.</div>`);
+      if (drawn && gs.bars.stateAuthority >= 80) lines.push(`<div class="directive-line directive-bad"><span class="directive-icon">✦</span> State Control is at 80 or more: this turn Approval falls further and rises less.</div>`);
+      if (topic === 'scandal' && gs.bars.partyLoyalty >= 80) lines.push(`<div class="directive-line directive-good"><span class="directive-icon">✦</span> Party Loyalty is at 80 or more: in this scandal the other bars fall less, but Party Loyalty falls further.</div>`);
+      if (topic && gs.bars.stateAuthority < 30) lines.push(`<div class="directive-line directive-bad"><span class="directive-icon">✦</span> State Control is below 30: Party Loyalty drops by 1 every turn.</div>`);
 
       if (lines.length > 0) {
         hud.innerHTML = lines.join('');
@@ -454,13 +457,13 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       // Low Party Loyalty can lock two options.
       const locked = TheOvalCore.partyLock(gs, card.choices.length);
       renderCard(card, topic, locked);
-      if (locked.length) showNotif('⚠ Warning: Low Party Loyalty restricted your options.');
+      if (locked.length) showNotice('⚠ Warning: Low Party Loyalty restricted your options.');
     }
 
     // ═══════════════════════════════════════════════════════════
     // END SCREEN
     // ═══════════════════════════════════════════════════════════
-    const BAR_NAMES = { approval: 'Approval', tension: 'Tension', eco: 'Economic', unrest: 'Control', party: 'Loyalty', energy: 'Energy' };
+    const BAR_NAMES = { approval: 'Approval', tension: 'Tension', eco: 'Economy', unrest: 'Control', party: 'Loyalty', energy: 'Energy' };
 
     // Said on the end screen when the term was cut short (The Lazarus Protocol tells its own story).
     const END_REASONS = {
@@ -477,7 +480,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
 
     function showEndScreen(choiceOverride) {
       clearRun();
-      document.getElementById('notif').innerHTML = ''; // the page itself says why the run ended
+      closeTip();
       document.getElementById('app').style.display = 'none';
       window.scrollTo(0, 0);
       const ending = TheOvalCore.resolveEnding(gs, choiceOverride);
@@ -587,10 +590,11 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     const ARC_TRIGGERS = {
       convergence_route: 'From turn 6: Interstellar Tension above 80% for 3 turns (or 98%)',
       the_scandal: 'Party Loyalty &lt; 30%',
-      revolution: 'State Authority below 30% for 3 turns (or below 25%) while Approval is under 55%, or after turn 10, Approval below 10% for 3 turns',
+      revolution: 'State Control below 30% for 3 turns (or below 25%) while Approval is under 55%, or after turn 10, Approval below 10% for 3 turns',
       legacy: 'The last turn of the run (20, 30 or 40)'
     };
     let archivesFrom = 'app'; // the screen to go back to
+    let archivesButton = null; // and the button that opened them
 
     // Everything starts closed, so nothing is given away until the player opens it.
     function showGallery() {
@@ -598,6 +602,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       if (gallery.style.display === 'block') return;
       const end = document.getElementById('end-screen');
       archivesFrom = end.style.display === 'block' ? 'end-screen' : 'app';
+      archivesButton = document.activeElement;
       document.getElementById(archivesFrom).style.display = 'none';
 
       const reached = reachedEndings();
@@ -647,6 +652,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       document.getElementById('gallery').style.display = 'none';
       document.getElementById(archivesFrom).style.display = 'block';
       window.scrollTo(0, 0);
+      archivesButton.focus({ preventScroll: true });
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -662,34 +668,60 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     // ═══════════════════════════════════════════════════════════
     // NOTIFICATION
     // ═══════════════════════════════════════════════════════════
-    // Messages stack, so a crisis warning is never hidden by the next message.
-    function showNotif(msg) {
-      const warning = msg.startsWith('⚠');
+    function addNote(boxId, msg) {
       const note = document.createElement('div');
-      note.className = 'notif' + (warning ? ' warn' : '');
+      note.className = 'notif' + (msg.startsWith('⚠') ? ' warn' : '');
       note.textContent = msg;
-      document.getElementById('notif').appendChild(note);
-      setTimeout(() => note.remove(), warning ? 6000 : 3500);
+      document.getElementById(boxId).appendChild(note);
+      return note;
+    }
+
+    // What the rules say about this turn stands above its situation until the next one.
+    function showNotice(msg) {
+      addNote('notices', msg);
+    }
+
+    // Everything else floats at the top of the page for a moment.
+    function showNotif(msg) {
+      const note = addNote('notif', msg);
+      setTimeout(() => note.remove(), 3500);
     }
 
     // ═══════════════════════════════════════════════════════════
     // CHEAT CODE
     // ═══════════════════════════════════════════════════════════
-    document.addEventListener('keydown', e => {
-      if (e.key.toLowerCase() === 'f' && e.target !== document.getElementById('cheat-input')) {
-        const inp = document.getElementById('cheat-input');
+    let cheatFrom = null; // where the keyboard was when the box opened
+
+    // F opens the box, but not with Ctrl, Alt or Cmd (Ctrl+F is the browser's search) or behind the settings.
+    function onKey(e) {
+      const inp = document.getElementById('cheat-input');
+      const plainF = (e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey;
+      if (plainF && e.target !== inp && !document.getElementById('settings').open) {
+        cheatFrom = document.activeElement;
         inp.classList.add('show'); inp.focus(); e.preventDefault();
       }
-      if (e.key === 'Escape') document.getElementById('cheat-input').classList.remove('show');
-    });
+      if (e.key === 'Escape') closeCheatInput();
+    }
+    document.addEventListener('keydown', onKey);
+
+    function closeCheatInput() {
+      const inp = document.getElementById('cheat-input');
+      if (!inp.classList.contains('show')) return;
+      inp.classList.remove('show');
+      cheatFrom.focus({ preventScroll: true });
+    }
 
     function handleCheat(e) {
       if (e.key === 'Enter') {
         const v = e.target.value.trim().toUpperCase();
         e.target.value = '';
-        e.target.classList.remove('show');
-        if (v === 'FULLUNLOCK') { showGallery(); showNotif('🔓 Gallery Unlocked'); }
-        else showNotif('Unknown code: ' + v);
+        closeCheatInput();
+        if (v === 'FULLUNLOCK') {
+          gs.fullUnlock = true;
+          showGallery();
+          document.querySelectorAll('#gallery details').forEach(file => { file.open = true; }); // the Archives may be open already
+          showNotif('🔓 Gallery Unlocked');
+        } else showNotif('Unknown code: ' + v);
       }
     }
 
@@ -710,6 +742,16 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       if (window.TheOvalTips) window.TheOvalTips.show(id);
     }
 
+    // A tip is about the run on screen: it goes when the run does.
+    function closeTip() {
+      if (window.TheOvalTips) window.TheOvalTips.clear();
+    }
+
+    // Keyboard players carry on from the new situation.
+    function focusSituation() {
+      document.getElementById('card-title').focus({ preventScroll: true });
+    }
+
     // turns: 20, 30 or 40 (the default, the full story).
     function startGame(mode, turns) {
       if (mode !== 'normal') return;
@@ -718,6 +760,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       sendStat({ event: 'oval_start', turns: gs.maxTurns });
       openGameScreen();
       renderNextCard();
+      focusSituation();
       tip('solo-bars');
       tip('solo-card');
     }
@@ -726,6 +769,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       document.getElementById('title-screen').style.display = 'none';
       document.getElementById('game-screen').style.display = 'block';
       document.getElementById('hud').style.display = '';
+      document.getElementById('notices').innerHTML = '';
       window.scrollTo(0, 0);
       updateHUD(false);
     }
@@ -738,7 +782,9 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       document.getElementById('app').style.display = 'block';
       document.getElementById('title-screen').style.display = 'flex';
       window.scrollTo(0, 0);
+      closeTip();
       refreshTitle();
+      document.getElementById('game-title').focus({ preventScroll: true });
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -784,6 +830,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       if (pending) advanceRun(pending);
       else if (gs.activeArc) renderArcAct(gs.activeArc, gs.activeArcActIndex);
       else renderCard(card, topic, locked);
+      focusSituation();
     }
 
     // ═══════════════════════════════════════════════════════════
