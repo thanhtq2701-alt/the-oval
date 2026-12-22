@@ -41,6 +41,7 @@
     'What happened, and what did you expect?': 'Chuyện gì đã xảy ra, và bạn mong điều gì?',
     "Feedback is anonymous. Please don't write your real name, phone number, email or other personal details.": 'Góp ý là ẩn danh. Đừng ghi tên thật, số điện thoại, email hay thông tin cá nhân khác.',
     'Send feedback': 'Gửi góp ý',
+    'Open the online feedback page →': 'Mở trang góp ý online →',
     'Thank you! Your message was sent.': 'Cảm ơn bạn! Góp ý đã được gửi.',
     'Write a message first.': 'Hãy viết nội dung trước đã.',
     'Thanks! Please wait a moment before sending another message.': 'Cảm ơn bạn! Chờ một chút rồi hãy gửi góp ý tiếp nhé.',
@@ -96,6 +97,8 @@
       'Một thế giới khác mời bạn ký hiệp ước thương mại. Hãy bỏ phiếu ở ô Hiệp ước thương mại: mỗi lượt cả hai bên đều nhận thêm vàng và quặng, và không bên nào được đột kích bên kia.',
     'Not stored: email, phone number, real name, IP address or location. There are no cookies and no third-party analytics. The Sui wallet and NFT buttons are demos: nothing is sent or recorded. The game runs on Render and keeps its data in Upstash Redis; these hosts may keep short technical logs.':
       'Không lưu: email, số điện thoại, tên thật, địa chỉ IP hay vị trí. Không có cookie và không dùng công cụ phân tích của bên thứ ba. Nút ví Sui và NFT chỉ là bản demo: không gửi hay ghi lại gì cả. Game chạy trên Render và lưu dữ liệu ở Upstash Redis; hai dịch vụ này có thể giữ nhật ký kỹ thuật ngắn hạn.',
+    'A copy of the game also runs on GitHub Pages, without online rooms, counters or feedback; GitHub logs the IP addresses of its visitors for security. On every page the fonts come from Google Fonts, so your browser also contacts Google.':
+      'Một bản sao của game cũng chạy trên GitHub Pages, không có phòng online, bộ đếm và góp ý; GitHub ghi lại địa chỉ IP của người truy cập vì lý do bảo mật. Phông chữ trên mọi trang lấy từ Google Fonts, nên trình duyệt của bạn cũng kết nối tới Google.',
     'Deleting your data': 'Xóa dữ liệu của bạn',
     'Want your pilot (name, PIN and ranking) or one of your messages deleted? Send a feedback message with the pilot name and what to delete, and the project owner will remove it by hand.':
       'Muốn xóa pilot (tên, PIN và thứ hạng) hay một góp ý của bạn? Gửi một góp ý ghi tên pilot và thứ cần xóa, chủ dự án sẽ xóa thủ công.'

@@ -15,6 +15,7 @@
   const PHASE_LABEL = { vote: 'Council vote', report: 'Turn report', lobby: 'Lobby', ended: 'Match over' };
   // Where online rooms run. Static copies of the site link here instead of offering broken buttons.
   const ONLINE_URL = 'https://fleet-council.onrender.com/world.html';
+  const NO_SERVER = /\.github\.io$/.test(location.hostname); // GitHub Pages: do not even ask for the game server
   const RETRY_MS = 2000; // between two tries to get back into a room
 
   const app = { transport: null, snap: null, clockOffset: 0, screen: null, cache: {}, tab: 'galaxy', busy: false };
@@ -452,6 +453,7 @@
     const note = () => document.getElementById('server-note');
     const hall = () => document.getElementById('hall');
     try {
+      if (NO_SERVER) throw new Error('offline');
       const response = await fetch('/api/leaderboard', { cache: 'no-store' });
       if (!response.ok) throw new Error('offline');
       const data = await response.json();

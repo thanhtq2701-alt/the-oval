@@ -40,18 +40,19 @@ function firstSnapshot(base, code, token) {
   });
 }
 
-// The real Fleet Council page script in a stand-in page that already holds a seat, talking to a real server.
+// The real Fleet Council page script in a stand-in page, talking to a real server. The tab already holds a seat,
+// or none (null) on a first visit; hostname is where the page was opened.
 // Its event streams and timers are run by hand, so a test can end a stream the way a browser does.
-function openPage(base, seat, query) {
+function openPage(base, seat, query, hostname) {
   const elements = {};
   const storage = values => ({
     getItem: key => (key in values ? values[key] : null),
     setItem(key, value) { values[key] = value; },
     removeItem(key) { delete values[key]; }
   });
-  const page = { streams: [], timers: [], requests: [], serverDown: false };
-  page.session = { 'fc.session': JSON.stringify({ code: seat.code, token: seat.token }) };
-  page.html = () => elements.view.innerHTML || '';
+  const page = { streams: [], timers: [], requests: [], fetched: [], serverDown: false };
+  page.session = seat ? { 'fc.session': JSON.stringify({ code: seat.code, token: seat.token }) } : {};
+  page.html = id => (elements[id || 'view'] || {}).innerHTML || '';
   page.endStream = () => {
     const stream = page.streams[page.streams.length - 1];
     stream.readyState = 2;
@@ -69,7 +70,7 @@ function openPage(base, seat, query) {
       getElementById: id => elements[id] || (elements[id] = { addEventListener(type, run) { this[type] = run; } }),
       querySelector: () => null
     },
-    location: { search: '?room=' + seat.code + (query || '') },
+    location: { hostname, search: seat ? '?room=' + seat.code + (query || '') : '' },
     history: {
       replaceState(state, title, address) {
         page.address = address;
@@ -88,6 +89,7 @@ function openPage(base, seat, query) {
       close() { this.readyState = 2; }
     },
     fetch(route, options) {
+      page.fetched.push(route);
       if (options.method === 'POST') page.requests.push(JSON.parse(options.body).type || route);
       return page.serverDown ? Promise.resolve(new Response('<h1>Bad gateway</h1>', { status: 502 })) : fetch(base + route, options);
     },
@@ -1242,6 +1244,23 @@ test('a language asked for in the link stays in the address, in a room and after
     assert.equal(plain.address, 'world.html?room=' + seat.code);
     plain.press('leave');
     assert.equal(plain.address, 'world.html');
+  } finally {
+    await app.stop();
+  }
+});
+
+test('GitHub Pages has no game server: the home screen offers practice at once and does not ask for the ranking', async function () {
+  const { app, base } = await startApp(tempStorage());
+  try {
+    const copy = openPage(base, null, '', 'example.github.io');
+    assert.deepEqual(copy.fetched, []);
+    assert.ok(copy.html('server-note').includes('Online rooms are off on this site'));
+    assert.ok(copy.html('hall').includes('(practice matches on this device)'));
+
+    const own = openPage(base, null, '', 'fleet-council.onrender.com');
+    assert.deepEqual(own.fetched, ['/api/leaderboard']);
+    await until('the ranking is there', () => own.html('hall').includes('(PIN-protected pilots only)'));
+    assert.equal(own.html('server-note'), '');
   } finally {
     await app.stop();
   }

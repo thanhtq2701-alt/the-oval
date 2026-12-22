@@ -608,3 +608,38 @@ test('the solo rules messages and endings read in Vietnamese', function () {
   assert.equal(i18n.t('The Tyrant'), 'The Tyrant');
   i18n._setLangForTests('vi');
 });
+
+// ── GitHub Pages: a copy of the site without the game server ────────────────
+
+test('play counters go to the game server; from GitHub Pages or a file nothing is sent', function () {
+  const { loadGame } = require('../tools/sim/oval.js');
+  const sentFrom = address => {
+    const routes = [];
+    const { context } = loadGame();
+    context.location = new URL(address);
+    context.fetch = route => { routes.push(route); return Promise.resolve(); };
+    context.startGame('normal', 20);
+    return routes;
+  };
+  assert.deepEqual(sentFrom('https://fleet-council.onrender.com/'), ['api/stats']);
+  assert.deepEqual(sentFrom('http://localhost:8080/index.html'), ['api/stats']);
+  assert.deepEqual(sentFrom('https://example.github.io/the-oval/?lang=en'), []);
+  assert.deepEqual(sentFrom('file:///C:/the-oval/index.html'), []);
+});
+
+test('the feedback form is there where a message can arrive; GitHub Pages links to it, in the same language', function () {
+  const html = fs.readFileSync(path.join(__dirname, '../feedback.html'), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const formAt = address => {
+    const form = { addEventListener(type) { this.waitsFor = type; }, querySelector: () => ({}) };
+    const document = { getElementById: id => (id === 'feedback-form' ? form : { addEventListener() {} }) };
+    vm.runInNewContext(script, { document, location: new URL(address), TheOvalI18n: { lang: 'en' } });
+    return form;
+  };
+  const own = formAt('https://fleet-council.onrender.com/feedback.html');
+  assert.deepEqual([own.waitsFor, own.innerHTML], ['submit', undefined]);
+  const copy = formAt('https://example.github.io/the-oval/feedback.html');
+  assert.equal(copy.waitsFor, undefined);
+  assert.ok(copy.innerHTML.includes('href="https://fleet-council.onrender.com/feedback.html?lang=en"'));
+  assert.ok(i18n.has(copy.innerHTML.replace(/<[^>]*>/g, '')));
+});

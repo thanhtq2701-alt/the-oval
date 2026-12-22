@@ -697,10 +697,10 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
     // GAME FLOW
     // ═══════════════════════════════════════════════════════════
     // Anonymous play counters (no name or id is sent): see feedback.html#privacy.
-    // Without the online server (file:// or a static copy) nothing is sent.
+    // From a file or from GitHub Pages, where there is no game server, nothing is sent.
     let runStartedAt = 0;
     function sendStat(body) {
-      if (typeof fetch !== 'function' || !/^https?:$/.test(location.protocol)) return;
+      if (typeof fetch !== 'function' || !/^https?:$/.test(location.protocol) || /\.github\.io$/.test(location.hostname)) return;
       fetch('api/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true })
         .catch(() => {});
     }
