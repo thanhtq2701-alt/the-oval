@@ -2,6 +2,10 @@
 
 Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
 
+## Sắp có
+
+- **Fleet Council:** tải lại trang (F5) trong phòng online không còn làm bạn mất chỗ: bạn trở lại đúng phi công của mình, chủ phòng vẫn là chủ phòng. Khi server khởi động lại, trang tự nối lại thay vì đưa bạn ra ngoài. (#48)
+
 ## 21/12/2026
 
 - **Chơi đơn:** game đếm ẩn danh số ván đi tới lượt 5, 10, 20 và 30, để biết người chơi thường dừng ở đâu. Không lưu tên, mã hay địa chỉ IP; mục "Game lưu những gì" đã ghi rõ. (#46)
