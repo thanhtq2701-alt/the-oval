@@ -200,7 +200,7 @@ test('a party revolt warns for three turns and removes you on the fourth', funct
   for (let turn = 1; turn <= 3; turn++) {
     const notices = [];
     assert.equal(core.checkFailSafes(state, notices), false);
-    assert.ok(notices.some(n => n.includes('within ' + (4 - turn) + ' turn(s)')), notices.join(' | '));
+    assert.ok(notices.some(n => n.includes(['within 3 turns or', 'within 2 turns or', 'within 1 turn or'][turn - 1])), notices.join(' | '));
   }
   assert.equal(core.checkFailSafes(state, []), true);
   assert.equal(state.impeached, true);
@@ -585,8 +585,7 @@ test('the solo rules messages and endings read in Vietnamese', function () {
   state.bars.partyLoyalty = 5;
   state.bars.economicState = 10;
   const notices = [];
-  core.checkFailSafes(state, notices);
-  core.checkFailSafes(state, notices);
+  for (let turn = 1; turn <= 3; turn++) core.checkFailSafes(state, notices);
   notices.push('⚡ Arc triggered: The Revolution');
   notices.forEach(n => assert.notEqual(i18n.t(n), n, n));
   assert.equal(i18n.t('⚡ Arc triggered: The Revolution'), '⚡ Tuyến truyện bắt đầu: Cuộc cách mạng');
@@ -663,6 +662,128 @@ test('the share text tells how this run ended, in the language on screen, and li
   vm.runInContext(share, context);
   assert.equal(post.get('text'), `Mình đã chỉ huy The Oval 9 lượt và nhận kết thúc “${i18n.t(game.ending)}” (Ủng hộ 63, Kinh tế 48). Bạn sẽ nhận kết thúc nào? #TheOval`);
   assert.equal(post.get('url'), 'https://fleet-council.onrender.com/?lang=vi');
+});
+
+// ── The solo page: warnings, hint lines, numbers and keys (app/client.js) ────
+
+test('a crisis warning stands above the situation until the next turn; nothing floats over the options', function () {
+  const game = loadGame();
+  const { context } = game;
+  // What a message box of the page holds: messages are appended, and writing its HTML empties it.
+  const messages = id => {
+    const texts = [];
+    const box = context.document.getElementById(id);
+    box.appendChild = note => { texts.push(note.textContent); };
+    Object.defineProperty(box, 'innerHTML', { set() { texts.length = 0; } });
+    return texts;
+  };
+  const standing = messages('notices');
+  const floating = messages('notif');
+  const play = bars => {
+    const { el } = game.options()[0];
+    game.click(el);
+    game.click(el);
+    Object.assign(game.state().bars, bars);
+    context.continueAfterChoice();
+    game.flush();
+  };
+  context.startGame('normal', 40);
+  play({ partyLoyalty: 5, publicApproval: 0, economicState: 60 });
+  assert.ok(standing.some(text => text.startsWith('⚠ Party revolt brewing')), standing.join(' | '));
+  assert.ok(standing.some(text => text.startsWith('⚠ Approval is collapsing')), standing.join(' | '));
+  assert.deepEqual(floating.filter(text => text.startsWith('⚠')), []);
+  play({ partyLoyalty: 60, publicApproval: 50, economicState: 60, stateAuthority: 50, internationalTension: 30 });
+  assert.deepEqual(standing, []);
+
+  // The Party closes two options of the next card.
+  game.state().bars.partyLoyalty = 1;
+  vm.runInContext('Math', context).random = () => 0;
+  context.renderNextCard();
+  assert.deepEqual(standing, ['⚠ Warning: Low Party Loyalty restricted your options.']);
+
+  // A new run starts without the messages and the tip of the last one.
+  let tipsClosed = 0;
+  context.TheOvalTips = { show() {}, clear() { tipsClosed++; } };
+  context.restartGame();
+  context.startGame('normal', 20);
+  assert.deepEqual([standing.length, tipsClosed], [0, 1]);
+  context.showEndScreen();
+  assert.equal(tipsClosed, 2);
+});
+
+test('the hint lines name the bars as the page does and appear only when their rule applies', function () {
+  i18n._setLangForTests('vi');
+  const game = loadGame();
+  const { bars } = game.state();
+  const box = game.context.document.getElementById('active-directives');
+  const shown = () => (box.style.display === 'none' ? [] : [...box.innerHTML.matchAll(/<\/span> ([^<]+)<\/div>/g)].map(line => line[1]));
+  const hints = topic => {
+    game.context.renderCard(content.CARDS.war[0], topic);
+    return shown();
+  };
+  const starts = lines => lines.map(line => line.split(' is ')[0]).join();
+  Object.assign(bars, { publicApproval: 80, stateAuthority: 80, partyLoyalty: 80 });
+  assert.equal(starts(hints('war')), 'Public Approval,State Control');
+  assert.equal(starts(hints('scandal')), 'Public Approval,State Control,Party Loyalty');
+  const lines = hints('scandal');
+  assert.deepEqual(hints('gift'), []); // a gift is not changed by the bars
+  assert.equal(hints('scandal').length, 3);
+  game.context.renderArcAct(content.ARCS.find(arc => arc.id === 'legacy'), 0);
+  assert.deepEqual(shown(), []); // neither is an act of a story arc
+  Object.assign(bars, { publicApproval: 79, stateAuthority: 29, partyLoyalty: 79 });
+  assert.equal(starts(hints('gift')), 'State Control');
+  lines.concat(hints('war')).forEach(line => assert.ok(i18n.has(line), line));
+});
+
+test('bars and changes are shown as whole numbers, also when the Convergence Route leaves halves', function () {
+  const game = loadGame();
+  const { context } = game;
+  context.startGame('normal', 20);
+  const run = game.state();
+  Object.assign(run.bars, { economicState: 96.5, publicApproval: 24.5 });
+  run.energy = 62.5;
+  run.turningPoints = [{ turn: 3, topic: 'ARC', card: 'Any', choice: 'Any', applied: { approval: 37.5, tension: -37.5, energy: -2 }, authority: 50 }];
+  context.updateHUD(false);
+  const shown = id => context.document.getElementById(id).textContent;
+  assert.deepEqual(['val-eco', 'val-approval', 'val-energy'].map(shown).join(), '97,25,63');
+  context.showEndScreen();
+  const html = context.document.getElementById('end-screen').innerHTML;
+  assert.deepEqual([...html.matchAll(/<b>([+-][^<]*)<\/b>/g)].map(change => change[1]).join(), '+38,-38,-2');
+  assert.deepEqual([...html.matchAll(/class="bar-val">([^<]*)</g)].filter(value => value[1].includes('.')), []);
+  assert.ok(html.includes('<span>Economy</span>'));
+});
+
+test('F opens the cheat box but leaves Ctrl+F to the browser, and FULLUNLOCK opens every file', function () {
+  i18n._setLangForTests('vi');
+  const { context } = loadGame();
+  const { document } = context;
+  let shown = false;
+  let returned = 0;
+  document.getElementById('cheat-input').classList = { add() { shown = true; }, remove() { shown = false; }, contains: () => shown };
+  document.getElementById('settings').open = false;
+  document.activeElement = { focus() { returned++; } };
+  // True when the browser keeps the key for itself.
+  const press = (key, more) => {
+    let kept = true;
+    context.onKey(Object.assign({ key, target: {}, preventDefault() { kept = false; } }, more));
+    return kept;
+  };
+  assert.deepEqual([press('f', { ctrlKey: true }), press('f', { metaKey: true }), press(undefined), shown], [true, true, true, false]);
+  assert.deepEqual([press('F'), shown], [false, true]);
+  press('Escape');
+  assert.deepEqual([shown, returned], [false, 1]); // the keyboard goes on from where it was
+  document.getElementById('settings').open = true;
+  press('f');
+  assert.equal(shown, false);
+
+  context.handleCheat({ key: 'Enter', target: { value: 'fullunlock' } });
+  const html = document.getElementById('gallery').innerHTML;
+  const files = html.match(/<details[^>]*>/g);
+  assert.ok(files.length > 100);
+  assert.deepEqual(files.filter(file => !/ open>$/.test(file)), []);
+  const triggers = [...html.matchAll(/Trigger Condition:<\/b> <span>([^<]*)</g)].map(trigger => trigger[1].replace('&lt;', '<'));
+  assert.equal(triggers.length, content.ARCS.length);
+  triggers.forEach(trigger => assert.ok(i18n.has(trigger) && !trigger.includes('Authority'), trigger));
 });
 
 // ── GitHub Pages: a copy of the site without the game server ────────────────

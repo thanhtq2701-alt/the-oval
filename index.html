@@ -44,7 +44,7 @@
         <section class="hero">
           <div class="hero-copy">
             <p class="eyebrow">Solo story · 20, 30 or 40 turns</p>
-            <h1 class="game-title">The Oval</h1>
+            <h1 class="game-title" id="game-title" tabindex="-1">The Oval</h1>
             <p class="tagline">Every decision has a cost.</p>
             <p class="lead">You command a station at the edge of the sector. Each turn brings one hard call, and your choices decide how you will be remembered.</p>
             <div id="resume" hidden>
@@ -92,7 +92,7 @@
         </details>
         <div class="title-foot">
           <p><a href="feedback.html">Feedback</a> · <a href="feedback.html#privacy">What this game stores</a> · <button type="button" class="link-btn" data-tips-reset>Show tips again</button></p>
-          <p>Press <kbd>F</kbd> at any time to enter a cheat code</p>
+          <p class="keys-only">Press <kbd>F</kbd> at any time to enter a cheat code</p>
           <button type="button" id="connect-wallet" class="btn small" onclick="mockConnect()">🔗 CONNECT SUI WALLET · DEMO</button>
           <footer data-city></footer>
         </div>
@@ -126,7 +126,7 @@
                 <div class="bar-bg"><div class="bar-fill" id="bar-tension"></div></div>
               </div>
               <div class="bar-row bar-eco" id="brow-eco">
-                <div class="bar-label"><span>Economic</span><span class="bar-delta" id="delta-eco"></span><span class="bar-val" id="val-eco">50</span></div>
+                <div class="bar-label"><span>Economy</span><span class="bar-delta" id="delta-eco"></span><span class="bar-val" id="val-eco">50</span></div>
                 <div class="bar-bg"><div class="bar-fill" id="bar-eco"></div></div>
               </div>
               <div class="bar-row bar-unrest" id="brow-unrest">
@@ -143,8 +143,10 @@
               </div>
             </div>
           </div>
+          <div data-tips></div>
         </section>
         <section class="desk">
+          <div id="notices" role="status"></div>
           <article id="card">
             <div id="card-art"></div>
             <div class="card-text">
@@ -161,11 +163,10 @@
     </div>
 
     <!-- MODALS & OVERLAYS -->
-    <div id="settings-modal-overlay" class="modal-overlay">
-      <div class="settings-modal" onclick="event.stopPropagation()">
-        <div class="modal-title">Governance Settings</div>
+    <dialog id="settings" aria-labelledby="settings-title">
+        <h2 class="modal-title" id="settings-title">Governance Settings</h2>
         <div class="setting-row">
-          <span class="setting-label">Soundtrack Profile</span>
+          <label class="setting-label" for="track-select">Soundtrack Profile</label>
           <div class="setting-control">
             <select id="track-select" onchange="changeTrack(this.value)">
               <option value="0">Default Ambient</option>
@@ -183,13 +184,12 @@
         </div>
         <button class="close-modal" onclick="closeSettings()">Return to Office</button>
         <button type="button" class="btn" onclick="closeSettings(); restartGame()">Save and leave</button>
-      </div>
-    </div>
+    </dialog>
 
     <div id="cheat-console" class="cheat-console">
       <div id="cheat-handle">
         <span>OVAL_CONSOLE_V1.0</span>
-        <button type="button" aria-label="Close console" style="padding:0 .25rem; background:none; border:0; font-weight:700;" onclick="toggleCheatMode()">×</button>
+        <button type="button" aria-label="Close console" onclick="toggleCheatMode()">×</button>
       </div>
       <div class="cheat-body">
         <div class="cheat-section">

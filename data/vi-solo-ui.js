@@ -46,17 +46,15 @@
     '♩ On': '♩ Bật',
     'Approval': 'Ủng hộ',
     'Tension': 'Căng thẳng',
-    'Economic': 'Kinh tế',
     'Control': 'Kiểm soát',
     'Loyalty': 'Trung thành',
     'Energy': 'Năng lượng',
     'Economy': 'Kinh tế',
-    'Authority': 'Quyền lực',
     'Continue →': 'Tiếp tục →',
-    'App >80%: Economy boosts +3, but Approval decays faster.': 'Ủng hộ >80%: Kinh tế được +3, nhưng Ủng hộ giảm nhanh hơn.',
-    'Auth >80%: Heavy hand magnifies Approval penalties.': 'Kiểm soát >80%: bàn tay sắt làm mức mất Ủng hộ nặng hơn.',
-    'Party >80%: Scandal mgmt easier, but costs steep capital.': 'Đảng >80%: dễ dập bê bối hơn, nhưng tốn nhiều vốn chính trị.',
-    'Auth <30: Bleeding 1 Party Loyalty/turn.': 'Kiểm soát <30: mất 1 Trung thành của Đảng mỗi lượt.',
+    'Public Approval is at 80 or more: this turn the Economy does better, but Approval rises only half as much.': 'Dân ủng hộ từ 80 trở lên: lượt này Kinh tế có lợi hơn, nhưng Ủng hộ chỉ tăng được một nửa.',
+    'State Control is at 80 or more: this turn Approval falls further and rises less.': 'Quyền kiểm soát từ 80 trở lên: lượt này Ủng hộ giảm nhiều hơn và tăng ít hơn.',
+    'Party Loyalty is at 80 or more: in this scandal the other bars fall less, but Party Loyalty falls further.': 'Lòng trung thành của Đảng từ 80 trở lên: trong vụ bê bối này, các chỉ số khác giảm ít hơn, còn lòng trung thành của Đảng giảm nhiều hơn.',
+    'State Control is below 30: Party Loyalty drops by 1 every turn.': 'Quyền kiểm soát dưới 30: mỗi lượt Lòng trung thành của Đảng giảm 1.',
 
     // Cards
     'Tap again to confirm': 'Chạm lần nữa để xác nhận',
@@ -159,7 +157,7 @@
     'Trigger Condition:': 'Điều kiện kích hoạt:',
     'From turn 6: Interstellar Tension above 80% for 3 turns (or 98%)': 'Từ lượt 6: Căng thẳng liên sao trên 80% suốt 3 lượt (hoặc chạm 98%)',
     'Party Loyalty < 30%': 'Lòng trung thành của Đảng < 30%',
-    'State Authority below 30% for 3 turns (or below 25%) while Approval is under 55%, or after turn 10, Approval below 10% for 3 turns':
+    'State Control below 30% for 3 turns (or below 25%) while Approval is under 55%, or after turn 10, Approval below 10% for 3 turns':
       'Quyền kiểm soát dưới 30% suốt 3 lượt (hoặc dưới 25%) khi Dân ủng hộ dưới 55%, hoặc sau lượt 10, Dân ủng hộ dưới 10% suốt 3 lượt',
     'The last turn of the run (20, 30 or 40)': 'Lượt cuối của ván (20, 30 hoặc 40)'
   }), [
@@ -168,12 +166,12 @@
     [/^(\d+–\d+) min$/, m => `${m[1]} phút`],
     [/^Turn (\d+) \/ (\d+)$/, m => `Lượt ${m[1]} / ${m[2]}`],
     [/^Turn (\d+)$/, m => `Lượt ${m[1]}`],
-    [/^(Approval|Tension|Economy|Authority|Loyalty):$/, (m, t) => t(m[1]) + ':'],
-    [/^(Lower|Raise) (Approval|Tension|Economy|Authority|Loyalty) by 5$/, (m, t) => `${m[1] === 'Lower' ? 'Giảm' : 'Tăng'} ${t(m[2])} 5 điểm`],
+    [/^(Approval|Tension|Economy|Control|Loyalty):$/, (m, t) => t(m[1]) + ':'],
+    [/^(Lower|Raise) (Approval|Tension|Economy|Control|Loyalty) by 5$/, (m, t) => `${m[1] === 'Lower' ? 'Giảm' : 'Tăng'} ${t(m[2])} 5 điểm`],
     [/^Short-term gains for (.+) come with pressure on (.+)\.$/, (m, t) => `Lợi ích trước mắt cho ${list(m[1], t)} đi kèm áp lực lên ${list(m[2], t)}.`],
     [/^The move lands well and improves (.+)\.$/, (m, t) => `Nước đi được đón nhận và cải thiện ${list(m[1], t)}.`],
     [/^The decision carries risk, with strain concentrated on (.+)\.$/, (m, t) => `Quyết định có rủi ro, áp lực dồn lên ${list(m[1], t)}.`],
-    [/^Party revolt brewing: raise Party Loyalty above 10 within (\d+) turn\(s\) or your party will remove you\.$/,
+    [/^Party revolt brewing: raise Party Loyalty above 10 within (\d+) turns? or your party will remove you\.$/,
       m => `Đảng sắp nổi loạn: hãy đưa Lòng trung thành của Đảng lên trên 10 trong ${m[1]} lượt, nếu không Đảng sẽ phế truất bạn.`],
     [/^Arc triggered: (.+)$/, (m, t) => `Tuyến truyện bắt đầu: ${t(m[1])}`],
     [/^Unknown code: (.*)$/, m => `Mã không hợp lệ: ${m[1]}`],
