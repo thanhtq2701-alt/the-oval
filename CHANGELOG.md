@@ -2,17 +2,14 @@
 
 Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
 
-## Sắp có
-
-- **Chơi đơn:** nút Chia sẻ lên X kể đúng ván bạn vừa chơi: số lượt, kết thúc, mức Ủng hộ và Kinh tế, bằng ngôn ngữ bạn đang dùng, kèm link game. (#52)
-- **Cả hai chế độ:** thẻ trình duyệt có biểu tượng của game. Link game có sẵn ảnh và lời giới thiệu để các ứng dụng có xem trước link hiện ra khi bạn gửi. (#52)
-
 ## 22/12/2026
 
 - **Fleet Council:** tải lại trang (F5) trong phòng online không còn làm bạn mất chỗ: bạn trở lại đúng phi công của mình, chủ phòng vẫn là chủ phòng. Khi server khởi động lại, trang tự nối lại thay vì đưa bạn ra ngoài. (#48)
 - **Fleet Council:** phòng không còn bị kẹt khi chủ phòng thoát mà quên bấm Rời phòng: chủ phòng vắng quá 30 giây ở phòng chờ hoặc sau trận thì quyền chủ phòng chuyển cho người đang có mặt. (#50)
 - **Cả hai chế độ:** thêm một bản chơi trên GitHub Pages, https://thanhtq2701-alt.github.io/the-oval/, mở được ngay vì không phải chờ server thức dậy. Bản này có chơi đơn và luyện tập Fleet Council với bot; phòng online, bảng xếp hạng và góp ý vẫn ở trang chính. Mục "Game lưu những gì" ghi thêm GitHub và Google Fonts. (#51)
 - **Cả hai chế độ:** link có thể mở sẵn một ngôn ngữ: thêm `?lang=en` (tiếng Anh) hoặc `?lang=vi` (tiếng Việt) vào cuối địa chỉ. Các nút đổi ngôn ngữ vẫn dùng như cũ. (#49)
+- **Chơi đơn:** nút Chia sẻ lên X kể đúng ván bạn vừa chơi: số lượt, kết thúc, mức Ủng hộ và Kinh tế, bằng ngôn ngữ bạn đang dùng, kèm link game. (#52)
+- **Cả hai chế độ:** thẻ trình duyệt có biểu tượng của game. Link game có sẵn ảnh và lời giới thiệu để các ứng dụng có xem trước link hiện ra khi bạn gửi. (#52)
 
 ## 21/12/2026
 
