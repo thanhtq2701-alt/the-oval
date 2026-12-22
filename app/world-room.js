@@ -9,6 +9,7 @@
 
   const REPORT_MS = 12000;
   const STATION_GRACE_MS = 8000; // once every vote is in, this long to use your station
+  const HOST_AWAY_MS = 30000; // how long pilots wait for a host who went away before one of them takes over
   const NAME_MAX = 16;
   const BOT_NAMES = ['Unit-7', 'Astra', 'Kepler', 'Halley', 'Nyx', 'Cosmo', 'Lumen', 'Vesta', 'Orbit', 'Quasar'];
 
@@ -29,6 +30,7 @@
       this.onMatchEnd = options.onMatchEnd || (() => {});
       this.players = new Map();
       this.hostId = null;
+      this.hostAwaySince = null;
       this.settings = Object.assign({}, DEFAULT_SETTINGS);
       this.phase = 'lobby';
       this.deadline = null;
@@ -392,6 +394,7 @@
       const anyoneHere = this.humans().some(p => p.connections > 0);
       if (!anyoneHere && this.deadline && this.lastTick !== undefined) this.deadline += now - this.lastTick;
       this.lastTick = now;
+      this.passHost(now, anyoneHere);
       if (!anyoneHere) return;
       if (this.phase === 'vote') {
         let changed = this.runBots(now);
@@ -409,6 +412,22 @@
           this.beginVote(now);
           this.touch(now);
         }
+      }
+    }
+
+    // Only the host can launch a match and open the lobby again after it. If the host stays away while others
+    // wait for that, the role goes to the one of them who joined first. A reload is over long before.
+    passHost(now, anyoneHere) {
+      const host = this.players.get(this.hostId);
+      const needed = this.phase === 'lobby' || this.phase === 'ended';
+      if (!anyoneHere || !needed || !host || host.connections > 0) {
+        this.hostAwaySince = null;
+      } else if (this.hostAwaySince === null) {
+        this.hostAwaySince = now;
+      } else if (now - this.hostAwaySince >= HOST_AWAY_MS) {
+        this.hostId = this.humans().find(p => p.connections > 0).id;
+        this.hostAwaySince = null;
+        this.touch(now);
       }
     }
 
