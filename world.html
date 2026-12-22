@@ -31,11 +31,20 @@
       <span id="conn" class="conn" hidden></span>
       <a href="index.html" class="link-muted">Solo story</a>
       <a href="feedback.html" class="link-muted">Feedback</a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="vi" aria-label="Tiếng Việt">VI</button>
+        <button type="button" data-set-lang="en" aria-label="English">EN</button>
+      </div>
     </nav>
   </header>
 
-  <main id="view" aria-live="polite"></main>
-  <footer data-city></footer>
+  <div data-tips></div>
+  <main id="view"></main>
+  <p id="phase-note" class="sr-only" role="status"></p>
+  <footer>
+    <p class="foot-links note"><a href="feedback.html">Feedback</a> · <a href="feedback.html#privacy">What this game stores</a></p>
+    <div data-city></div>
+  </footer>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script src="app/i18n.js"></script>

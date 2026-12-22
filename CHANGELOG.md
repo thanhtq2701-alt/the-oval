@@ -2,6 +2,15 @@
 
 Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
 
+## Sắp có
+
+- **Fleet Council:** gợi ý ván đầu và các thông báo không còn che nút Bỏ phiếu, trên máy tính lẫn điện thoại. (#55)
+- **Fleet Council:** tải lại trang giữa trận luyện tập không còn làm mất trận: bạn chơi tiếp đúng trận đó, miễn là chưa đóng tab. (#55)
+- **Fleet Council:** nút VI / EN có ở mọi màn hình; đổi ngôn ngữ giữa trận vẫn ở lại trận. (#55)
+- **Fleet Council:** trên điện thoại, trận đấu mở ra từ đầu trang; bỏ phiếu xong, trang đưa bạn tới đầu bản báo cáo rồi tới đầu cuộc bỏ phiếu mới. (#55)
+- **Fleet Council:** chữ mờ và chữ nhỏ dễ đọc hơn. Chơi bằng bàn phím thì nút đang chọn được giữ nguyên, không phải tìm lại từ đầu trang. (#55)
+- **Fleet Council:** ô đặt đóng tàu ghi đúng phí duy trì: mỗi lượt 1 vàng cho mỗi 2 tàu. Trước đây ô này ghi nhầm 1 vàng cho mỗi tàu; luật chơi không đổi. (#55)
+
 ## 22/12/2026
 
 - **Fleet Council:** tải lại trang (F5) trong phòng online không còn làm bạn mất chỗ: bạn trở lại đúng phi công của mình, chủ phòng vẫn là chủ phòng. Khi server khởi động lại, trang tự nối lại thay vì đưa bạn ra ngoài. (#48)

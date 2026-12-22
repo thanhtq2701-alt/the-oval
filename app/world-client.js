@@ -17,8 +17,9 @@
   const ONLINE_URL = 'https://fleet-council.onrender.com/world.html';
   const NO_SERVER = /\.github\.io$/.test(location.hostname); // GitHub Pages: do not even ask for the game server
   const RETRY_MS = 2000; // between two tries to get back into a room
+  const LANG = window.TheOvalI18n ? 'lang=' + window.TheOvalI18n.lang : ''; // links to give away open in the language on screen
 
-  const app = { transport: null, snap: null, clockOffset: 0, screen: null, cache: {}, tab: 'galaxy', busy: false };
+  const app = { transport: null, snap: null, clockOffset: 0, screen: null, cache: {}, tab: 'galaxy', busy: false, phase: null, waiting: false };
 
   // ── Utilities ────────────────────────────────────────────────────────────
 
@@ -72,8 +73,12 @@
     return keys.map(k => `<span class="chip ${effects[k] > 0 ? 'up' : 'down'}">${signed(effects[k])} ${LABEL[k] || k}</span>`).join('');
   }
 
+  function count(n, word) {
+    return `${n} ${word}${n === 1 ? '' : 's'}`;
+  }
+
   function cost(c) {
-    return `${c.gold}g · ${c.ore}o`;
+    return `${c.gold} gold · ${c.ore} ore`;
   }
 
   let toastTimer = null;
@@ -91,18 +96,38 @@
     el.textContent = text || '';
   }
 
-  function ensureScreen(key, html) {
-    if (app.screen === key) return;
+  // New HTML replaces the buttons and the scrolled lists. The same button gets the keyboard focus back, or the part
+  // of the page it was in when that button is gone or switched off, and the lists stay where they were.
+  function draw(el, html) {
+    const lists = () => [...el.querySelectorAll('.tab-body, .log, .signal-feed')];
+    const places = lists().map(list => list.scrollTop);
+    const focused = el.contains(document.activeElement) ? JSON.stringify(document.activeElement.dataset) : null;
+    el.innerHTML = html;
+    lists().forEach((list, i) => { list.scrollTop = places[i] || 0; });
+    if (focused === null) return;
+    const same = [...el.querySelectorAll('button')].find(button => !button.disabled && JSON.stringify(button.dataset) === focused);
+    if (!same) el.tabIndex = -1;
+    (same || el).focus({ preventScroll: true });
+  }
+
+  // Another screen starts at its top, without the tip about the last one.
+  function openScreen(key, html) {
     app.screen = key;
     app.cache = {};
-    view.innerHTML = html;
+    if (window.TheOvalTips) window.TheOvalTips.clear();
+    draw(view, html);
+    window.scrollTo(0, 0);
+  }
+
+  function ensureScreen(key, html) {
+    if (app.screen !== key) openScreen(key, html);
   }
 
   function setRegion(id, html) {
     if (app.cache[id] === html) return;
     app.cache[id] = html;
     const el = document.getElementById(id);
-    if (el) el.innerHTML = html;
+    if (el) draw(el, html);
   }
 
   // Animated SVG is only rebuilt when what it depicts changes.
@@ -234,17 +259,25 @@
   }
 
   class LocalTransport {
-    constructor(name) {
+    // saved: the practice room this tab kept before a reload
+    constructor(name, saved) {
       this.offline = true;
       this.code = 'PRACTICE';
       const now = Date.now();
-      this.room = new Room({
+      const options = {
         code: this.code,
         seed: Math.floor(Math.random() * 2147483647),
         now,
         onChange: () => this.queue(),
         onMatchEnd: (room, results) => recordLocal(results)
-      });
+      };
+      if (saved) {
+        this.room = Room.fromJSON(saved, options, now);
+        this.me = this.room.humans()[0];
+        this.room.setConnected(this.me.id, 1, now);
+        return;
+      }
+      this.room = new Room(options);
       this.me = this.room.join(name, now);
       this.room.setConnected(this.me.id, 1, now);
       const rival = C.WORLD_TEMPLATES[1].id;
@@ -293,7 +326,6 @@
 
   function enterRoom(transport) {
     app.transport = transport;
-    app.screen = null;
     if (!transport.offline) {
       tabStore.set('fc.session', { code: transport.code, token: transport.token });
       setAddress(transport.code);
@@ -327,6 +359,12 @@
     renderHome(message);
   }
 
+  // A reload, or a change of language, brings an online seat back (boot below). A practice match lives in this page only,
+  // so the tab keeps it.
+  window.addEventListener('pagehide', () => {
+    if (app.transport && app.transport.offline) tabStore.set('fc.session', { practice: app.transport.room.toJSON(Date.now()) });
+  });
+
   function onSnapshot(snap) {
     if (!snap.me) {
       leaveToHome('You are no longer in that room.');
@@ -355,8 +393,6 @@
   // ── Home ─────────────────────────────────────────────────────────────────
 
   function renderHome(message) {
-    app.screen = 'home';
-    app.cache = {};
     const name = store.get('fc.name', '');
     const code = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
     const demo = {
@@ -364,7 +400,7 @@
       stats: { morale: 62, economy: 58, energy: 70, security: 55 },
       buildings: { core: { level: 2 }, mine: { level: 2 }, refinery: { level: 2 }, reactor: { level: 1 }, shipyard: { level: 2 }, shield: { level: 1 }, habitat: { level: 1 } }
     };
-    view.innerHTML = `
+    openScreen('home', `
       <section class="home">
         <div class="hero">
           <div class="hero-copy">
@@ -376,7 +412,7 @@
                 <label class="field">Pilot name
                   <input id="name" maxlength="16" value="${esc(name)}" placeholder="Your name" autocomplete="nickname">
                 </label>
-                <label class="field">PIN
+                <label class="field pin-field">PIN
                   <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Optional" autocomplete="off">
                 </label>
               </div>
@@ -398,13 +434,7 @@
         </div>
         <div class="home-grid">
           <article class="panel guide">
-            <div class="guide-head">
-              <h2><span data-guide-text="vi">Cách chơi một lượt</span><span data-guide-text="en">How a turn works</span></h2>
-              <div class="lang-switch" role="group" aria-label="Language">
-                <button type="button" data-set-lang="vi">Tiếng Việt</button>
-                <button type="button" data-set-lang="en">English</button>
-              </div>
-            </div>
+            <h2><span data-guide-text="vi">Cách chơi một lượt</span><span data-guide-text="en">How a turn works</span></h2>
             <div data-guide-text="vi" lang="vi">
               <ol class="steps">
                 <li><b>Tình huống.</b> Mỗi thế giới nhận một tình huống với 3–4 lá lựa chọn. Lá nào cũng có cái được và cái mất; khoảng một phần ba là khủng hoảng, chọn lá nào cũng thiệt một chút.</li>
@@ -438,15 +468,15 @@
             <div id="hall"><p class="note">Loading…</p></div>
           </article>
         </div>
-      </section>`;
+      </section>`);
     loadHall();
   }
 
   function hallTable(players, source) {
-    if (!players.length) return `<p class="note">No finished matches yet${source ? ' ' + source : ''}.</p>`;
+    if (!players.length) return `<p class="note"><span>No finished matches yet.</span> <span>${source}</span></p>`;
     return `<table class="rank-table"><thead><tr><th>#</th><th>Pilot</th><th>Lv</th><th>EXP</th><th>Wins</th><th>Matches</th></tr></thead><tbody>
       ${players.slice(0, 15).map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${window.FleetCouncilCore.playerLevel(p.exp)}</td><td>${p.exp}</td><td>${p.wins}</td><td>${p.matches}</td></tr>`).join('')}
-      </tbody></table>${source ? `<p class="note">${source}</p>` : ''}`;
+      </tbody></table><p class="note">${source}</p>`;
   }
 
   async function loadHall() {
@@ -458,17 +488,17 @@
       if (!response.ok) throw new Error('offline');
       const data = await response.json();
       app.serverOnline = true;
-      if (hall()) hall().innerHTML = hallTable(data.players, '(PIN-protected pilots only)');
+      if (hall()) hall().innerHTML = hallTable(data.players, 'Only pilots with a PIN are ranked.');
     } catch (error) {
       app.serverOnline = false;
       const local = Object.values(store.get('fc.ranks', {})).sort((a, b) => b.exp - a.exp);
-      if (hall()) hall().innerHTML = hallTable(local, '(practice matches on this device)');
-      if (note()) note().innerHTML = '<b>Online rooms are off on this site</b> because it runs without the game server. Practice with bots works right now, or open the online server.';
+      if (hall()) hall().innerHTML = hallTable(local, 'Practice matches on this device.');
+      if (note()) note().innerHTML = '<b>Online rooms are off on this site</b> because it runs without the game server. The online server sleeps when nobody plays, so its first page can take about a minute.';
       showOfflineActions();
     }
   }
 
-  // Without a server, practice becomes the main action and online buttons are disabled up front,
+  // Without a server, practice becomes the main action and what needs one is not offered at all,
   // instead of failing only after a click.
   function showOfflineActions() {
     const actions = document.querySelector('.home-actions');
@@ -476,24 +506,14 @@
     const practice = actions.querySelector('[data-home="practice"]');
     practice.className = 'btn primary';
     actions.prepend(practice);
-    const pinInput = document.getElementById('pin');
-    if (pinInput) {
-      pinInput.disabled = true;
-      pinInput.placeholder = 'Online only';
-    }
-    actions.querySelectorAll('[data-home="create"], [data-home="join"], #code').forEach(el => {
-      el.disabled = true;
-      el.title = 'Needs the Fleet Council server';
-    });
-    actions.querySelector('[data-home="create"]').className = 'btn';
-    actions.querySelector('[data-home="create"]').textContent = 'Create online room (server needed)';
+    document.querySelectorAll('.pin-field, .pin-note, .join-row, [data-home="create"]').forEach(el => { el.hidden = true; });
     if (location.origin !== new URL(ONLINE_URL).origin) {
       const online = document.createElement('a');
       online.className = 'btn';
       const query = new URLSearchParams(location.search);
       if (window.TheOvalI18n) query.set('lang', window.TheOvalI18n.lang); // the other site does not know this choice
       online.href = `${ONLINE_URL}?${query}`;
-      online.textContent = 'Play online at fleet-council.onrender.com →';
+      online.textContent = 'Play online with other people →';
       practice.after(online);
     }
   }
@@ -550,6 +570,9 @@
     else if (s.phase === 'ended') renderEnded(s);
     else renderGame(s);
     updateTimer();
+    // For screen readers: the rest of the page changes too often to be read out.
+    const poll = s.phase === 'vote' && myWorld().poll;
+    setRegion('phase-note', `<span>${PHASE_LABEL[s.phase]}</span>${poll ? ` <span>${esc(poll.title)}</span>` : ''}`);
   }
 
   // ── Lobby ────────────────────────────────────────────────────────────────
@@ -564,9 +587,9 @@
       </section>`);
     const offline = app.transport && app.transport.offline;
     const host = s.me.isHost;
-    const link = `${location.origin}${location.pathname}?room=${s.code}`;
-    const seg = (key, values, suffix) => `<div class="seg" role="group" aria-label="${key}">${values.map(v =>
-      `<button class="${s.settings[key] === v ? 'on' : ''}" data-act="settings" data-key="${key}" data-value="${v}" ${host ? '' : 'disabled'}>${v}${suffix}</button>`).join('')}</div>`;
+    const link = `${location.origin}${location.pathname}?room=${s.code}${LANG && '&' + LANG}`;
+    const seg = (label, key, values, suffix) => `<span class="label">${label}</span><div class="seg" role="group" aria-label="${label}">${values.map(v =>
+      `<button class="${s.settings[key] === v ? 'on' : ''}" aria-pressed="${s.settings[key] === v}" data-act="settings" data-key="${key}" data-value="${v}" ${host ? '' : 'disabled'}>${v}${suffix}</button>`).join('')}</div>`;
 
     setRegion('lobby-head', `
       <div class="room-code">
@@ -576,9 +599,9 @@
           : `<button class="btn small" data-act="copy" data-link="${esc(link)}">Copy invite link</button>`}
       </div>
       <div class="settings">
-        <div><span class="label">Worlds</span>${seg('worldCount', [2, 3, 4], '')}</div>
-        <div><span class="label">Turns</span>${seg('maxTurns', [6, 10, 14], '')}</div>
-        <div><span class="label">Vote time</span>${seg('voteSeconds', [30, 45, 75], 's')}</div>
+        <div>${seg('Worlds', 'worldCount', [2, 3, 4], '')}</div>
+        <div>${seg('Turns', 'maxTurns', [6, 10, 14], '')}</div>
+        <div>${seg('Vote time', 'voteSeconds', [30, 45, 75], 's')}</div>
       </div>`);
 
     setRegion('lobby-worlds', s.lobby.map(w => {
@@ -600,7 +623,7 @@
     const empty = s.lobby.filter(w => !w.members.length).length;
     setRegion('lobby-foot', `
       ${host ? `<button class="btn primary big" data-act="start" ${empty ? 'disabled' : ''}>Launch match</button>
-        ${empty ? `<button class="btn" data-act="fillBots">Fill empty worlds with bots</button><span class="note">${empty} world(s) have no pilots.</span>` : ''}`
+        ${empty ? `<button class="btn" data-act="fillBots">Fill empty worlds with bots</button><span class="note">${count(empty, 'world')} without pilots.</span>` : ''}`
         : '<span class="note">Waiting for the host to launch the match…</span>'}
       <button class="btn ghost" data-act="leave">Leave</button>`);
 
@@ -649,6 +672,11 @@
     } else {
       tip('fleet-report');
     }
+    // The report replaces the vote, and the next vote the report: a pilot who was waiting for it reads it from its top.
+    const phase = s.phase + s.match.turn;
+    const council = document.getElementById('g-council');
+    if (app.phase !== phase && app.waiting && council.getBoundingClientRect().top < 0) council.scrollIntoView();
+    app.phase = phase;
   }
 
   function tip(id) {
@@ -690,7 +718,7 @@
       ? '<span class="note">Order ships during the council vote</span>'
       : Array.from({ length: Core.MAX_SHIP_ORDER }, (_, i) => i + 1).map(n => {
         const why = Core.shipOrderLockReason(w, n);
-        return `<button class="btn tiny" data-act="ships" data-count="${n}" ${why ? 'disabled' : ''} title="${esc(why || `Propose ordering ${n} ship${n > 1 ? 's' : ''} to your crew`)}">${n} · ${cost({ gold: shipCost.gold * n, ore: shipCost.ore * n })}</button>`;
+        return `<button class="btn tiny" data-act="ships" data-count="${n}" ${why ? 'disabled' : ''} title="${esc(why || `Propose ordering ${count(n, 'ship')} to your crew`)}">${n} · ${cost({ gold: shipCost.gold * n, ore: shipCost.ore * n })}</button>`;
       }).join('');
     const tiles = Object.keys(C.BUILDINGS).map(id => {
       const def = C.BUILDINGS[id];
@@ -710,7 +738,7 @@
           : opt.lockReason === 'Max level'
             ? '<span class="note">Max level</span>'
             : `<button class="btn tiny" data-act="build" data-id="${id}" ${opt.lockReason || !voting ? 'disabled' : ''} title="${esc(opt.lockReason || (voting ? 'Ask your crew to approve this construction' : 'Propose during the council vote'))}">
-                Propose ${b.level ? 'upgrade' : 'build'} Lv${opt.target} · ${cost(opt.cost)}</button>
+                <span>Propose ${b.level ? 'Lv' + opt.target : 'build'}</span> <span>${cost(opt.cost)}</span></button>
                ${opt.lockReason && opt.lockReason !== 'One build per turn' ? `<span class="lock">${esc(opt.lockReason)}</span>` : ''}`;
       return `<div class="bld ${b.level ? '' : 'unbuilt'} ${isPending || planned ? 'pending' : ''}">
         <div class="bld-head">${Art.buildingIcon(id, b.level)}<div><b>${def.name}</b><span class="lv">${b.level ? 'Lv' + b.level : 'Not built'}</span></div></div>
@@ -737,7 +765,7 @@
         if (w.revenge) flags.push(`🔥 Revenge on ${esc(worldName(w.revenge.targetId))}: +${Math.round((Core.REVENGE_ATTACK - 1) * 100)}% attack until turn ${w.revenge.untilTurn}`);
         return flags.length ? `<p class="flags">${flags.join('<br>')}</p>` : '';
       })()}
-      <p class="note">Upkeep: ${w.upkeep} gold per turn for ${w.ships} ships (1 gold per 2 ships).</p>
+      <p class="note">Upkeep: ${w.upkeep} gold per turn for ${count(w.ships, 'ship')} (1 gold per 2 ships).</p>
       <h3 class="section-title">Your planet <span class="note">Construction needs crew approval · one per turn · decided when the vote ends</span></h3>
       <div class="buildings">${tiles}</div>`);
   }
@@ -779,7 +807,7 @@
       <div class="crew panel">
         <span class="label">Crew votes ${votedCount}/${voters.length}</span>
         ${voters.map(m => `<span class="crew-member ${m.voted ? 'done' : ''}"><span>${m.voted ? '✓' : '…'} ${esc(m.name)}${m.online ? '' : ' (offline)'}</span>${m.station ? ` <small>${C.STATIONS[m.station].name}</small>` : ''}</span>`).join('')}
-        <p class="note">The vote locks when everyone online has voted and used their station, or when the timer runs out. You can change your vote until then.</p>
+        <p class="note">The vote locks when everyone online has voted, used their station and answered the crew plans, or when the timer runs out. You can change your vote until then.</p>
       </div>`);
   }
 
@@ -824,7 +852,7 @@
       return `<div class="battle ${won ? 'won' : 'lost'}">
         ${Art.battleArt(attacker.hue, defender.hue, b.winner === b.attackerId)}
         <p><b>${won ? 'Victory' : 'Defeat'}</b> — ${esc(b.text)}</p>
-        <p class="note">Losses: ${esc(attacker.name)} −${b.attackerLoss} ship(s), ${esc(defender.name)} −${b.defenderLoss} ship(s).</p>
+        <p class="note">Losses: ${esc(attacker.name)} −${count(b.attackerLoss, 'ship')}, ${esc(defender.name)} −${count(b.defenderLoss, 'ship')}.</p>
       </div>`;
     }).join('');
     const rivals = Object.values(report.worlds).filter(r => r.worldId !== w.id);
@@ -897,8 +925,8 @@
         'Costs 10 Energy.', 'Yes, attack', 'Will launch'),
       panel('build', b, 'build-plan', '🏗 Build plan', b ? `${esc(C.BUILDINGS[b.id].name)} Lv${b.target}?` : '',
         b ? `Costs ${cost(b.cost)} from the shared treasury.` : '', 'Yes, build', 'Will be built'),
-      panel('ships', sp, 'build-plan', '🚀 Ship order', sp ? `Order ${sp.count} ship${sp.count > 1 ? 's' : ''}?` : '',
-        sp ? `Costs ${cost(sp.cost)} from the shared treasury. Ships cost 1 gold each per turn in upkeep.` : '', 'Yes, order', 'Will be built'),
+      panel('ships', sp, 'build-plan', '🚀 Ship order', sp ? `Order ${count(sp.count, 'ship')}?` : '',
+        sp ? `Costs ${cost(sp.cost)} from the shared treasury. Upkeep is 1 gold per 2 ships each turn.` : '', 'Yes, order', 'Will be built'),
       panel('aid', a, 'build-plan', '🤝 Aid plan', a ? `Send ${a.amount} ${a.resource} to ${esc(a.targetName)}?` : '',
         'Paid from the shared treasury.', 'Yes, send', 'Will be sent'),
       panel('treaty', t, 'build-plan', '📜 Trade treaty', !t ? '' : t.answer ? `Sign a trade treaty with ${esc(t.targetName)}?` : `Offer ${esc(t.targetName)} a trade treaty?`,
@@ -953,7 +981,7 @@
     const blocked = !voting ? 'Cards can be played during the council vote.' : s.me.cardsLeft <= 0 ? 'No card plays left this turn.' : '';
     const rivals = s.match.worlds.filter(x => x.id !== w.id);
     const openOptions = w.poll ? w.poll.options.filter(o => !o.vetoed) : [];
-    const allowance = `<p class="note">You can play ${s.me.cardAllowance} card${s.me.cardAllowance > 1 ? 's' : ''} per turn (smaller crews play more each, so every world plays about the same number). Left this turn: ${s.me.cardsLeft}.</p>`;
+    const allowance = `<p class="note">You can play ${count(s.me.cardAllowance, 'card')} per turn (smaller crews play more each, so every world plays about the same number). Left this turn: ${s.me.cardsLeft}.</p>`;
     return `${allowance}${blocked ? `<p class="note">${blocked}</p>` : ''}${inv.map(card => {
       let buttons = '';
       if (card.target === 'world') {
@@ -1021,8 +1049,7 @@
 
   // Match summary: built by the rules (results.summary) from what was actually applied.
   function contributionText(m) {
-    const n = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
-    return `${n(m.votes, 'vote')} · ${n(m.plans, 'plan')} carried out · ${n(m.cards, 'card')} played · ${n(m.raids, 'raid')} joined`;
+    return `${count(m.votes, 'vote')} · ${count(m.plans, 'plan')} carried out · ${count(m.cards, 'card')} played · ${count(m.raids, 'raid')} joined`;
   }
 
   function raidText(r) {
@@ -1069,7 +1096,7 @@
     if (sum.biggestRaid) lines.push(`${tr('Biggest raid')}: ${tr(raidText(sum.biggestRaid))}`);
     const crew = sum.crews[myId] || [];
     if (crew.length) lines.push(`${tr('Your crew')}: ` + crew.map(m => `${m.name} (${tr(contributionText(m))})`).join('; '));
-    lines.push(ONLINE_URL);
+    lines.push(ONLINE_URL + (LANG && '?' + LANG));
     return lines.join('\n');
   }
 
@@ -1104,7 +1131,7 @@
       case 'planVote': await send('planVote', { kind: d.kind, yes: d.yes === '1' }); break;
       case 'cancelPlan': await send('cancelPlan', { kind: d.kind }); break;
       case 'ships':
-        if (await send('proposeShips', { count: Number(d.count) }) !== null) toast(`Proposed ordering ${d.count} ship(s). Your crew votes until the vote ends.`);
+        if (await send('proposeShips', { count: Number(d.count) }) !== null) toast(`Proposed ordering ${count(Number(d.count), 'ship')}. Your crew votes until the vote ends.`);
         break;
       case 'raid': await send('proposeRaid', { targetId: d.id }); break;
       case 'aid':
@@ -1128,7 +1155,11 @@
       case 'fillBots': await send('fillBots'); break;
       case 'start': await send('start'); break;
       case 'restart': await send('restart'); break;
-      case 'tab': app.tab = d.tab; render(); break;
+      case 'tab':
+        app.tab = d.tab;
+        document.querySelector('.tab-body').scrollTop = 0; // another list starts at its top
+        render();
+        break;
       case 'copy':
         try {
           await navigator.clipboard.writeText(d.link);
@@ -1160,6 +1191,7 @@
     }
     const button = event.target.closest('[data-act]');
     if (!button || button.disabled) return;
+    app.waiting = ['vote', 'station', 'planVote', 'ready', 'skip'].includes(button.dataset.act); // the phase ends when all have done these
     act(button.dataset);
   });
 
@@ -1181,6 +1213,13 @@
     const code = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
     const session = tabStore.get('fc.session', null);
     const name = store.get('fc.name', '');
+    if (!code && session && session.practice) {
+      tabStore.remove('fc.session'); // kept again when the page closes, so a match that cannot be read is tried only once
+      try {
+        enterRoom(new LocalTransport(name, session.practice));
+        return;
+      } catch (error) { /* saved by an older version of the game */ }
+    }
     if (code && session && session.code === code && name) {
       try {
         enterRoom(await NetTransport.join(code, name, session.token));

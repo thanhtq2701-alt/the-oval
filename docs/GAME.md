@@ -120,7 +120,7 @@ Every world starts with as many cards as the largest crew has pilots and can pla
 - Reloading the page keeps your seat. If the host is away for 30 seconds in the lobby or after a match, a pilot who is there becomes the host.
 - Rooms, accounts and the ranking are saved, so a match goes on where it stopped after a server restart. A room nobody uses is removed after two hours.
 - Six quick signals, such as "Truce?" and "Need help here", let the worlds talk to each other.
-- Practice runs the same rules in the browser, with labelled bots and no server.
+- Practice runs the same rules in the browser, with labelled bots and no server. While the tab is open, a practice match also goes on after a reload.
 
 ## Putting the server online
 
