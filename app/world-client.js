@@ -281,12 +281,21 @@
 
   // ── Flow ─────────────────────────────────────────────────────────────────
 
+  // The address names the room the pilot is in. A language asked for in the link stays in it.
+  function setAddress(room) {
+    const query = new URLSearchParams(location.search);
+    if (room) query.set('room', room);
+    else query.delete('room');
+    const text = query.toString();
+    history.replaceState(null, '', 'world.html' + (text ? '?' + text : ''));
+  }
+
   function enterRoom(transport) {
     app.transport = transport;
     app.screen = null;
     if (!transport.offline) {
       tabStore.set('fc.session', { code: transport.code, token: transport.token });
-      history.replaceState(null, '', `world.html?room=${transport.code}`);
+      setAddress(transport.code);
     }
     transport.connect(onSnapshot);
     if (unlockedTitles().length) transport.send('title', { id: chosenTitle() }).catch(() => { /* the pilot plays without a title */ });
@@ -313,7 +322,7 @@
     app.screen = null;
     setConn('');
     tabStore.remove('fc.session');
-    history.replaceState(null, '', 'world.html');
+    setAddress(null);
     renderHome(message);
   }
 
@@ -479,7 +488,9 @@
     if (location.origin !== new URL(ONLINE_URL).origin) {
       const online = document.createElement('a');
       online.className = 'btn';
-      online.href = ONLINE_URL + location.search;
+      const query = new URLSearchParams(location.search);
+      if (window.TheOvalI18n) query.set('lang', window.TheOvalI18n.lang); // the other site does not know this choice
+      online.href = `${ONLINE_URL}?${query}`;
       online.textContent = 'Play online at fleet-council.onrender.com →';
       practice.after(online);
     }

@@ -42,7 +42,7 @@ function firstSnapshot(base, code, token) {
 
 // The real Fleet Council page script in a stand-in page that already holds a seat, talking to a real server.
 // Its event streams and timers are run by hand, so a test can end a stream the way a browser does.
-function openPage(base, seat) {
+function openPage(base, seat, query) {
   const elements = {};
   const storage = values => ({
     getItem: key => (key in values ? values[key] : null),
@@ -69,8 +69,13 @@ function openPage(base, seat) {
       getElementById: id => elements[id] || (elements[id] = { addEventListener(type, run) { this[type] = run; } }),
       querySelector: () => null
     },
-    location: { search: '?room=' + seat.code },
-    history: { replaceState() {} },
+    location: { search: '?room=' + seat.code + (query || '') },
+    history: {
+      replaceState(state, title, address) {
+        page.address = address;
+        context.location.search = address.replace(/^[^?]*/, '');
+      }
+    },
     localStorage: storage({ 'fc.name': JSON.stringify('Ada') }),
     sessionStorage: storage(page.session),
     EventSource: class {
@@ -1165,6 +1170,25 @@ test('a reload or a server restart keeps the seat in an online room; only a room
     page.runTimers();
     await until('the page goes home', () => page.html().includes('The room is no longer available.'));
     assert.equal(page.session['fc.session'], undefined);
+  } finally {
+    await app.stop();
+  }
+});
+
+test('a language asked for in the link stays in the address, in a room and after leaving it', async function () {
+  const { app, base, post } = await startApp(tempStorage());
+  try {
+    const seat = await post('/api/create', { name: 'Ada' });
+    const page = openPage(base, seat, '&lang=en');
+    await until('the page takes its seat', () => page.streams.length === 1);
+    assert.equal(page.address, `world.html?room=${seat.code}&lang=en`);
+    page.press('leave');
+    assert.equal(page.address, 'world.html?lang=en');
+    const plain = openPage(base, seat);
+    await until('the page takes a seat', () => plain.streams.length === 1);
+    assert.equal(plain.address, 'world.html?room=' + seat.code);
+    plain.press('leave');
+    assert.equal(plain.address, 'world.html');
   } finally {
     await app.stop();
   }
