@@ -15,6 +15,7 @@
   const PHASE_LABEL = { vote: 'Council vote', report: 'Turn report', lobby: 'Lobby', ended: 'Match over' };
   // Where online rooms run. Static copies of the site link here instead of offering broken buttons.
   const ONLINE_URL = 'https://fleet-council.onrender.com/world.html';
+  const RETRY_MS = 2000; // between two tries to get back into a room
 
   const app = { transport: null, snap: null, clockOffset: 0, screen: null, cache: {}, tab: 'galaxy', busy: false };
 
@@ -184,7 +185,10 @@
     });
     let data = {};
     try { data = await response.json(); } catch (error) { /* empty body */ }
-    if (!response.ok && !('ok' in data)) throw new Error(data.error || 'The server did not answer.');
+    if (!response.ok && !('ok' in data)) {
+      // refused: the game server itself said no. Without it nobody answered, or the host sent its own error page.
+      throw Object.assign(new Error(data.error || 'The server did not answer.'), { refused: !!data.error });
+    }
     return data;
   }
 
@@ -211,12 +215,10 @@
       this.events.onmessage = event => onSnapshot(JSON.parse(event.data));
       this.events.onopen = () => setConn('');
       this.events.onerror = () => {
-        if (this.events.readyState === EventSource.CLOSED) {
-          tabStore.remove('fc.session');
-          leaveToHome('The room is no longer available.');
-        } else {
-          setConn('Reconnecting…');
-        }
+        setConn('Reconnecting…');
+        // CLOSED: the browser will not try again, because the server refused the stream or because this
+        // page is being reloaded. In the second case the next page takes the seat, so it is not given up here.
+        if (this.events.readyState === EventSource.CLOSED) setTimeout(() => rejoin(this), RETRY_MS);
       };
     }
 
@@ -288,6 +290,20 @@
     }
     transport.connect(onSnapshot);
     if (unlockedTitles().length) transport.send('title', { id: chosenTitle() }).catch(() => { /* the pilot plays without a title */ });
+  }
+
+  // Takes the same seat again with its token. Only the server can say that the room is gone;
+  // while nobody answers (a restart, a lost network) keep trying.
+  async function rejoin(transport) {
+    if (app.transport !== transport) return; // the pilot has left meanwhile
+    try {
+      const again = await NetTransport.join(transport.code, store.get('fc.name', ''), transport.token);
+      if (app.transport === transport) enterRoom(again);
+    } catch (error) {
+      if (app.transport !== transport) return;
+      if (error.refused) leaveToHome('The room is no longer available.');
+      else setTimeout(() => rejoin(transport), RETRY_MS);
+    }
   }
 
   function leaveToHome(message) {

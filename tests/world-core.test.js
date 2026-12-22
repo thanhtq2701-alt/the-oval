@@ -5,6 +5,7 @@ const core = require('../app/world-core.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const vm = require('vm');
 const { Room } = require('../app/world-room.js');
 const { fileStorage, upstashStorage } = require('../server/storage.js');
 const { createApp } = require('../server/server.js');
@@ -37,6 +38,66 @@ function firstSnapshot(base, code, token) {
     });
     req.on('error', fail);
   });
+}
+
+// The real Fleet Council page script in a stand-in page that already holds a seat, talking to a real server.
+// Its event streams and timers are run by hand, so a test can end a stream the way a browser does.
+function openPage(base, seat) {
+  const elements = {};
+  const storage = values => ({
+    getItem: key => (key in values ? values[key] : null),
+    setItem(key, value) { values[key] = value; },
+    removeItem(key) { delete values[key]; }
+  });
+  const page = { streams: [], timers: [], requests: [], serverDown: false };
+  page.session = { 'fc.session': JSON.stringify({ code: seat.code, token: seat.token }) };
+  page.html = () => elements.view.innerHTML || '';
+  page.endStream = () => {
+    const stream = page.streams[page.streams.length - 1];
+    stream.readyState = 2;
+    stream.onerror();
+  };
+  page.runTimers = () => page.timers.splice(0).forEach(run => run());
+  page.press = act => elements.view.click({ target: { closest: selector => (selector === '[data-act]' ? { dataset: { act } } : null) } });
+  const context = {
+    FleetCouncilContent: content,
+    FleetCouncilCore: core,
+    FleetCouncilRoom: { Room },
+    FleetCouncilArt: require('../app/world-art.js'),
+    URLSearchParams,
+    document: {
+      getElementById: id => elements[id] || (elements[id] = { addEventListener(type, run) { this[type] = run; } }),
+      querySelector: () => null
+    },
+    location: { search: '?room=' + seat.code },
+    history: { replaceState() {} },
+    localStorage: storage({ 'fc.name': JSON.stringify('Ada') }),
+    sessionStorage: storage(page.session),
+    EventSource: class {
+      static CLOSED = 2;
+      constructor(url) {
+        this.url = url;
+        this.readyState = 1;
+        page.streams.push(this);
+      }
+      close() { this.readyState = 2; }
+    },
+    fetch(route, options) {
+      if (options.method === 'POST') page.requests.push(JSON.parse(options.body).type || route);
+      return page.serverDown ? Promise.resolve(new Response('<h1>Bad gateway</h1>', { status: 502 })) : fetch(base + route, options);
+    },
+    setTimeout(run) { page.timers.push(run); },
+    clearTimeout() {},
+    setInterval() {}
+  };
+  context.window = context;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../app/world-client.js'), 'utf8'), context);
+  return page;
+}
+
+async function until(what, check) {
+  for (let i = 0; i < 200 && !check(); i++) await new Promise(done => setTimeout(done, 10));
+  assert.ok(check(), what);
 }
 
 // Tests run one after another so the server tests never overlap.
@@ -1056,6 +1117,54 @@ test('a malformed address gets an answer, never stops the server and never leave
     for (const target of ['/', '/?room=ABCD', '/world.html', '/feedback.html', '/app/world-core.js', '/app/world%2Dcore.js', '/web/world.css', '/healthz']) {
       assert.equal(await status(target), 200, target);
     }
+  } finally {
+    await app.stop();
+  }
+});
+
+test('a reload or a server restart keeps the seat in an online room; only a room that is gone leads home', async function () {
+  const { app, base, post } = await startApp(tempStorage());
+  try {
+    const seat = await post('/api/create', { name: 'Ada' });
+    const page = openPage(base, seat);
+    await until('the page takes its seat', () => page.streams.length === 1);
+
+    // Reloading: the browser ends the stream for good a moment before the page goes away.
+    page.endStream();
+    assert.deepEqual(page.requests, ['/api/join']);
+    assert.equal(JSON.parse(page.session['fc.session']).token, seat.token);
+
+    // The page is still there, so the server refused the stream: a restart, then the room is back.
+    page.serverDown = true;
+    page.runTimers();
+    await until('the page keeps trying', () => page.timers.length === 1);
+    assert.equal(page.html(), '');
+    page.serverDown = false;
+    page.runTimers();
+    await until('the page takes the same seat again', () => page.streams.length === 2);
+    assert.ok(page.streams[1].url.includes(seat.token));
+    assert.equal(app.rooms.get(seat.code).players.size, 1);
+
+    // Leaving is final, before the page asks for the seat again and also while it is asking.
+    for (const asking of [false, true]) {
+      const other = openPage(base, seat);
+      await until('the other page takes a seat', () => other.streams.length === 1);
+      other.endStream();
+      if (asking) other.runTimers();
+      other.press('leave');
+      other.runTimers();
+      await until('the pilot is out', () => app.rooms.get(seat.code).players.size === 0);
+      await new Promise(done => setTimeout(done, 50));
+      assert.deepEqual(other.requests, asking ? ['/api/join', '/api/join', 'leave'] : ['/api/join', 'leave']);
+      assert.equal(other.streams.length, 1);
+      assert.equal(other.session['fc.session'], undefined);
+    }
+
+    app.rooms.delete(seat.code);
+    page.endStream();
+    page.runTimers();
+    await until('the page goes home', () => page.html().includes('The room is no longer available.'));
+    assert.equal(page.session['fc.session'], undefined);
   } finally {
     await app.stop();
   }
