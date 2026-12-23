@@ -97,6 +97,8 @@
       'Một thế giới khác mời bạn ký hiệp ước thương mại. Hãy bỏ phiếu ở ô Hiệp ước thương mại: mỗi lượt cả hai bên đều nhận thêm vàng và quặng, và không bên nào được đột kích bên kia.',
     'Not stored: email, phone number, real name, IP address or location. There are no cookies and no third-party analytics. The Sui wallet and NFT buttons are demos: nothing is sent or recorded. The game runs on Render and keeps its data in Upstash Redis; these hosts may keep short technical logs.':
       'Không lưu: email, số điện thoại, tên thật, địa chỉ IP hay vị trí. Không có cookie và không dùng công cụ phân tích của bên thứ ba. Nút ví Sui và NFT chỉ là bản demo: không gửi hay ghi lại gì cả. Game chạy trên Render và lưu dữ liệu ở Upstash Redis; hai dịch vụ này có thể giữ nhật ký kỹ thuật ngắn hạn.',
+    'To keep one person from filling the server or guessing PINs, it remembers your IP address in memory for about an hour after you open or join a room, enter a wrong PIN or send feedback. It is never saved.':
+      'Để một người không thể mở hết phòng hay dò PIN, server nhớ địa chỉ IP của bạn trong bộ nhớ khoảng một giờ sau khi bạn mở hoặc vào phòng, nhập sai PIN hay gửi góp ý. Địa chỉ này không bao giờ được lưu lại.',
     'A copy of the game also runs on GitHub Pages, without online rooms, counters or feedback; GitHub logs the IP addresses of its visitors for security. On every page the fonts come from Google Fonts, so your browser also contacts Google.':
       'Một bản sao của game cũng chạy trên GitHub Pages, không có phòng online, bộ đếm và góp ý; GitHub ghi lại địa chỉ IP của người truy cập vì lý do bảo mật. Phông chữ trên mọi trang lấy từ Google Fonts, nên trình duyệt của bạn cũng kết nối tới Google.',
     'Deleting your data': 'Xóa dữ liệu của bạn',

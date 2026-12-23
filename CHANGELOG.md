@@ -4,7 +4,8 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 
 ## Sắp có
 
-- **Fleet Council:** chơi online được với những tên như "Constructor". Trước đây server báo nhầm tên này đã có mã PIN bảo vệ, và nhập mã PIN thì báo lỗi. (#64)
+- **Fleet Council:** người khác nhập sai PIN không còn khóa được tên của bạn: chỉ nơi nhập sai phải chờ 10 phút. (#65)
+- **Fleet Council:** một người không còn mở hết phòng của server được: mỗi mạng mở tối đa 20 phòng một giờ. (#65)
 
 ## 23/12/2026
 
@@ -14,6 +15,7 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 - **Fleet Council:** server không còn dừng vì một lệnh sai. Nếu một phòng gặp lỗi thì chỉ phòng đó đóng lại, và người trong phòng thấy ngay lý do trên màn hình chính; các phòng khác chơi tiếp. (#57)
 - **Cả hai chế độ:** các ô chọn (nhạc nền, danh hiệu phi công, góp ý) dễ đọc trên mọi trình duyệt đã thử; trước đây có trình duyệt hiện chữ nhạt trên nền trắng. (#59)
 - **Fleet Council:** hướng dẫn chơi nói rõ hơn về kế hoạch của đội: im lặng không bị tính là phản đối, nhưng đội 3–4 người cần ít nhất hai phiếu đồng ý. Luật chơi không đổi. (#58)
+- **Fleet Council:** chơi online được với những tên như "Constructor". Trước đây server báo nhầm tên này đã có mã PIN bảo vệ, và nhập mã PIN thì báo lỗi. (#64)
 
 ## 22/12/2026
 

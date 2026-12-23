@@ -18,7 +18,7 @@ async function startApp(storage) {
   const app = createApp({ storage });
   const port = await app.start(0);
   const base = `http://127.0.0.1:${port}`;
-  const post = (route, body) => fetch(base + route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const post = (route, body, headers) => fetch(base + route, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers), body: JSON.stringify(body) })
     .then(async r => Object.assign({ status: r.status }, await r.json()));
   return { app, base, post };
 }
@@ -1359,6 +1359,67 @@ test('PIN accounts protect a pilot name, lock after repeated wrong PINs and rank
     assert.deepEqual(ranking.players.map(p => p.name), ['Thanh']);
     assert.equal(ranking.players[0].matches, 1);
   } finally {
+    await app.stop();
+  }
+});
+
+test('one network address cannot fill the server, guess PINs for long or lock a pilot out elsewhere', async function () {
+  const { app, post } = await startApp({ get: async () => null, set: async () => {}, del: async () => {} });
+  const realNow = Date.now;
+  // What Render's proxy sends: its own header with the real address, after whatever the visitor claims.
+  const from = (address, claimed) => ({ 'CF-Connecting-IP': address, 'X-Forwarded-For': `${claimed || address}, ${address}` });
+  const crowd = from('203.0.113.7');
+  const home = from('198.51.100.1');
+  const times = (n, action) => Promise.all(Array.from({ length: n }, (_, i) => action(i)));
+  const statuses = replies => replies.map(r => r.status).sort().join();
+  const all = (n, status) => Array(n).fill(status).join();
+  try {
+    // Rooms: 20 an hour, also when they are asked for at once under invented addresses and new names with a PIN.
+    const opened = await times(25, i => post('/api/create', { name: 'Flood' + i, pin: '1234' }, from('203.0.113.7', '10.0.0.' + i)));
+    assert.equal(statuses(opened), all(20, 200) + ',' + all(5, 429));
+    assert.equal(app.rooms.size, 20);
+    assert.equal(opened.find(r => r.status === 429).error, 'Many rooms were opened from your network in the last hour. Try again later.');
+    const host = await post('/api/create', { name: 'Ada', pin: '2468' }, home);
+    assert.equal(host.status, 200);
+
+    // Joining: 60 tries in ten minutes, wrong codes included. Going back to one's own seat is never refused.
+    const guest = await post('/api/join', { code: host.code, name: 'Guest' }, crowd);
+    assert.equal(guest.status, 200);
+    assert.equal(statuses(await times(60, () => post('/api/join', { code: 'ZZZZ', name: 'Guest' }, crowd))), all(59, 404) + ',429');
+    assert.equal((await post('/api/join', { code: host.code, name: 'Guest', token: guest.token }, crowd)).playerId, guest.playerId);
+
+    // PINs: the right one forgets the wrong ones before it; five wrong ones close the name for that address only.
+    for (const pin of ['0000', '0000', '0000', '0000', '2468', '0000', '2468']) {
+      assert.equal((await post('/api/join', { code: host.code, name: 'Ada', pin }, home)).status, pin === '2468' ? 200 : 403);
+    }
+    const guesser = from('192.0.2.9');
+    const guess = (name, pin) => post('/api/join', { code: host.code, name, pin }, guesser);
+    assert.equal(statuses(await times(5, () => guess('Ada', '0000'))), all(5, 403));
+    assert.equal((await guess('Ada', '2468')).error, 'Too many wrong PINs for this name. Try again in a few minutes.');
+    assert.equal((await post('/api/join', { code: host.code, name: 'Ada', pin: '2468' }, home)).playerId, host.playerId);
+    // Twenty wrong ones, whatever the names, close every name with a PIN for it.
+    for (const name of ['Flood0', 'Flood1', 'Flood2']) await times(5, () => guess(name, '0000'));
+    assert.equal((await guess('Flood3', '1234')).error, 'Too many wrong PINs from your network. Try again in a few minutes.');
+    assert.equal((await guess('Newcomer')).status, 200);
+
+    // Feedback: an invented address does not get around the pause between two messages.
+    assert.equal((await post('/api/feedback', { text: 'One' }, from('192.0.2.9', '10.0.0.1'))).status, 200);
+    assert.equal((await post('/api/feedback', { text: 'Two' }, from('192.0.2.9', '10.0.0.2'))).status, 429);
+
+    // One home has many IPv6 addresses: the first half names the home.
+    const v6 = await times(21, i => post('/api/create', { name: 'Six' }, from('2001:db8:1:2::' + (i + 1).toString(16))));
+    assert.equal(statuses(v6), all(20, 200) + ',429');
+    assert.equal((await post('/api/create', { name: 'Six' }, from('2001:db8:1:3::1'))).status, 200);
+
+    Date.now = () => realNow() + 11 * 60 * 1000;
+    assert.equal((await guess('Ada', '2468')).playerId, host.playerId);
+    assert.equal((await post('/api/create', { name: 'Late' }, crowd)).status, 429);
+    Date.now = () => realNow() + 61 * 60 * 1000;
+    await app.flush(); // the save every 15 seconds also forgets the addresses
+    assert.equal(app.recent.size, 0);
+    assert.equal((await post('/api/create', { name: 'Late' }, crowd)).status, 200);
+  } finally {
+    Date.now = realNow;
     await app.stop();
   }
 });
