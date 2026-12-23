@@ -76,6 +76,7 @@ Then open `http://localhost:8080/?lang=en`. Press Ctrl+C to stop.
 ## More to read
 
 - [docs/GAME.md](docs/GAME.md): the rules of both modes, how to put the server online, and what each file does.
+- [docs/BALANCE.md](docs/BALANCE.md): is a crew of four fair against one pilot? The question, the method and the numbers.
 - [docs/PROJECT.md](docs/PROJECT.md): decisions, measurements and history (in Vietnamese).
 - [CHANGELOG.md](CHANGELOG.md): what changed for players (in Vietnamese).
 

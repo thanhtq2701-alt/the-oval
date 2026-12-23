@@ -170,6 +170,7 @@ There is no build step. The pages load plain scripts that attach to `window` (`T
 | `tools/run-checks.cmd` | Every check in one command (Windows) |
 | `tools/sim/` | Balance simulators: `fleet.js` plays bots against bots, `oval.js` plays solo runs |
 | `docs/PROJECT.md` | Decisions, status, measurements and pull request history (Vietnamese) |
+| `docs/BALANCE.md` | Is a crew of four fair against one pilot? Method, numbers and what they mean |
 | `docs/PLAYTEST.md` | Plan for the first playtest (Vietnamese) |
 | `CHANGELOG.md` | What players see change (Vietnamese) |
 | `old/` | Archive: early planning documents and the hackathon slides and script |

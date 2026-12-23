@@ -2,15 +2,10 @@
 
 Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
 
-## Sắp có
-
-- **Fleet Council:** khi bạn đề xuất đặt tàu, gửi viện trợ hay ký hiệp ước, game báo ngay là đề xuất đã được gửi và đội đang bỏ phiếu. Trước đây thông báo này không hiện. (#67)
-- **Fleet Council:** phí nuôi tàu ghi rõ là làm tròn lên: 3 tàu tốn 2 vàng mỗi lượt. Luật không đổi. (#67)
-- **Fleet Council:** bảng xếp hạng luyện tập trên máy lưu được cả những tên như "Constructor". (#67)
-
 ## 23/12/2026
 
 - **Fleet Council:** bầu xong, ngay dưới phiếu của bạn có đồng hồ và những việc bạn còn quyết định được trong lượt: trạm của bạn và các kế hoạch của đội đang chờ phiếu. Trước đây trang trông như đứng yên cho tới khi hết giờ. (#62)
+- **Fleet Council:** khi bạn đề xuất đặt tàu, gửi viện trợ hay ký hiệp ước, game báo ngay là đề xuất đã được gửi và đội đang bỏ phiếu. Trước đây thông báo này không hiện. (#67)
 - **Fleet Council:** người khác nhập sai PIN không còn khóa được tên của bạn: chỉ nơi nhập sai phải chờ 10 phút. (#65)
 - **Fleet Council:** một người không còn mở hết phòng của server được: mỗi mạng mở tối đa 20 phòng một giờ. (#65)
 - **Cả hai chế độ:** gợi ý ván đầu tự đóng khi game sang màn hình khác. Trước đây, nếu bạn không bấm Đã hiểu, gợi ý của màn hình trước vẫn nằm lại và gợi ý mới phải chờ. (#59)
@@ -19,6 +14,8 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 - **Cả hai chế độ:** các ô chọn (nhạc nền, danh hiệu phi công, góp ý) dễ đọc trên mọi trình duyệt đã thử; trước đây có trình duyệt hiện chữ nhạt trên nền trắng. (#59)
 - **Fleet Council:** hướng dẫn chơi nói rõ hơn về kế hoạch của đội: im lặng không bị tính là phản đối, nhưng đội 3–4 người cần ít nhất hai phiếu đồng ý. Luật chơi không đổi. (#58)
 - **Fleet Council:** chơi online được với những tên như "Constructor". Trước đây server báo nhầm tên này đã có mã PIN bảo vệ, và nhập mã PIN thì báo lỗi. (#64)
+- **Fleet Council:** phí nuôi tàu ghi rõ là làm tròn lên: 3 tàu tốn 2 vàng mỗi lượt. Luật không đổi. (#67)
+- **Fleet Council:** bảng xếp hạng luyện tập trên máy lưu được cả những tên như "Constructor". (#67)
 
 ## 22/12/2026
 
