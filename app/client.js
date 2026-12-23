@@ -355,6 +355,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       pendingAdvance = { isArc, effectiveChoice };
       awaitingContinue = true;
       saveRun({ pending: pendingAdvance }); // the choice counts even if the page is closed now
+      closeTip();
       tip('solo-result');
     }
 
@@ -363,6 +364,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       const next = pendingAdvance;
       awaitingContinue = false;
       pendingAdvance = null;
+      closeTip();
       document.getElementById('notices').innerHTML = ''; // they belong to the turn that raised them
       window.scrollTo(0, 0);
       advanceRun(next);
@@ -742,7 +744,7 @@ const Art = window.TheOvalArt; // illustrations; the simulator runs without them
       if (window.TheOvalTips) window.TheOvalTips.show(id);
     }
 
-    // A tip is about the run on screen: it goes when the run does.
+    // A tip is about what is on screen: it goes when the game moves on.
     function closeTip() {
       if (window.TheOvalTips) window.TheOvalTips.clear();
     }

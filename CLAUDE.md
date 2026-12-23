@@ -18,7 +18,7 @@ Browser scripts are classic scripts that attach to `window` (`TheOval*`, `FleetC
 
 Language: the game is written in English and shown in Vietnamese by default. `app/i18n.js` translates text as it appears on the page (exact phrases, then patterns for texts with numbers or names) using `data/vi-common.js`, `data/vi-solo-ui.js`, `data/vi-solo-content.js`, `data/vi-fleet-ui.js` and `data/vi-fleet-content.js`; the player's choice (`oval.lang`) is remembered in the browser. Rules, data, counters and the simulators stay in English.
 
-First-game tips: `app/tips.js` (`TheOvalTips.show(id)`, texts in `TIPS`, Vietnamese in `data/vi-common.js`) shows each tip once; seen tips are remembered in the browser (`oval.tips`). Both clients call it through a guarded `tip(id)` helper so the simulators run without it.
+First-game tips: `app/tips.js` (`TheOvalTips.show(id)`, texts in `TIPS`, Vietnamese in `data/vi-common.js`) shows each tip once; seen tips are remembered in the browser (`oval.tips`). Both clients call it through a guarded `tip(id)` helper so the simulators run without it, and take the tip away with `closeTip()` when the game moves on to another screen.
 
 Thanh's City: The Oval is the Công viên giải trí building of Thanh's City (`https://thanhcity.onrender.com`). `app/city.js` puts a small sign in every `[data-city]` element (solo title screen, Fleet Council footer): the link back to the city and the city's other products, listed only in its `CITY` constant; Vietnamese in `data/vi-common.js`. Links only: no tracking, cookies or network calls. The city lists every product too: tell the owner before changing a product's name, address, scope or intro line, never change it on one side only. City roadmap for The Oval: `docs/PROJECT.md` section 7.
 

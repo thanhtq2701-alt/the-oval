@@ -69,8 +69,8 @@
     'Turn off tips': 'Tắt gợi ý',
     'Show tips again': 'Xem lại gợi ý',
     'Tips are on again': 'Đã bật lại gợi ý',
-    'These five bars must stay in balance; a bar flashing red is in danger. If the Energy Core reaches 0, the station collapses and the run ends.':
-      'Hãy giữ năm chỉ số này cân bằng; chỉ số nhấp nháy đỏ là đang nguy hiểm. Nếu Lõi năng lượng về 0, trạm sụp đổ và ván kết thúc.',
+    'Keep Approval, Economy and Loyalty up, Tension down, and Control near the middle. A bar that flashes red is in danger. If Energy reaches 0, the run ends.':
+      'Giữ Ủng hộ, Kinh tế và Trung thành ở mức cao, Căng thẳng ở mức thấp, Kiểm soát ở khoảng giữa. Chỉ số nhấp nháy đỏ là đang nguy hiểm. Năng lượng về 0 thì ván kết thúc.',
     'Each turn brings one hard call. Tap an option to select it, then tap it again to confirm.':
       'Mỗi lượt là một quyết định khó. Chạm vào một lựa chọn để chọn, rồi chạm lần nữa để xác nhận.',
     'The result and the bars show what actually changed. Press Continue for the next turn.':

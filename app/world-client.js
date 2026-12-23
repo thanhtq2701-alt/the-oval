@@ -114,7 +114,7 @@
   function openScreen(key, html) {
     app.screen = key;
     app.cache = {};
-    if (window.TheOvalTips) window.TheOvalTips.clear();
+    closeTip();
     draw(view, html);
     window.scrollTo(0, 0);
   }
@@ -660,6 +660,8 @@
     if (s.phase === 'vote') renderPoll(s, world);
     else renderReport(s, world);
     renderSide(s, world);
+    const phase = s.phase + s.match.turn;
+    if (app.phase !== phase) closeTip(); // it was about the last vote or report
     // First-game tips (app/tips.js), each shown once.
     if (s.phase === 'vote') {
       // Spread over the first turns: the vote and the station, then the planet, then raids.
@@ -673,7 +675,6 @@
       tip('fleet-report');
     }
     // The report replaces the vote, and the next vote the report: a pilot who was waiting for it reads it from its top.
-    const phase = s.phase + s.match.turn;
     const council = document.getElementById('g-council');
     if (app.phase !== phase && app.waiting && council.getBoundingClientRect().top < 0) council.scrollIntoView();
     app.phase = phase;
@@ -681,6 +682,10 @@
 
   function tip(id) {
     if (window.TheOvalTips) window.TheOvalTips.show(id);
+  }
+
+  function closeTip() {
+    if (window.TheOvalTips) window.TheOvalTips.clear();
   }
 
   function planetKey(w) {

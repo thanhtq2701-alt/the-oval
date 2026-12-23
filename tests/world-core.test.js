@@ -78,7 +78,7 @@ function openPage(base, seat, query, hostname, session) {
     setItem(key, value) { values[key] = value; },
     removeItem(key) { delete values[key]; }
   });
-  const page = { elements, streams: [], timers: [], requests: [], fetched: [], serverDown: false };
+  const page = { elements, streams: [], timers: [], requests: [], fetched: [], tips: [], serverDown: false };
   page.session = session || (seat ? { 'fc.session': JSON.stringify({ code: seat.code, token: seat.token }) } : {});
   page.html = id => (elements[id || 'view'] || {}).innerHTML || '';
   page.show = snapshot => page.streams[page.streams.length - 1].onmessage({ data: JSON.stringify(snapshot) });
@@ -100,6 +100,7 @@ function openPage(base, seat, query, hostname, session) {
     FleetCouncilArt: require('../app/world-art.js'),
     URLSearchParams,
     TheOvalI18n: { lang: /lang=(en|vi)|$/.exec(query || '')[1] || 'vi', t: text => text },
+    TheOvalTips: { show(id) { page.tips.push(id); }, clear() { page.tips.push('close'); } },
     addEventListener(type, run) { page[type] = run; },
     scrollTo() {},
     document,
@@ -1570,6 +1571,32 @@ test('playing by keyboard, the focus stays on the same button when the page is d
     page.focus('g-base', 'harvest');
     show('harvest', { buildingId: 'mine' });
     assert.equal(page.focused(), page.elements['g-base']); // the button is still there, but switched off
+  } finally {
+    await app.stop();
+  }
+});
+
+test('a tip goes when the report replaces the vote and when the next vote replaces the report', async function () {
+  const { app, base, post } = await startApp(tempStorage());
+  try {
+    const seat = await post('/api/create', { name: 'Ada' });
+    const room = app.rooms.get(seat.code);
+    const ada = room.playerByToken(seat.token);
+    const page = openPage(base, seat);
+    await until('the page takes its seat', () => page.streams.length === 1);
+    ['fillBots', 'start'].forEach(type => assert.ok(room.command(ada.id, type, {}, Date.now()).ok, type));
+    const draw = () => {
+      page.tips.length = 0;
+      page.show(room.snapshot(ada.id, Date.now()));
+      return page.tips;
+    };
+    draw();
+    assert.deepEqual(draw(), ['fleet-vote', 'fleet-station']); // the same vote drawn again keeps its tip
+    room.lockAndResolve(Date.now());
+    assert.deepEqual(draw(), ['close', 'fleet-report']);
+    assert.deepEqual(draw(), ['fleet-report']);
+    room.beginVote(Date.now());
+    assert.equal(draw()[0], 'close');
   } finally {
     await app.stop();
   }
