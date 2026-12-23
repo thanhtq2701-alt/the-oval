@@ -2,12 +2,9 @@
 
 Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
 
-## Sắp có
-
-- **Fleet Council:** bầu xong, ngay dưới phiếu của bạn có đồng hồ và những việc bạn còn quyết định được trong lượt: trạm của bạn và các kế hoạch của đội đang chờ phiếu. Trước đây trang trông như đứng yên cho tới khi hết giờ. (#62)
-
 ## 23/12/2026
 
+- **Fleet Council:** bầu xong, ngay dưới phiếu của bạn có đồng hồ và những việc bạn còn quyết định được trong lượt: trạm của bạn và các kế hoạch của đội đang chờ phiếu. Trước đây trang trông như đứng yên cho tới khi hết giờ. (#62)
 - **Cả hai chế độ:** gợi ý ván đầu tự đóng khi game sang màn hình khác. Trước đây, nếu bạn không bấm Đã hiểu, gợi ý của màn hình trước vẫn nằm lại và gợi ý mới phải chờ. (#59)
 - **Chơi đơn:** gợi ý đầu tiên nói rõ chỉ số nào cần giữ cao, chỉ số nào giữ thấp, thay vì chỉ nhắc "giữ cân bằng". (#59)
 - **Fleet Council:** server không còn dừng vì một lệnh sai. Nếu một phòng gặp lỗi thì chỉ phòng đó đóng lại, và người trong phòng thấy ngay lý do trên màn hình chính; các phòng khác chơi tiếp. (#57)
