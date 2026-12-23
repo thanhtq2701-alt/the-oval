@@ -460,7 +460,9 @@ test('aid is a crew plan: a teammate can block it, an approved shipment moves 20
   assert.equal(match.worlds.nova.ore, 80);   // received 30
   assert.ok(reports.nova.notes.some(n => n.includes('Aurora Prime sent you aid: +30 ore')));
   assert.equal(match.worlds.aurora.stats.morale, 50 - 2 - 2 + 4 - 1 - 1); // two neutral polls, goodwill, morale drift
-  assert.match(core.raidLockReason(match, match.worlds.nova, match.worlds.aurora) || '', /peace pact/);
+  // It arrived on turn 2: no raid back on turns 3 and 4.
+  const pact = [3, 4, 5].map(turn => /peace pact/.test(core.raidLockReason(Object.assign(match, { turn }), match.worlds.nova, match.worlds.aurora)));
+  assert.deepEqual(pact, [true, true, false]);
   assert.equal(match.players.a1.exp - expBefore, core.EXP.aid + core.EXP.vote);
 });
 
@@ -651,6 +653,26 @@ test('a solo pilot against a crew of four holds and plays as many cards as the w
   assert.throws(() => core.playCard(match, 'w0p0', 'r5'), /No special card plays left/);
 });
 
+test('one harvest in four finds a card; a pilot holds five at most, and twenty when alone against four', function () {
+  const match = crewMatch([1, 4]);
+  core.startTurn(match);
+  const harvest = (id, world) => {
+    match.worlds[world].buildings.mine.storage = 10;
+    return core.harvest(match, id, 'mine').card;
+  };
+  let found = 0;
+  for (let i = 0; i < 4000; i++) {
+    match.players.w0p0.inventory = [];
+    if (harvest('w0p0', 'aurora')) found++;
+  }
+  assert.ok(found > 900 && found < 1100, found + ' cards in 4000 harvests');
+  for (let i = 0; i < 400; i++) {
+    harvest('w0p0', 'aurora');
+    harvest('w1p0', 'nova');
+  }
+  assert.deepEqual(['w0p0', 'w1p0'].map(id => match.players[id].inventory.length), [20, 5]);
+});
+
 test('raids pay big spoils, give the loser revenge and the underdog bonus, and repelling pays a bounty', function () {
   const match = twoWorldMatch();
   core.startTurn(match);
@@ -678,8 +700,9 @@ test('raids pay big spoils, give the loser revenge and the underdog bonus, and r
   assert.equal(defender.underdog, true);
   assert.equal(attacker.underdog, false);
   // The estimate counts the Energy the raid will spend, exactly like the battle.
-  const plain = defender.ships * 10 * (0.75 + (defender.stats.energy - core.RAID_ENERGY_COST) / 200);
-  assert.equal(core.raidOdds(match, defender, attacker).attack, Math.round(plain * core.REVENGE_ATTACK));
+  defender.ships = 3; // the raid took its only ship
+  const plain = 3 * 10 * (0.75 + (defender.stats.energy - core.RAID_ENERGY_COST) / 200) * 1.1; // its Navigator steers for the attack
+  assert.equal(core.raidOdds(match, defender, attacker).attack, Math.round(plain * 1.3));
   const shown = core.raidOdds(match, defender, attacker);
   defender.stats.energy -= core.RAID_ENERGY_COST;
   assert.deepEqual(core.raidOdds(match, defender, attacker, true), shown);
@@ -704,7 +727,7 @@ test('raids pay big spoils, give the loser revenge and the underdog bonus, and r
   assert.ok(second.worlds.nova.gold > goldBefore);
 });
 
-test('a won raid moves the loot from one world to the other and costs Energy; a repelled one costs a third of the ships', function () {
+test('a won raid moves the loot from one world to the other and costs Energy; a repelled one costs 35% of the ships', function () {
   const raid = (attackerShips, defenderShips) => {
     const match = twoWorldMatch();
     match.turn = 2; // raids open
@@ -730,11 +753,40 @@ test('a won raid moves the loot from one world to the other and costs Energy; a 
   assert.deepEqual([won.aurora.gold, won.aurora.ore], [50 + 20 + 10 + 30 - 3, 50 + 20 + 30]);
   assert.equal(won.aurora.stats.energy, 50 - 10); // the raid; the Reactor makes up for the upkeep
   assert.deepEqual(won.exp, [5 + 20, 5]); // a vote, and the raid
+  assert.equal(won.aurora.stats.morale - won.nova.stats.morale, 5); // the raided world loses heart
+  assert.equal(raid(12, 4).nova.ships, 3); // a quarter of the defending ships
 
-  const repelled = raid(5, 6);
+  const repelled = raid(6, 6);
   assert.equal(repelled.winner, 'nova');
-  assert.equal(repelled.aurora.ships, 3); // 35% of five ships are lost, rounded up
+  assert.equal(repelled.aurora.ships, 3); // 35% of six ships are lost, rounded up
+  assert.equal(raid(5, 6).aurora.ships, 3); // two of five
+  assert.equal(repelled.nova.ships, 5); // the defender loses one
+  assert.equal(repelled.nova.stats.security - repelled.aurora.stats.security, 3);
   assert.deepEqual(repelled.exp, [5, 5 + 8]);
+});
+
+test('luck moves each side of a battle by up to 15% around the estimate', function () {
+  const swings = [];
+  for (let seed = 1; seed <= 300; seed++) {
+    const match = twoWorldMatch();
+    match.turn = 2;
+    core.startTurn(match);
+    neutralPoll(match, 'aurora');
+    neutralPoll(match, 'nova');
+    idleStations(match);
+    match.worlds.aurora.ships = match.worlds.nova.ships = 100; // big numbers, so that rounding does not count
+    core.proposeRaid(match, 'a1', 'nova');
+    match.rngState = seed * 7919;
+    // The poll moves the stats the strengths depend on, so each side is compared with its own average.
+    const { attack, defence } = core.resolveTurn(match).worlds.aurora.battles[0];
+    swings.push([attack, defence]);
+  }
+  [0, 1].forEach(side => {
+    const values = swings.map(s => s[side]);
+    const lowest = Math.min(...values);
+    const highest = Math.max(...values);
+    assert.ok(Math.abs(highest / lowest - 1.15 / 0.85) < 0.03, `${lowest} to ${highest}`);
+  });
 });
 
 test('the Navigator, the Shield Array, the Shield Matrix card and being behind strengthen the defence', function () {
