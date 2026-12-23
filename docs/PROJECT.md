@@ -140,6 +140,7 @@ Cập nhật lần cuối: 23/12/2026. Bản tiếng Anh cho người ngoài d�
 | #58 | Thêm test cho các luật quyết định trận đấu mà trước đó chưa test nào canh: ai thắng, đột kích, sản lượng, phòng thủ, thẻ đặc biệt, bảng xếp hạng sau khi server khởi động lại (+9 test); kịch bản mô phỏng `upgrade`; hướng dẫn nói đúng về phiếu im lặng |
 | #59 | Gợi ý ván đầu tự đóng khi game sang màn hình khác, ở cả hai chế độ; gợi ý đầu của chơi đơn nói rõ chỉ số nào giữ cao, chỉ số nào giữ thấp; ô chọn (Cài đặt, danh hiệu, góp ý) tự vẽ màu và mũi tên vì WebKit trên Windows hiện chữ nhạt trên nền trắng (+2 test) |
 | #60 | README nói rõ ai làm gì: tên người làm ở đầu trang, phần của nhóm Auraa hồi tháng 3 và phần còn giữ tới nay, các công cụ AI đã dùng; bỏ các chi tiết chưa có gì chứng minh |
+| #61 | Sửa các chỗ README và `docs/GAME.md` ghi sai hoặc thiếu: mười kết thúc có từ tháng 3 (không phải chín), bản thiết kế tháng 10 do ChatGPT (Codex) viết, phần của chủ dự án hồi tháng 3, tám câu luật (giới hạn thẻ, số tàu mất khi đột kích thua, lúc tuyến truyện cuối mở ra…) |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 
@@ -220,7 +221,7 @@ Vai trò: trò chiến lược của Công viên giải trí (mã `cong-vien-gia
 
 | File | Nội dung | Còn dùng để |
 |---|---|---|
-| `old/THE-OVAL-Ho-so-dinh-huong-va-phat-trien-game-vu-tru.txt` | Hồ sơ đánh giá + định hướng + kế hoạch 14 mốc deploy (26/10/2026) | Tham khảo thiết kế dài hạn (tài nguyên, chiến đấu, ngoại giao, kiến trúc) |
+| `old/THE-OVAL-Ho-so-dinh-huong-va-phat-trien-game-vu-tru.txt` | Hồ sơ đánh giá + định hướng + kế hoạch 14 mốc deploy (26/10/2026), do ChatGPT (Codex) viết | Tham khảo thiết kế dài hạn (tài nguyên, chiến đấu, ngoại giao, kiến trúc) |
 | `old/PROMPT-BAN-GIAO-COPILOT-THE-OVAL-VA-LOI-NHAN.txt` | Prompt bàn giao cho Copilot, toàn văn kế hoạch, **lời nhắn cá nhân gửi Thanh** (phần C) | Đọc lại lời nhắn; nguyên tắc làm việc |
 | `old/THE-OVAL-THONG-TIN-CAN-XAC-NHAN.txt` | Biểu mẫu chốt yêu cầu (đã điền mục 1.1–1.6) | Các câu chưa trả lời → đã chuyển thành mục 6 ở trên |
 | `old/THE-OVAL-LOI-HE-THONG-VA-CHU-TRINH-KHAC-PHUC.txt` | 10 lỗi + quy trình sửa từng lỗi (27/10/2026) | Đã xử lý hết — xem mục 5 |
