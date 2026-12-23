@@ -805,7 +805,7 @@
             <div class="opt-votes">${names.map(n => `<span class="voter">${esc(n)}</span>`).join('')}</div>
             <button class="btn ${mine ? 'primary' : ''}" data-act="vote" data-option="${o.index}" ${disabled ? 'disabled' : ''}>
               ${o.vetoed ? 'Struck out' : o.lockReason ? esc(o.lockReason) : mine ? '✓ Your vote' : 'Vote'}</button>
-          </article>`;
+          </article>${mine ? waitingHtml(s, w) : ''}`;
         }).join('')}
       </div>
       ${stationHtml(s.me.station)}
@@ -814,6 +814,21 @@
         ${voters.map(m => `<span class="crew-member ${m.voted ? 'done' : ''}"><span>${m.voted ? '✓' : '…'} ${esc(m.name)}${m.online ? '' : ' (offline)'}</span>${m.station ? ` <small>${C.STATIONS[m.station].name}</small>` : ''}</span>`).join('')}
         <p class="note">The vote locks when everyone online has voted, used their station and answered the crew plans, or when the timer runs out. You can change your vote until then.</p>
       </div>`);
+    // The line under the pilot's vote may lie just below the screen.
+    const line = app.justVoted && document.querySelector('.waiting');
+    if (line) {
+      line.scrollIntoView({ block: 'nearest' });
+      app.justVoted = false;
+    }
+  }
+
+  // Under the pilot's vote: when the turn ends, and what they can still decide (the vote waits for it until then).
+  function waitingHtml(s, w) {
+    const st = s.me.station;
+    const open = planTitles(w).filter(p => p.plan.myVote === undefined).map(p => p.title);
+    if (st && !st.used && st.options.some(o => !o.lockReason)) open.unshift('your station');
+    return `<p class="note waiting"><span>The turn ends when everyone has decided, or in</span> <b class="clock">--:--</b>.${
+      open.length ? ` <span>Still open for you:</span> ${open.map(x => `<b>${x}</b>`).join(' · ')}` : ''}</p>`;
   }
 
   // The pilot's own action this turn (crew stations in app/world-core.js).
@@ -877,7 +892,7 @@
             <div class="bar"><span style="width:${total ? Math.round(100 * n / total) : 0}%"></span></div><b>${n}</b></div>`;
         }).join('')}</div>` : ''}
         <div class="delta-block"><span class="label">Decision effect</span><div class="chips">${chips(mine.pollDelta)}</div></div>
-        <div class="delta-block"><span class="label">Whole turn (decision, raids, production, upkeep)</span><div class="chips">${chips(mine.totalDelta)}</div></div>
+        <div class="delta-block"><span class="label">Whole turn (decision, crew plans, raids, production, upkeep)</span><div class="chips">${chips(mine.totalDelta)}</div></div>
         ${mine.stations ? `<div class="delta-block"><span class="label">Crew stations</span><ul class="station-log">${mine.stations.map(x => `<li><b>${C.STATIONS[x.id].name}</b> <small>${x.by ? esc(x.by) : 'Autopilot'}</small> <span>${esc(x.text)}</span></li>`).join('')}</ul></div>` : ''}
         ${mine.notes.length ? `<ul class="notes">${mine.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
         ${battles}
@@ -904,14 +919,27 @@
       </div>`);
   }
 
+  // The crew plans open for a vote, each with the question it asks.
+  function planTitles(w) {
+    const { raid, buildPlan: b, shipPlan: sp, aidPlan: a, treatyPlan: t } = w;
+    return [
+      { kind: 'raid', plan: raid, title: raid && `Raid ${esc(worldById(raid.targetId).name)}?` },
+      { kind: 'build', plan: b, title: b && `${esc(C.BUILDINGS[b.id].name)} Lv${b.target}?` },
+      { kind: 'ships', plan: sp, title: sp && `Order ${count(sp.count, 'ship')}?` },
+      { kind: 'aid', plan: a, title: a && `Send ${a.amount} ${a.resource} to ${esc(a.targetName)}?` },
+      { kind: 'treaty', plan: t, title: t && (t.answer ? `Sign a trade treaty with ${esc(t.targetName)}?` : `Offer ${esc(t.targetName)} a trade treaty?`) }
+    ].filter(p => p.plan);
+  }
+
   // Open crew plans (raid, construction, ship order, aid, trade treaty), each with Yes / No / Cancel.
   // All are decided when the vote ends: more yes than no, and at least half the crew says yes.
   function plansHtml(s, w) {
     if (s.phase !== 'vote') return '';
-    const panel = (kind, plan, css, eyebrow, title, detail, yesLabel, passLabel) => !plan ? '' : `
+    const titles = Object.fromEntries(planTitles(w).map(p => [p.kind, p.title]));
+    const panel = (kind, plan, css, eyebrow, detail, yesLabel, passLabel) => !plan ? '' : `
       <div class="panel ${css}">
         <span class="eyebrow">${eyebrow}</span>
-        <h3>${title}</h3>
+        <h3>${titles[kind]}</h3>
         <p class="note">Proposed by ${esc(plan.by)}. ${detail} Decided when the vote ends: more yes than no, and at least half the crew says yes. Staying silent counts as not objecting.</p>
         <p>Yes: ${plan.yes.map(esc).join(', ') || '—'}<br>No: ${plan.no.map(esc).join(', ') || '—'}</p>
         <p class="${plan.passing ? 'ok' : 'warn'}">${plan.passing ? passLabel : 'Not enough support yet'}</p>
@@ -926,15 +954,15 @@
     const t = w.treatyPlan;
     const terms = `Each world gets ${Core.TREATY_INCOME.gold} gold and ${Core.TREATY_INCOME.ore} ore a turn for ${Core.TREATY_TURNS} turns, and neither can raid the other.`;
     return [
-      panel('raid', w.raid, 'raid-plan', '⚔ Raid plan', w.raid ? `Raid ${esc(worldById(w.raid.targetId).name)}?` : '',
+      panel('raid', w.raid, 'raid-plan', '⚔ Raid plan',
         'Costs 10 Energy.', 'Yes, attack', 'Will launch'),
-      panel('build', b, 'build-plan', '🏗 Build plan', b ? `${esc(C.BUILDINGS[b.id].name)} Lv${b.target}?` : '',
+      panel('build', b, 'build-plan', '🏗 Build plan',
         b ? `Costs ${cost(b.cost)} from the shared treasury.` : '', 'Yes, build', 'Will be built'),
-      panel('ships', sp, 'build-plan', '🚀 Ship order', sp ? `Order ${count(sp.count, 'ship')}?` : '',
+      panel('ships', sp, 'build-plan', '🚀 Ship order',
         sp ? `Costs ${cost(sp.cost)} from the shared treasury. Upkeep is 1 gold per 2 ships each turn.` : '', 'Yes, order', 'Will be built'),
-      panel('aid', a, 'build-plan', '🤝 Aid plan', a ? `Send ${a.amount} ${a.resource} to ${esc(a.targetName)}?` : '',
+      panel('aid', a, 'build-plan', '🤝 Aid plan',
         'Paid from the shared treasury.', 'Yes, send', 'Will be sent'),
-      panel('treaty', t, 'build-plan', '📜 Trade treaty', !t ? '' : t.answer ? `Sign a trade treaty with ${esc(t.targetName)}?` : `Offer ${esc(t.targetName)} a trade treaty?`,
+      panel('treaty', t, 'build-plan', '📜 Trade treaty',
         t && t.answer ? terms : `${terms} They answer next turn.`, t && t.answer ? 'Yes, sign' : 'Yes, offer', t && t.answer ? 'Will be signed' : 'Will be sent')
     ].join('');
   }
@@ -1108,12 +1136,13 @@
   // ── Timer ────────────────────────────────────────────────────────────────
 
   function updateTimer() {
-    const el = document.getElementById('timer');
-    if (!el || !app.snap || !app.snap.deadline) return;
+    if (!app.snap || !app.snap.deadline) return;
     const left = Math.max(0, app.snap.deadline - (Date.now() + app.clockOffset));
     const sec = Math.ceil(left / 1000);
-    el.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    el.classList.toggle('urgent', sec <= 10);
+    document.querySelectorAll('#timer, .clock').forEach(el => {
+      el.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+      el.classList.toggle('urgent', sec <= 10);
+    });
   }
   setInterval(updateTimer, 250);
 
@@ -1121,7 +1150,10 @@
 
   async function act(d) {
     switch (d.act) {
-      case 'vote': await send('vote', { option: Number(d.option) }); break;
+      case 'vote':
+        app.justVoted = true;
+        await send('vote', { option: Number(d.option) });
+        break;
       case 'station': await send('station', { choice: d.choice }); break;
       case 'harvest': {
         const r = await send('harvest', { buildingId: d.id });

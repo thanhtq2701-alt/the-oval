@@ -257,7 +257,7 @@ input::placeholder { color: var(--text-dim); }
 .statusbar .turn strong, .statusbar .phase strong { font: 700 1.35rem var(--display); }
 .statusbar .turn .of { color: var(--text-dim); margin-left: .25rem; }
 .statusbar .phase.report strong { color: var(--gold); }
-#timer { font-variant-numeric: tabular-nums; }
+#timer, .clock { font-variant-numeric: tabular-nums; }
 #timer.urgent { color: var(--bad); animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .45; } }
 .me-world { font: 700 .95rem var(--display); letter-spacing: .04em; color: hsl(var(--h) 85% 72%); }
@@ -329,6 +329,7 @@ input::placeholder { color: var(--text-dim); }
 .sit-body p { color: var(--text-mid); max-width: 62ch; margin: 0; }
 .options { display: grid; gap: .75rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .options.count-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.waiting { grid-column: 1 / -1; order: 1; margin: 0; scroll-margin-bottom: 1rem; } /* a row of its own under the cards */
 .opt {
   display: flex; flex-direction: column; gap: .55rem; padding: .9rem;
   background: linear-gradient(180deg, rgba(124, 244, 255, .05), transparent 60%), var(--surface);
@@ -455,6 +456,7 @@ input::placeholder { color: var(--text-dim); }
   .col-world { order: 3; }
   .side-panel { order: 4; }
   .options, .options.count-4 { grid-template-columns: 1fr; }
+  .waiting { order: 0; } /* right under the chosen card */
   .room-code strong { font-size: 2.2rem; }
   .status-actions { margin-left: 0; }
 }
