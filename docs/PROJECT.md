@@ -20,7 +20,7 @@ Cập nhật lần cuối: 23/12/2026. Bản tiếng Anh cho người ngoài d�
 
 | Chủ đề | Quyết định |
 |---|---|
-| Ghi chú viết tay gốc | Bắt đầu 50 điểm (mọi chỉ số 50, 50 vàng, 50 quặng, 3 tàu); chiến đấu + tương tác online; 3–4 lá mỗi poll; mỗi team là một world; chỉ số các lá gần bằng nhau; minh họa tàu/thế giới; tự xây quốc gia; thu hoạch (kho đồ, EXP, vàng, thẻ đặc biệt); ranking từng người — **đã làm đủ** |
+| Ghi chú viết tay gốc | Dòng đầu khó đọc (theo tài liệu 26/10/2026 trong `old/`), game dùng mức 50 (mọi chỉ số 50, 50 vàng, 50 quặng, 3 tàu); chiến đấu + tương tác online; 3–4 lá mỗi poll; mỗi team là một world; chỉ số các lá gần bằng nhau; minh họa tàu/thế giới; tự xây quốc gia; thu hoạch (kho đồ, EXP, vàng, thẻ đặc biệt); ranking từng người — **đã làm đủ** |
 | Chi tiêu chung | Mọi thứ tiêu tài nguyên chung (xây, đặt tàu, viện trợ, raid), và cả hiệp ước thương mại, là **kế hoạch đội**: Yes > No và ít nhất nửa đội đồng ý; im lặng không bị tính là phản đối, nhưng đội 3–4 người cần ít nhất 2 phiếu đồng ý |
 | Hòa phiếu | Hòa tuyệt đối → lấy **trung bình hiệu ứng** các lá hòa; lệch (3–1) → theo số đông |
 | Công bằng đội lớn/nhỏ | Mỗi world cùng số thẻ và cùng lượt dùng thẻ; đội nhỏ +2% sản xuất mỗi người thiếu (4% từ PR #35 tới PR #40); mục tiêu đội 4 vs đội 1 ≈ 51–52% (đạt 51%) |
@@ -139,6 +139,7 @@ Cập nhật lần cuối: 23/12/2026. Bản tiếng Anh cho người ngoài d�
 | #57 | Một lệnh gửi tay mang tên thế giới không có trong trận (như `__proto__`) từng làm dừng cả server: nay lệnh đó bị từ chối; phòng gặp lỗi thì chỉ phòng đó đóng; lý do hiện ở đầu khung nhập tên (+2 test) |
 | #58 | Thêm test cho các luật quyết định trận đấu mà trước đó chưa test nào canh: ai thắng, đột kích, sản lượng, phòng thủ, thẻ đặc biệt, bảng xếp hạng sau khi server khởi động lại (+9 test); kịch bản mô phỏng `upgrade`; hướng dẫn nói đúng về phiếu im lặng |
 | #59 | Gợi ý ván đầu tự đóng khi game sang màn hình khác, ở cả hai chế độ; gợi ý đầu của chơi đơn nói rõ chỉ số nào giữ cao, chỉ số nào giữ thấp; ô chọn (Cài đặt, danh hiệu, góp ý) tự vẽ màu và mũi tên vì WebKit trên Windows hiện chữ nhạt trên nền trắng (+2 test) |
+| #60 | README nói rõ ai làm gì: tên người làm ở đầu trang, phần của nhóm Auraa hồi tháng 3 và phần còn giữ tới nay, các công cụ AI đã dùng; bỏ các chi tiết chưa có gì chứng minh |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 
