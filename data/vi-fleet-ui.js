@@ -320,7 +320,7 @@
     [/^Order 1 to (\d+) ships$/, m => `Đặt từ 1 đến ${m[1]} tàu`],
     [/^📈 Underdog: \+(\d+)% production, \+(\d+)% defence this turn$/, m => `📈 Yếu thế: lượt này +${m[1]}% sản xuất, +${m[2]}% phòng thủ`],
     [/^🔥 Revenge on (.+): \+(\d+)% attack until turn (\d+)$/, m => `🔥 Phục thù ${m[1]}: +${m[2]}% tấn công đến hết lượt ${m[3]}`],
-    [/^Upkeep: (\d+) gold per turn for (\d+) ships? \(1 gold per 2 ships\)\.$/, m => `Chi phí duy trì: ${m[1]} vàng mỗi lượt cho ${m[2]} tàu (1 vàng cho mỗi 2 tàu).`],
+    [/^Upkeep: (\d+) gold per turn for (\d+) ships? \(1 gold per 2 ships, rounded up\)\.$/, m => `Chi phí duy trì: ${m[1]} vàng mỗi lượt cho ${m[2]} tàu (1 vàng cho mỗi 2 tàu, làm tròn lên).`],
     // Poll and report
     [/^Council of (.+)$/, m => `Hội đồng ${m[1]}`],
     [/^Tie between (\d+) options: the council took the average of their effects\.$/, m => `Hòa giữa ${m[1]} lựa chọn: Hội đồng lấy trung bình hiệu ứng của chúng.`],
@@ -443,8 +443,8 @@
       'Paid from the shared treasury.': 'Trả từ ngân khố chung.'
     };
     if (fixed[text]) return fixed[text];
-    let m = /^Costs (\d+) gold · (\d+) ore from the shared treasury\. Upkeep is 1 gold per 2 ships each turn\.$/.exec(text);
-    if (m) return `Tốn ${m[1]} vàng · ${m[2]} quặng từ ngân khố chung. Chi phí duy trì mỗi lượt: 1 vàng cho mỗi 2 tàu.`;
+    let m = /^Costs (\d+) gold · (\d+) ore from the shared treasury\. Upkeep is 1 gold per 2 ships, rounded up, each turn\.$/.exec(text);
+    if (m) return `Tốn ${m[1]} vàng · ${m[2]} quặng từ ngân khố chung. Chi phí duy trì mỗi lượt: 1 vàng cho mỗi 2 tàu, làm tròn lên.`;
     m = /^Costs (\d+) gold · (\d+) ore from the shared treasury\.$/.exec(text);
     if (m) return `Tốn ${m[1]} vàng · ${m[2]} quặng từ ngân khố chung.`;
     m = /^Each world gets (\d+) gold and (\d+) ore a turn for (\d+) turns, and neither can raid the other\.( They answer next turn\.)?$/.exec(text);

@@ -2,6 +2,12 @@
 
 Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
 
+## Sắp có
+
+- **Fleet Council:** khi bạn đề xuất đặt tàu, gửi viện trợ hay ký hiệp ước, game báo ngay là đề xuất đã được gửi và đội đang bỏ phiếu. Trước đây thông báo này không hiện. (#67)
+- **Fleet Council:** phí nuôi tàu ghi rõ là làm tròn lên: 3 tàu tốn 2 vàng mỗi lượt. Luật không đổi. (#67)
+- **Fleet Council:** bảng xếp hạng luyện tập trên máy lưu được cả những tên như "Constructor". (#67)
+
 ## 23/12/2026
 
 - **Fleet Council:** bầu xong, ngay dưới phiếu của bạn có đồng hồ và những việc bạn còn quyết định được trong lượt: trạm của bạn và các kế hoạch của đội đang chờ phiếu. Trước đây trang trông như đứng yên cho tới khi hết giờ. (#62)
