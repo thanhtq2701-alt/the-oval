@@ -188,7 +188,8 @@
   // ── Local ranking (offline practice) ─────────────────────────────────────
 
   function recordLocal(results) {
-    const ranks = store.get('fc.ranks', {});
+    // Looked up by pilot name, so without the keys every object has: "Constructor" is a name too.
+    const ranks = Object.assign(Object.create(null), store.get('fc.ranks', {}));
     results.players.filter(p => !p.bot).forEach(p => {
       const key = p.name.toLowerCase();
       const entry = ranks[key] || { name: p.name, exp: 0, matches: 0, wins: 0, raidsWon: 0 };
@@ -383,7 +384,7 @@
         toast(outcome.error, 'warn');
         return null;
       }
-      return outcome.result;
+      return outcome.result || true; // most commands have no result; null means refused
     } catch (error) {
       toast(error.message, 'warn');
       return null;
@@ -770,7 +771,7 @@
         if (w.revenge) flags.push(`🔥 Revenge on ${esc(worldName(w.revenge.targetId))}: +${Math.round((Core.REVENGE_ATTACK - 1) * 100)}% attack until turn ${w.revenge.untilTurn}`);
         return flags.length ? `<p class="flags">${flags.join('<br>')}</p>` : '';
       })()}
-      <p class="note">Upkeep: ${w.upkeep} gold per turn for ${count(w.ships, 'ship')} (1 gold per 2 ships).</p>
+      <p class="note">Upkeep: ${w.upkeep} gold per turn for ${count(w.ships, 'ship')} (1 gold per 2 ships, rounded up).</p>
       <h3 class="section-title">Your planet <span class="note">Construction needs crew approval · one per turn · decided when the vote ends</span></h3>
       <div class="buildings">${tiles}</div>`);
   }
@@ -959,7 +960,7 @@
       panel('build', b, 'build-plan', '🏗 Build plan',
         b ? `Costs ${cost(b.cost)} from the shared treasury.` : '', 'Yes, build', 'Will be built'),
       panel('ships', sp, 'build-plan', '🚀 Ship order',
-        sp ? `Costs ${cost(sp.cost)} from the shared treasury. Upkeep is 1 gold per 2 ships each turn.` : '', 'Yes, order', 'Will be built'),
+        sp ? `Costs ${cost(sp.cost)} from the shared treasury. Upkeep is 1 gold per 2 ships, rounded up, each turn.` : '', 'Yes, order', 'Will be built'),
       panel('aid', a, 'build-plan', '🤝 Aid plan',
         'Paid from the shared treasury.', 'Yes, send', 'Will be sent'),
       panel('treaty', t, 'build-plan', '📜 Trade treaty',

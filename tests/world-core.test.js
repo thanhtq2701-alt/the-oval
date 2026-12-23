@@ -79,7 +79,7 @@ function openPage(base, seat, query, hostname, session) {
     setItem(key, value) { values[key] = value; },
     removeItem(key) { delete values[key]; }
   });
-  const page = { elements, streams: [], timers: [], requests: [], fetched: [], tips: [], serverDown: false };
+  const page = { elements, streams: [], timers: [], clocks: [], requests: [], fetched: [], tips: [], serverDown: false };
   page.session = session || (seat ? { 'fc.session': JSON.stringify({ code: seat.code, token: seat.token }) } : {});
   page.html = id => (elements[id || 'view'] || {}).innerHTML || '';
   page.show = snapshot => page.streams[page.streams.length - 1].onmessage({ data: JSON.stringify(snapshot) });
@@ -91,9 +91,10 @@ function openPage(base, seat, query, hostname, session) {
     stream.onerror();
   };
   page.runTimers = () => page.timers.splice(0).forEach(run => run());
-  page.press = (act, kind) => elements.view.click({
-    target: { closest: selector => (selector === `[data-${kind || 'act'}]` ? { dataset: { [kind || 'act']: act } } : null) }
+  page.press = (act, kind, data) => elements.view.click({
+    target: { closest: selector => (selector === `[data-${kind || 'act'}]` ? { dataset: Object.assign({ [kind || 'act']: act }, data) } : null) }
   });
+  page.local = { 'fc.name': JSON.stringify('Ada') };
   const context = {
     FleetCouncilContent: content,
     FleetCouncilCore: core,
@@ -112,7 +113,7 @@ function openPage(base, seat, query, hostname, session) {
         context.location.search = address.replace(/^[^?]*/, '');
       }
     },
-    localStorage: storage({ 'fc.name': JSON.stringify('Ada') }),
+    localStorage: storage(page.local),
     sessionStorage: storage(page.session),
     EventSource: class {
       static CLOSED = 2;
@@ -130,7 +131,7 @@ function openPage(base, seat, query, hostname, session) {
     },
     setTimeout(run) { page.timers.push(run); },
     clearTimeout() {},
-    setInterval() {},
+    setInterval(run) { page.clocks.push(run); },
     clearInterval() {}
   };
   context.window = context;
@@ -1847,10 +1848,68 @@ test('the lobby names its settings and its invite link keeps the language; a shi
     assert.ok(room.command(ada.id, 'proposeShips', { count: 2 }, Date.now()).ok);
     page.show(room.snapshot(ada.id, Date.now()));
     assert.equal(core.shipUpkeep({ ships: 6 }), 3);
-    assert.ok(page.html('g-side').includes('1 gold per 2 ships'));
-    assert.ok(page.html('g-base').includes('1 gold per 2 ships'));
+    assert.ok(page.html('g-side').includes('1 gold per 2 ships, rounded up'));
+    assert.ok(page.html('g-base').includes('1 gold per 2 ships, rounded up'));
   } finally {
     await app.stop();
+  }
+});
+
+test('the page says that a ship order, aid or a treaty was proposed, or why it was refused', async function () {
+  const { app, base, post } = await startApp(tempStorage());
+  try {
+    const seat = await post('/api/create', { name: 'Ada' });
+    const room = app.rooms.get(seat.code);
+    const ada = room.playerByToken(seat.token);
+    const run = (type, payload) => assert.ok(room.command(ada.id, type, payload, Date.now()).ok, type);
+    run('settings', { worldCount: 3 });
+    const rivals = content.WORLD_TEMPLATES.slice(0, 3).map(w => w.id).filter(id => id !== ada.worldId);
+    rivals.forEach(worldId => run('addBot', { worldId }));
+    run('start');
+    const world = room.match.worlds[ada.worldId];
+    world.buildings.shipyard.level = 1;
+    world.gold = world.ore = 100;
+    const page = openPage(base, seat, '&lang=en');
+    await until('the page takes its seat', () => page.streams.length === 1);
+    page.show(room.snapshot(ada.id, Date.now()));
+
+    const rival = room.match.worlds[rivals[0]].name;
+    const says = async (act, data, text) => {
+      page.press(act, 'act', data);
+      await until(`${act}: ${text}`, () => (page.elements.toast || {}).textContent === text);
+    };
+    await says('ships', { count: '2' }, 'Proposed ordering 2 ships. Your crew votes until the vote ends.');
+    await says('ships', { count: '1' }, 'One ship order per turn.');
+    await says('aid', { id: rivals[0], res: 'gold' }, `Proposed sending 20 gold to ${rival}. Your crew votes until the vote ends.`);
+    await says('treaty', { id: rivals[0] }, `Proposed a trade treaty with ${rival}. Your crew votes until the vote ends.`);
+  } finally {
+    await app.stop();
+  }
+});
+
+test('the practice ranking keeps every pilot name, also Constructor and __proto__', async function () {
+  for (const name of ['Constructor', '__proto__']) {
+    const page = openPage('', null, '', 'example.github.io');
+    page.elements.name.value = name;
+    page.press('practice', 'home');
+    await until('the lobby is there', () => page.html('lobby-head').includes('PRACTICE'));
+    page.press('start');
+    page.pagehide();
+    const kept = JSON.parse(page.session['fc.session']);
+    kept.practice.match.maxTurns = 1;
+
+    // The match goes on after a reload, now with one turn, twice: the second result adds to the first.
+    const local = {};
+    for (const matches of [1, 2]) {
+      const again = openPage('', null, '', 'example.github.io', { 'fc.session': JSON.stringify(kept) });
+      Object.assign(again.local, local);
+      again.press('skip');
+      again.clocks.forEach(run => run());
+      await until('the match is over', () => again.html('end').includes('Match summary'));
+      Object.assign(local, again.local);
+      const entries = Object.entries(JSON.parse(local['fc.ranks']));
+      assert.deepEqual(entries.map(([key, entry]) => [key, entry.name, entry.matches]), [[name.toLowerCase(), name, matches]]);
+    }
   }
 });
 
