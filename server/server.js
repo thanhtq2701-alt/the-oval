@@ -23,12 +23,17 @@ const ROOM_IDLE_MS = 2 * 60 * 60 * 1000;
 const SAVE_EVERY_MS = 15000;
 const MAX_BODY = 8 * 1024;
 const PIN_PATTERN = /^\d{4,8}$/;
-const PIN_FAILS_BEFORE_LOCK = 5;
-const PIN_LOCK_MS = 10 * 60 * 1000;
 const FEEDBACK_KEEP = 200;          // newest messages kept
 const FEEDBACK_LENGTH = 500;
-const FEEDBACK_GAP_MS = 30 * 1000;  // per sender, checked in memory only
 const FEEDBACK_GAMES = ['oval', 'fleet', 'other'];
+// How often one network address may do something. A class on one Wi-Fi shares an address, so there is room for about 30 people.
+const LIMITS = {
+  create: { max: 20, ms: 60 * 60 * 1000, error: 'Many rooms were opened from your network in the last hour. Try again later.' },
+  join: { max: 60, ms: 10 * 60 * 1000, error: 'Too many tries to join from your network. Try again in a few minutes.' },
+  pinForName: { max: 5, ms: 10 * 60 * 1000, error: 'Too many wrong PINs for this name. Try again in a few minutes.' },
+  pin: { max: 20, ms: 10 * 60 * 1000, error: 'Too many wrong PINs from your network. Try again in a few minutes.' },
+  feedback: { max: 1, ms: 30 * 1000, error: 'Thanks! Please wait a moment before sending another message.' }
+};
 // Endings the solo story can report; anything else is counted as "Other".
 const OVAL_ENDINGS = new Set(ENDINGS.map(e => e.title));
 const PUBLIC_DIRS = ['app', 'data', 'web'];
@@ -50,15 +55,22 @@ class HttpError extends Error {
   }
 }
 
+// The visitor's network address. Render's proxy (Cloudflare) sets CF-Connecting-IP itself, while the start of
+// X-Forwarded-For can be anything the visitor sent. One home has many IPv6 addresses, so their first half counts.
+function senderAddress(req) {
+  const address = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress)
+    .split(',')[0].trim().replace(/^::ffff:/, '');
+  return address.includes(':') ? address.split('::')[0].split(':').slice(0, 4).join(':') : address;
+}
+
 function createApp(options) {
   const storage = options.storage;
   const log = options.log || (() => {});
   const rooms = new Map();
   const streams = new Map(); // room code -> Set of { res, playerId }
   const savedVersions = new Map(); // room code -> version last written to storage
-  const pinFailures = new Map(); // account -> { count, lockedUntil }
   const matchStarts = new Map(); // room code -> time its match started (for the duration counter)
-  const lastFeedback = new Map(); // sender address -> time of their last message, never stored
+  const recent = new Map(); // "create 203.0.113.7" -> times of the latest tries: in memory only, never stored
   let leaderboard = {};
   let accounts = {};
   let stats = {};      // anonymous counters: "oval.ending.The Tyrant" -> 12
@@ -68,6 +80,25 @@ function createApp(options) {
   let savedIndex = '[]';
   let saving = null;
 
+  // ── Limits per network address ───────────────────────────────────────────
+
+  function recentTries(what, who, now) {
+    return (recent.get(what + ' ' + who) || []).filter(at => now - at < LIMITS[what].ms);
+  }
+
+  function checkLimit(what, who, now) {
+    if (recentTries(what, who, now).length >= LIMITS[what].max) throw new HttpError(429, LIMITS[what].error);
+  }
+
+  function addTry(what, who, now) {
+    recent.set(what + ' ' + who, recentTries(what, who, now).concat(now));
+  }
+
+  function forgetOldTries() {
+    const now = Date.now();
+    recent.forEach((times, key) => { if (now - times[times.length - 1] >= LIMITS[key.split(' ')[0]].ms) recent.delete(key); });
+  }
+
   // ── Accounts ─────────────────────────────────────────────────────────────
 
   function hashPin(pin, salt) {
@@ -75,7 +106,7 @@ function createApp(options) {
   }
 
   // Returns the account key for a PIN-protected name, or null for a guest.
-  async function authenticate(name, pin, now) {
+  async function authenticate(name, pin, address, now) {
     const key = name.toLowerCase();
     const account = accounts[key];
     if (pin === undefined || pin === null || pin === '') {
@@ -91,20 +122,18 @@ function createApp(options) {
       log(`New pilot account: ${name}`);
       return key;
     }
-    const fails = pinFailures.get(key) || { count: 0, lockedUntil: 0 };
-    if (fails.lockedUntil > now) throw new HttpError(429, 'Too many wrong PINs for this name. Try again in a few minutes.');
+    // Counted per address, so nobody can lock a pilot out from somewhere else.
+    const guesser = address + ' ' + key;
+    checkLimit('pinForName', guesser, now);
+    checkLimit('pin', address, now);
     const expected = Buffer.from(account.pinHash, 'hex');
     const given = Buffer.from(hashPin(pin, account.salt), 'hex');
     if (!crypto.timingSafeEqual(expected, given)) {
-      fails.count += 1;
-      if (fails.count >= PIN_FAILS_BEFORE_LOCK) {
-        fails.count = 0;
-        fails.lockedUntil = now + PIN_LOCK_MS;
-      }
-      pinFailures.set(key, fails);
+      addTry('pinForName', guesser, now);
+      addTry('pin', address, now);
       throw new HttpError(403, 'Wrong PIN for this pilot name.');
     }
-    pinFailures.delete(key);
+    recent.delete('pinForName ' + guesser);
     return key;
   }
 
@@ -157,13 +186,12 @@ function createApp(options) {
     matchStarts.delete(room.code);
   }
 
-  function addFeedback(body, sender, now) {
+  function addFeedback(body, address, now) {
     const text = String(body.text || '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim();
     if (!text) throw new HttpError(400, 'Write a message first.');
     if (text.length > FEEDBACK_LENGTH) throw new HttpError(400, `Keep it under ${FEEDBACK_LENGTH} characters.`);
-    if (now - (lastFeedback.get(sender) || 0) < FEEDBACK_GAP_MS) throw new HttpError(429, 'Thanks! Please wait a moment before sending another message.');
-    if (lastFeedback.size > 1000) lastFeedback.forEach((at, key) => { if (now - at >= FEEDBACK_GAP_MS) lastFeedback.delete(key); });
-    lastFeedback.set(sender, now);
+    checkLimit('feedback', address, now);
+    addTry('feedback', address, now);
     const game = FEEDBACK_GAMES.includes(body.game) ? body.game : 'other';
     feedback.push({ day: new Date(now).toISOString().slice(0, 10), game, text });
     if (feedback.length > FEEDBACK_KEEP) feedback.splice(0, feedback.length - FEEDBACK_KEEP);
@@ -302,6 +330,7 @@ function createApp(options) {
   }
 
   function flush() {
+    forgetOldTries();
     if (!saving) {
       saving = saveRooms()
         .catch(error => log('Could not save rooms: ' + error.message))
@@ -409,6 +438,7 @@ function createApp(options) {
     if (req.method !== 'POST') throw new HttpError(405, 'Method not allowed.');
     const body = await readBody(req);
     const now = Date.now();
+    const address = senderAddress(req);
 
     if (route === '/api/stats') {
       recordOvalEvent(body);
@@ -417,16 +447,17 @@ function createApp(options) {
     }
 
     if (route === '/api/feedback') {
-      const sender = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
-      addFeedback(body, sender, now);
+      addFeedback(body, address, now);
       sendJson(res, 200, { ok: true });
       return;
     }
 
     if (route === '/api/create') {
       if (rooms.size >= MAX_ROOMS) throw new HttpError(503, 'The server is full. Try again later.');
+      checkLimit('create', address, now);
+      addTry('create', address, now); // before the PIN, which can take a moment: many requests at once count too
       const name = cleanName(body.name);
-      const account = await authenticate(name, body.pin, now);
+      const account = await authenticate(name, body.pin, address, now);
       const room = createRoom(now);
       const player = room.join(account ? accounts[account].name : name, now, account);
       sendJson(res, 200, seatReply(room, player));
@@ -435,14 +466,16 @@ function createApp(options) {
 
     if (route === '/api/join') {
       const room = findRoom(body.code);
-      if (!room) throw new HttpError(404, 'No room with that code.');
-      const existing = room.playerByToken(body.token);
+      const existing = room && room.playerByToken(body.token);
       if (existing && !existing.left) {
         sendJson(res, 200, seatReply(room, existing));
         return;
       }
+      checkLimit('join', address, now);
+      addTry('join', address, now);
+      if (!room) throw new HttpError(404, 'No room with that code.');
       const name = cleanName(body.name);
-      const account = await authenticate(name, body.pin, now);
+      const account = await authenticate(name, body.pin, address, now);
       const seat = room.playerByAccount(account);
       if (seat) {
         sendJson(res, 200, seatReply(room, seat));
@@ -536,7 +569,7 @@ function createApp(options) {
     });
   }
 
-  return { server, rooms, start, stop, flush };
+  return { server, rooms, recent, start, stop, flush };
 }
 
 if (require.main === module) {
