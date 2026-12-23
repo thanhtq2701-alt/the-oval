@@ -47,7 +47,8 @@ function openPage(base, seat, query, hostname, session) {
   const elements = {};
   const document = {
     getElementById: id => elements[id] || (elements[id] = element(id)),
-    querySelector: () => null
+    querySelector: () => null,
+    querySelectorAll: () => []
   };
   // An element keeps its HTML and knows the buttons written in it. As in a browser, new HTML throws the old buttons away.
   function element(id) {
@@ -1597,6 +1598,34 @@ test('a tip goes when the report replaces the vote and when the next vote replac
     assert.deepEqual(draw(), ['fleet-report']);
     room.beginVote(Date.now());
     assert.equal(draw()[0], 'close');
+  } finally {
+    await app.stop();
+  }
+});
+
+test('after voting, a pilot sees when the turn ends and what is still open for them', async function () {
+  const { app, base, post } = await startApp(tempStorage());
+  try {
+    const seat = await post('/api/create', { name: 'Ada' });
+    const room = app.rooms.get(seat.code);
+    const ada = room.playerByToken(seat.token);
+    const page = openPage(base, seat);
+    await until('the page takes its seat', () => page.streams.length === 1);
+    ['fillBots', 'start'].forEach(type => assert.ok(room.command(ada.id, type, {}, Date.now()).ok, type));
+    const world = room.match.worlds[ada.worldId];
+    world.buildPlan = { id: 'core', target: 2, by: ada.id, votes: {} };
+    const line = () => {
+      page.show(room.snapshot(ada.id, Date.now()));
+      const found = page.html('g-council').match(/<p class="note waiting">(.*?)<\/p>/);
+      return found && found[1].replace(/<[^>]*>/g, '');
+    };
+    assert.equal(line(), null); // nothing before the vote
+    room.command(ada.id, 'vote', { option: core.pollOptions(world).find(o => !o.lockReason).index }, Date.now());
+    assert.equal(line(), 'The turn ends when everyone has decided, or in --:--. Still open for you: your station · Command Core Lv2?');
+    room.command(ada.id, 'planVote', { kind: 'build', yes: true }, Date.now());
+    assert.equal(line(), 'The turn ends when everyone has decided, or in --:--. Still open for you: your station');
+    room.command(ada.id, 'station', { choice: 'auto' }, Date.now());
+    assert.equal(line(), 'The turn ends when everyone has decided, or in --:--.');
   } finally {
     await app.stop();
   }

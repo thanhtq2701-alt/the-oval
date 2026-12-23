@@ -121,6 +121,9 @@
     'VETOED': 'BỊ PHỦ QUYẾT',
     'Struck out': 'Đã bị gạch',
     '✓ Your vote': '✓ Phiếu của bạn',
+    'The turn ends when everyone has decided, or in': 'Lượt kết thúc khi mọi người quyết định xong, hoặc sau',
+    'Still open for you:': 'Bạn còn có thể quyết định:',
+    'your station': 'trạm của bạn',
     'Vote': 'Bỏ phiếu',
     'The vote locks when everyone online has voted, used their station and answered the crew plans, or when the timer runs out. You can change your vote until then.':
       'Cuộc bỏ phiếu khóa lại khi mọi người đang online đã bầu, dùng trạm của mình và trả lời các kế hoạch của đội, hoặc khi hết giờ. Bạn có thể đổi phiếu đến lúc đó.',
@@ -149,7 +152,7 @@
     'Victory': 'Chiến thắng',
     'Defeat': 'Thất bại',
     'Decision effect': 'Tác động của quyết định',
-    'Whole turn (decision, raids, production, upkeep)': 'Cả lượt (quyết định, đột kích, sản xuất, chi phí duy trì)',
+    'Whole turn (decision, crew plans, raids, production, upkeep)': 'Cả lượt (quyết định, kế hoạch đội, đột kích, sản xuất, chi phí duy trì)',
     'Other worlds': 'Các thế giới khác',
     '✓ Ready': '✓ Sẵn sàng',
     'No votes: the default option was used.': 'Không có phiếu: dùng lựa chọn mặc định.',

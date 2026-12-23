@@ -89,8 +89,8 @@
       'Công trình đã tích hàng vào kho. Bấm Thu hoạch để chuyển vào ngân khố và nhận EXP.',
     'Building and ordering ships spend the shared treasury, so they are crew plans: propose one, then the crew votes yes or no.':
       'Xây dựng và đóng tàu tiêu ngân khố chung nên là kế hoạch của đội: bạn đề xuất, cả đội bỏ phiếu Đồng ý hoặc Không.',
-    'The report shows what your crew chose and what changed this turn. Press Ready when you are done.':
-      'Báo cáo cho biết đội đã chọn gì và lượt này thay đổi ra sao. Bấm Sẵn sàng khi bạn xem xong.',
+    'The report shows what your crew chose and what changed this turn. The next turn starts by itself after a few seconds, or as soon as everyone presses Ready.':
+      'Báo cáo cho biết đội đã chọn gì và lượt này thay đổi ra sao. Lượt sau tự bắt đầu sau vài giây, hoặc ngay khi mọi người bấm Sẵn sàng.',
     'From turn 2 you can propose a raid on a rival in the Galaxy tab. Check the raid estimate before you attack.':
       'Từ lượt 2 bạn có thể đề xuất đột kích một đối thủ ở tab Thiên hà. Hãy xem ước tính đột kích trước khi tấn công.',
     'Another world offers you a trade treaty. Vote on it in the Trade treaty box: both worlds get gold and ore every turn, and neither can raid the other.':
