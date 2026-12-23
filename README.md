@@ -8,6 +8,8 @@ You can play it alone, as a story of 20, 30 or 40 decisions, or in teams that vo
 
 **[Play in English](https://thanhtq2701-alt.github.io/the-oval/?lang=en)** (free, in the browser, no account)
 
+I am Thanh, a high-school student in Vietnam. In March 2026 my hackathon team of five made the first version. Since October I have continued it on my own, with AI coding tools. [How it was built](#how-it-was-built) says who did what.
+
 ![The solo story on turn 10 of 20. Through the station's window, rival ships are close. Below it are six bars. On the right is a situation called The Seed Vault with four decisions to choose from.](docs/solo-decision.png)
 
 ## Try this first
@@ -28,15 +30,17 @@ To play with other people, use the [online version](https://fleet-council.onrend
 
 ## How it was built
 
-My team, Auraa (five people), made the first version for the EVE Frontier × Sui hackathon, 11–31 March 2026 ([commit c931463](https://github.com/thanhtq2701-alt/the-oval/tree/c931463), [demo video](https://www.youtube.com/watch?v=1O_4v6ecZNU)). It was a hackathon prototype with a demo-only wallet screen. I have continued on my own since then: the first new commit is from 27 October 2026, and Fleet Council was added on 7 November.
+My team, Auraa (five people), made the first version for the EVE Frontier × Sui hackathon, 11–31 March 2026 ([commit c931463](https://github.com/thanhtq2701-alt/the-oval/tree/c931463), [demo video](https://www.youtube.com/watch?v=1O_4v6ecZNU)). It was a hackathon prototype with a demo-only wallet screen. The five of us designed the system together. My part was coming up with ideas and finishing features in the game. We used Claude and Gemini to write the code.
 
-**What AI did.** AI coding tools wrote most of the code, the tests and the documentation: mainly Claude, with some GitHub Copilot. Of the 91 commits up to pull request #52 (merges not counted), 47 name Claude as co-author and 2 name Copilot. Commits since December 2026 carry no such line, but are made with the same tools.
+I have continued on my own since then: the first new commit is from 27 October 2026, and Fleet Council was added on 7 November. Most of the solo story is still the team's work. In 100 of its 110 situations and in all four story arcs, every option keeps the numbers the team gave it in March, and 60% of the texts are word for word the same. The rest were reworded, mostly in November, when the story moved to a space setting ([commit 8378d78](https://github.com/thanhtq2701-alt/the-oval/commit/8378d78)). Nine of its 14 endings also date from March.
+
+**What AI did.** Since October, AI coding tools have written most of the code, the tests, the documentation and the new game texts: mainly Claude, with some GitHub Copilot. A few times I also asked ChatGPT (Codex) for ideas. All 49 commits from November 2026 (merges not counted) name an AI tool as co-author: 47 name Claude and 2 name Copilot. Commits since December carry no such line, but are made with the same tools.
 
 **What I did.**
 
-- *The idea.* Fleet Council comes from my handwritten notes: every team is a world, everything starts at 50, and each vote offers three or four cards of nearly equal value (first row of the decisions in [docs/PROJECT.md](docs/PROJECT.md) §2).
+- *The idea.* Fleet Council started from my handwritten notes: every team is a world, and each vote offers three or four cards of nearly equal value (first row of the decisions in [docs/PROJECT.md](docs/PROJECT.md) §2).
 - *The direction.* I decide what to build next and how the rules should work. For example, the ending called The Resignation came up in only 0.1% of random runs. Claude traced this to 15 choices that say you step down but did not end the run. I decided that leaving office ends the run, and the ending rose to 4.3% (pull request [#23](https://github.com/thanhtq2701-alt/the-oval/pull/23)).
-- *Play-testing.* I play new versions by hand and approve changes before they go live ([merged pull requests](https://github.com/thanhtq2701-alt/the-oval/pulls?q=is%3Apr+is%3Amerged)).
+- *Play-testing.* I play new versions by hand and approve changes before they go live. The instructions for the AI tools, [CLAUDE.md](CLAUDE.md), tell them to ask me before every push and to merge only after I confirm.
 
 **What nobody has checked yet.**
 
