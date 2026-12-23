@@ -7,7 +7,7 @@
   const KEY = 'oval.tips';
   const TIPS = {
     // Solo story
-    'solo-bars': 'These five bars must stay in balance; a bar flashing red is in danger. If the Energy Core reaches 0, the station collapses and the run ends.',
+    'solo-bars': 'Keep Approval, Economy and Loyalty up, Tension down, and Control near the middle. A bar that flashes red is in danger. If Energy reaches 0, the run ends.',
     'solo-card': 'Each turn brings one hard call. Tap an option to select it, then tap it again to confirm.',
     'solo-result': 'The result and the bars show what actually changed. Press Continue for the next turn.',
     'solo-crisis': 'A warning gives you one turn to recover. Fix that bar now, or the penalty hits next turn.',

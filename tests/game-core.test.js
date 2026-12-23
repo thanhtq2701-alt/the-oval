@@ -555,9 +555,12 @@ test('every solo story text has a Vietnamese translation', function () {
   assert.deepEqual([...new Set(missing)].slice(0, 5), []);
 });
 
-test('every first-game tip and its buttons have Vietnamese', function () {
+test('every first-game tip and its buttons have Vietnamese, and the first one names the bars on the page', function () {
   i18n._setLangForTests('vi');
   const tips = require('../app/tips.js');
+  const bars = [...fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').matchAll(/class="bar-label"><span>([^<]+)</g)].map(label => label[1]);
+  assert.equal(bars.length, 6);
+  bars.forEach(bar => assert.ok(tips.TIPS['solo-bars'].includes(bar), bar));
   Object.values(tips.TIPS).concat(['First game tip', 'Got it', 'Turn off tips', 'Show tips again', 'Tips are on again'])
     .forEach(text => assert.ok(i18n.has(text), text));
 });
@@ -725,6 +728,21 @@ test('a crisis warning stands above the situation until the next turn; nothing f
   assert.deepEqual([standing.length, tipsClosed], [0, 1]);
   context.showEndScreen();
   assert.equal(tipsClosed, 2);
+});
+
+test('a tip goes when the game moves on: to the result, then to the next situation', function () {
+  const game = loadGame();
+  const { context } = game;
+  const calls = [];
+  context.TheOvalTips = { show(id) { calls.push(id); }, clear() { calls.push('close'); } };
+  context.startGame('normal', 20);
+  const { el } = game.options()[0];
+  game.click(el);
+  assert.deepEqual(calls.splice(0), ['solo-bars', 'solo-card']);
+  game.click(el);
+  assert.deepEqual(calls.splice(0), ['close', 'solo-result']);
+  context.continueAfterChoice();
+  assert.deepEqual(calls, ['close']);
 });
 
 test('the hint lines name the bars as the page does and appear only when their rule applies', function () {
