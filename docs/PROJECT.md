@@ -1,7 +1,7 @@
 # The Oval & Fleet Council — Hồ sơ dự án
 
 Tài liệu sống duy nhất của dự án: quyết định đã chốt, trạng thái, lịch sử, việc còn mở và lộ trình.
-Cập nhật lần cuối: 22/12/2026. Bản tiếng Anh cho người ngoài dự án: `README.md` và `docs/GAME.md` (luật chơi, bảng file). Tài liệu cũ (tháng 10/2026) nằm trong `old/` — xem mục 8.
+Cập nhật lần cuối: 23/12/2026. Bản tiếng Anh cho người ngoài dự án: `README.md` và `docs/GAME.md` (luật chơi, bảng file). Tài liệu cũ (tháng 10/2026) nằm trong `old/` — xem mục 8.
 
 ---
 
@@ -49,8 +49,8 @@ Cập nhật lần cuối: 22/12/2026. Bản tiếng Anh cho người ngoài d�
 - **Lưu trữ:** Upstash Redis (Singapore) — phòng chơi lưu mỗi 15 giây và khi server tắt; tài khoản và bảng xếp hạng lưu vĩnh viễn; số đếm ẩn danh (`stats`) và góp ý (`feedback`) ghi cùng lượt lưu phòng, chỉ khi có thay đổi.
 - **Ngôn ngữ:** toàn bộ game (giao diện + nội dung cả hai chế độ, trang góp ý) có tiếng Việt và tiếng Anh; mặc định tiếng Việt, nút đổi ngôn ngữ ở màn hình chính chơi đơn, trang góp ý và mọi màn hình của Fleet Council (PR #55); lựa chọn nhớ trên máy. Link thêm `?lang=en` hoặc `?lang=vi` mở sẵn ngôn ngữ đó (PR #49). Cách làm: game vẫn viết bằng tiếng Anh, `app/i18n.js` dịch chữ khi hiện lên trang bằng từ điển `data/vi-*.js` (khoảng 2.300 đoạn nội dung + giao diện + mẫu cho câu có số/tên). Test bắt buộc mọi nội dung và mọi thông báo của trận bot có bản tiếng Việt. Thuật ngữ: thế giới, phi công, đội, đột kích, viện trợ, Sức mạnh, Lõi Chỉ huy; chơi đơn: Chỉ huy trưởng, thuộc địa, Dân ủng hộ, Căng thẳng liên sao, Quyền kiểm soát, Lòng trung thành của Đảng, Lõi năng lượng.
 - **Góp ý & thống kê:** trang `/feedback.html` (link từ cả hai chế độ) — gửi góp ý ẩn danh + mục "What this game stores". Số đếm xem ở `/api/stats`; góp ý đọc trong Upstash (key `fc:feedback`) hoặc `var/feedback.json` khi chạy local. The Oval đếm số ván bắt đầu/kết thúc, màn kết thúc, lượt kết thúc, thời lượng, số ván đi tới lượt 5/10/20/30 (`oval.reached.N`, để biết ván bỏ dở dừng ở đâu); Fleet Council đếm trận bắt đầu/kết thúc, số world, số lượt, số người thật, thời lượng (chỉ trận online). Trận bỏ dở = bắt đầu − kết thúc.
-- **Phòng online** (PR #48, #50): tải lại trang, rớt mạng hay server khởi động lại đều giữ chỗ, trang tự nối lại. Chủ phòng vắng 30 giây ở phòng chờ hoặc sau trận thì quyền chủ phòng chuyển cho người đang có mặt; đang trong trận thì giữ nguyên. Trận luyện tập cũng chơi tiếp được sau khi tải lại trang: tab giữ trận đó (`fc.session` trong sessionStorage), đóng tab thì mất (PR #55).
-- **Kiểm thử:** 86 test (`tools\run-checks.cmd`): 41 cho chế độ chơi đơn, 45 cho Fleet Council và server.
+- **Phòng online** (PR #48, #50, #57): tải lại trang, rớt mạng hay server khởi động lại đều giữ chỗ, trang tự nối lại. Một phòng gặp lỗi thì chỉ phòng đó đóng, các phòng khác chơi tiếp. Chủ phòng vắng 30 giây ở phòng chờ hoặc sau trận thì quyền chủ phòng chuyển cho người đang có mặt; đang trong trận thì giữ nguyên. Trận luyện tập cũng chơi tiếp được sau khi tải lại trang: tab giữ trận đó (`fc.session` trong sessionStorage), đóng tab thì mất (PR #55).
+- **Kiểm thử:** 88 test (`tools\run-checks.cmd`): 41 cho chế độ chơi đơn, 47 cho Fleet Council và server.
 - **Trình duyệt** (thử 22/12/2026 trên Windows): cả hai chế độ trong Chrome, Edge, Firefox và WebKit (nhân của Safari), màn hình rộng từ 360 tới 1280 px, gồm cả chơi bằng bàn phím. Chưa thử Safari thật và trình đọc màn hình.
 - **Tóm tắt cuối ván (chơi đơn):** màn kết thúc hiện "Bước ngoặt" (3 lựa chọn làm các chỉ số và Lõi năng lượng thay đổi nhiều nhất, tính trên thay đổi đã áp dụng, xếp theo lượt) thay cho 5 lựa chọn cuối cùng như trước, và "Tuyến truyện đã gặp" (ghi "chưa xong" nếu ván kết thúc giữa tuyến). Luật trong `runSummary` (`app/game-core.js`).
 - **Tóm tắt sau trận (Fleet Council):** màn kết thúc có khung "Tóm tắt trận": bước ngoặt của thế giới mình (quyết định hội đồng làm thay đổi nhiều nhất, tính trên thay đổi đã áp dụng), trận đột kích thắng lấy được nhiều vàng + quặng nhất, và đóng góp của từng phi công trong đội (phiếu, kế hoạch được thực hiện, thẻ đã dùng, số lần đột kích tham gia). Nút "Sao chép tóm tắt" chép một đoạn chữ theo ngôn ngữ đang dùng để dán vào nhóm chat. Luật trong `matchSummary` (`app/world-core.js`), lưu ở `results.summary`.
@@ -136,6 +136,7 @@ Cập nhật lần cuối: 22/12/2026. Bản tiếng Anh cho người ngoài d�
 | #54 | Tài liệu: ghi rõ buổi playtest mới là kế hoạch; cập nhật số liệu, địa chỉ và lịch sử PR (`docs/PROJECT.md`, `docs/PLAYTEST.md`) |
 | #55 | Giao diện Fleet Council: gợi ý và thông báo không che nút; chơi bằng bàn phím không mất chỗ; trận luyện tập còn sau khi tải lại trang; nút đổi ngôn ngữ ở mọi màn hình; sửa câu sai về phí duy trì tàu và về lúc cuộc bỏ phiếu khóa (+3 test) |
 | #56 | Giao diện chơi đơn: cảnh báo khủng hoảng đứng trên tình huống tới hết lượt; gợi ý không che lựa chọn; Cài đặt dùng được bằng bàn phím; Ctrl+F trả lại cho trình duyệt; kết quả hiện số nguyên; dòng nhắc viết lại theo đúng luật; mã mở khóa Kho lưu trữ mở thật (+4 test) |
+| #57 | Một lệnh gửi tay mang tên thế giới không có trong trận (như `__proto__`) từng làm dừng cả server: nay lệnh đó bị từ chối; phòng gặp lỗi thì chỉ phòng đó đóng; lý do hiện ở đầu khung nhập tên (+2 test) |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 

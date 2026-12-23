@@ -72,6 +72,7 @@
     addPlayer(name, now, bot, worldId, account) {
       const target = worldId || this.smallestWorld();
       if (!target) throw new core.GameError('Every world is full (4 per world).');
+      if (!this.activeWorldIds().includes(target)) throw new core.GameError('Unknown world.');
       if (this.worldMembers(target).length >= core.MAX_MEMBERS) throw new core.GameError('That world is full.');
       const player = {
         id: 'p' + (this.nextId++),
@@ -208,7 +209,7 @@
       const m = this.match;
       switch (type) {
         case 'signal': {
-          const text = SIGNALS[payload.index];
+          const text = Number.isInteger(payload.index) && SIGNALS[payload.index];
           if (!text) throw new core.GameError('Unknown signal.');
           const last = this.signals[this.signals.length - 1];
           if (last && last.playerId === player.id && now - last.at < 3000) throw new core.GameError('Slow down a little.');

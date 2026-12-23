@@ -408,6 +408,7 @@
             <h1>Every team is a world.</h1>
             <p class="lead">Your crew votes on each crisis together. Between votes you build your planet, harvest what it produces, and choose whether to trade with rival worlds or raid them.</p>
             <form id="home-form" class="home-form" onsubmit="return false">
+              ${message ? `<p class="note warn">${esc(message)}</p>` : ''}
               <div class="name-row">
                 <label class="field">Pilot name
                   <input id="name" maxlength="16" value="${esc(name)}" placeholder="Your name" autocomplete="nickname">
@@ -427,7 +428,6 @@
                 <button type="button" class="btn ghost" data-home="practice">Practice offline with bots</button>
               </div>
               <p id="server-note" class="note"></p>
-              ${message ? `<p class="note warn">${esc(message)}</p>` : ''}
             </form>
           </div>
           <div class="hero-art">${Art.planetScene(demo)}</div>
