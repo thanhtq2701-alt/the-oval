@@ -22,9 +22,9 @@ To play with other people, use the [online version](https://fleet-council.onrend
 
 ## Worth a look
 
-- **Balance is measured.** Bots played 6,000 ten-turn matches in which only one team could upgrade its main building. That team won just 9.2% of them: hoarding beat building. Buildings now count towards the score at the same rate as stored gold, and in the same test that team wins 34.8%, or 52.1% when matches last 14 turns ([docs/PROJECT.md](docs/PROJECT.md) §3, pull request [#40](https://github.com/thanhtq2701-alt/the-oval/pull/40)).
+- **Balance is measured.** Bots played 6,000 ten-turn matches in which only one team could upgrade its main building. That team won just 9.7% of them: hoarding beat building. Buildings now count towards the score at the same rate as stored gold (pull request [#40](https://github.com/thanhtq2701-alt/the-oval/pull/40)), and in the same test that team wins 36.0%. It is still below half because of raids: with raids turned off, it wins 55.1%. The change has a price: the team ahead at half-time now wins 72.7% of two-against-two matches, up from 61.5% ([docs/PROJECT.md](docs/PROJECT.md) §3). To run the test yourself, use `node tools/sim/fleet.js --scenario upgrade`; it takes about a minute.
 - **One rules file, no packages.** The game is plain JavaScript. The browser, the server and the tests all load the same [app/world-core.js](app/world-core.js), so each rule of the team mode is written once.
-- **Rooms survive a restart.** One of the tests in [tests/world-core.test.js](tests/world-core.test.js) stops the server, starts it again, and checks that the room, the accounts and the match are still there.
+- **Rooms survive a restart.** One of the tests in [tests/world-core.test.js](tests/world-core.test.js) stops the server, starts it again, and checks that the room, the match, the accounts and the ranking are still there.
 
 ## How it was built
 
@@ -46,7 +46,7 @@ My team, Auraa (five people), made the first version for the EVE Frontier × Sui
 
 ## Checks
 
-`npm test` runs 88 tests: 41 for the solo story, 47 for Fleet Council and its server (23 December 2026). GitHub runs them on every pull request, together with syntax checks and a short run of both simulators. On Windows, `.\tools\run-checks.cmd` does all of this in one command.
+`npm test` runs 97 tests: 42 for the solo story, 55 for Fleet Council and its server (23 December 2026). GitHub runs them on every pull request, together with syntax checks and a short run of both simulators. On Windows, `.\tools\run-checks.cmd` does all of this in one command.
 
 To measure balance yourself, run `node tools/sim/fleet.js --scenario 4v1 --matches 1000`. Over 10,000 such matches, a crew of four beat a single pilot 51.3% of the time; one run of 1,000 can be a few points off.
 

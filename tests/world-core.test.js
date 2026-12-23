@@ -276,6 +276,44 @@ test('storage is capped at three turns of production', function () {
   assert.equal(mine.storage, core.storageCap('mine', mine.level));
 });
 
+// One turn of the crew of two with a neutral poll and idle stations, so what changes comes from the rule under test.
+function quietTurn(prepare) {
+  const match = twoWorldMatch();
+  core.startTurn(match);
+  neutralPoll(match, 'aurora');
+  idleStations(match);
+  prepare(match.worlds.aurora, match);
+  core.resolveTurn(match);
+  return match.worlds.aurora;
+}
+
+test('output follows Economy, falls when Energy or Morale is low, and rises with Overclock or when behind', function () {
+  // What a level 4 Gold Mine stores in one turn: 40 gold when nothing changes it.
+  const output = (stats, prepare) => quietTurn((world, match) => {
+    world.buildings.mine.level = 4;
+    Object.assign(world.stats, stats);
+    if (prepare) prepare(world, match);
+  }).buildings.mine.storage;
+  assert.deepEqual([0, 50, 100].map(economy => output({ economy })), [20, 40, 60]);
+  assert.deepEqual([25, 24, 0].map(energy => output({ energy })), [40, 20, 0]);
+  assert.equal(output({ morale: 10 }), 30);
+  assert.equal(output({}, world => { world.underdog = true; }), 52);
+  assert.equal(output({}, (world, match) => {
+    match.players.a1.inventory = [{ uid: 'o', type: 'overclock' }];
+    core.playCard(match, 'a1', 'o');
+  }), 60);
+});
+
+test('every turn costs Energy and Morale; the Reactor and the Habitat Ring give some back', function () {
+  const after = level => {
+    const { stats } = quietTurn(world => { world.buildings.reactor.level = world.buildings.habitat.level = level; });
+    return [stats.energy, stats.morale];
+  };
+  // Three ships: 3 Energy and 1 Morale of upkeep. The neutral poll takes 2 Morale.
+  assert.deepEqual(after(0), [50 - 3, 50 - 1 - 2]);
+  assert.deepEqual(after(2), [50 - 3 + 6, 50 - 1 - 2 + 4]);
+});
+
 // A poll option without gold or ore effects, so treasury checks only see construction and upkeep.
 function neutralPoll(match, worldId) {
   match.worlds[worldId].poll = { situationId: 'alien_signal', vetoed: [] };
@@ -302,7 +340,7 @@ test('construction is a crew plan: nothing is spent until the vote ends and it i
   assert.ok(report.notes.some(n => /Crew approved Shipyard Lv1 \(2 yes, 0 no\)/.test(n)));
 });
 
-test('a teammate can veto a build plan; silence does not block it; solo worlds decide alone', function () {
+test('a teammate can veto a build plan; in a crew of two silence does not block it; solo worlds decide alone', function () {
   const match = twoWorldMatch();
   core.startTurn(match);
   neutralPoll(match, 'aurora');
@@ -320,6 +358,20 @@ test('a teammate can veto a build plan; silence does not block it; solo worlds d
   core.proposeBuild(match, 'a1', 'shipyard');
   report = core.resolveTurn(match);
   assert.equal(match.worlds.aurora.buildings.shipyard.level, 1);
+});
+
+test('a plan needs more yes than no, and yes from at least half the crew', function () {
+  const passes = (crew, yes, no) => {
+    const match = crewMatch([crew, 1]);
+    core.startTurn(match);
+    core.proposeBuild(match, 'w0p0', 'shipyard'); // the first yes
+    for (let i = 1; i < yes + no; i++) core.voteBuild(match, 'w0p' + i, i < yes);
+    return core.buildPasses(match, match.worlds.aurora);
+  };
+  // The rest of the crew stays silent: one yes is enough for one or two pilots, three or four need two.
+  assert.deepEqual([1, 2, 3, 4].map(crew => passes(crew, 1, 0)), [true, true, false, false]);
+  assert.deepEqual([3, 4].map(crew => passes(crew, 2, 0)), [true, true]);
+  assert.deepEqual([passes(4, 2, 1), passes(4, 2, 2), passes(3, 1, 2)], [true, false, false]);
 });
 
 test('a raid needs crew support and a winning raid moves loot and protects the loser', function () {
@@ -547,8 +599,9 @@ test('about a third of polls are crises, and smaller crews get a small productio
   assert.ok(crises / polls > 0.28 && crises / polls < 0.42, 'crisis share ' + crises / polls);
   assert.equal(match.worlds.aurora.crewGap, 3);
   assert.equal(match.worlds.nova.crewGap, 0);
-  // Same economy, same storage: the solo world's mine produces 12% more (4% per missing pilot).
+  // Same economy, same level 4 mine: the solo world's produces 6% more (2% per missing pilot).
   idleStations(match);
+  match.worlds.aurora.buildings.mine.level = match.worlds.nova.buildings.mine.level = 4;
   match.worlds.aurora.buildings.mine.storage = 0;
   match.worlds.nova.buildings.mine.storage = 0;
   match.worlds.aurora.stats.economy = match.worlds.nova.stats.economy = 50;
@@ -557,8 +610,8 @@ test('about a third of polls are crises, and smaller crews get a small productio
   match.worlds.aurora.votes = { w0p0: 1 };
   match.worlds.nova.votes = { w1p0: 1, w1p1: 1, w1p2: 1, w1p3: 1 };
   core.resolveTurn(match);
-  assert.equal(match.worlds.nova.buildings.mine.storage, 10);
-  assert.equal(match.worlds.aurora.buildings.mine.storage, Math.round(10 * 1.12));
+  assert.equal(match.worlds.nova.buildings.mine.storage, 40);
+  assert.equal(match.worlds.aurora.buildings.mine.storage, Math.round(40 * 1.06));
 });
 
 test('an exact tie averages the tied options; a clear majority decides alone', function () {
@@ -647,6 +700,117 @@ test('raids pay big spoils, give the loser revenge and the underdog bonus, and r
   assert.equal(repelled.winner, 'nova');
   assert.equal(repelled.bounty, core.DEFENCE_BOUNTY);
   assert.ok(second.worlds.nova.gold > goldBefore);
+});
+
+test('a won raid moves the loot from one world to the other and costs Energy; a repelled one costs a third of the ships', function () {
+  const raid = (attackerShips, defenderShips) => {
+    const match = twoWorldMatch();
+    match.turn = 2; // raids open
+    core.startTurn(match);
+    neutralPoll(match, 'aurora');
+    neutralPoll(match, 'nova');
+    idleStations(match);
+    const { aurora, nova } = match.worlds;
+    aurora.buildings.shipyard.level = nova.buildings.shipyard.level = 1;
+    nova.buildings.shield.level = 2;
+    aurora.ships = attackerShips;
+    Object.assign(nova, { ships: defenderShips, gold: 40, ore: 50 });
+    nova.buildings.mine.storage = 20;
+    core.proposeRaid(match, 'a1', 'nova');
+    const { winner } = core.resolveTurn(match).worlds.aurora.battles[0];
+    return { winner, aurora, nova, exp: ['a1', 'n1'].map(id => match.players[id].exp) };
+  };
+  const won = raid(6, 1);
+  assert.equal(won.winner, 'aurora');
+  // Half the gold, 40% of the ore and half of what the mine stored are gone; the mine then adds this turn's 10.
+  assert.deepEqual([won.nova.gold, won.nova.ore, won.nova.buildings.mine.storage, won.nova.ships], [20, 30, 10 + 10, 0]);
+  // The raiders bring all of it home with 30 gold and 30 ore of spoils, then pay 3 gold for the five ships they have left.
+  assert.deepEqual([won.aurora.gold, won.aurora.ore], [50 + 20 + 10 + 30 - 3, 50 + 20 + 30]);
+  assert.equal(won.aurora.stats.energy, 50 - 10); // the raid; the Reactor makes up for the upkeep
+  assert.deepEqual(won.exp, [5 + 20, 5]); // a vote, and the raid
+
+  const repelled = raid(5, 6);
+  assert.equal(repelled.winner, 'nova');
+  assert.equal(repelled.aurora.ships, 3); // 35% of five ships are lost, rounded up
+  assert.deepEqual(repelled.exp, [5, 5 + 8]);
+});
+
+test('the Navigator, the Shield Array, the Shield Matrix card and being behind strengthen the defence', function () {
+  const match = twoWorldMatch();
+  core.startTurn(match);
+  const { aurora, nova } = match.worlds;
+  const defence = () => core.raidOdds(match, aurora, nova).defence;
+  nova.flags.course = 'attack'; // its Navigator does not help the defence
+  assert.equal(defence(), 40); // 10 for each of the three ships, and 10
+  nova.flags.course = 'defence';
+  assert.equal(defence(), 44); // 10% more
+  nova.flags.course = 'attack';
+  nova.buildings.shield.level = 2;
+  assert.equal(defence(), 30 * 1.4 + 10);
+  nova.buildings.shield.level = 0;
+  nova.underdog = true;
+  assert.equal(defence(), 40 * 1.25);
+  nova.underdog = false;
+  match.players.n1.inventory = [{ uid: 'm', type: 'shield_matrix' }];
+  core.playCard(match, 'n1', 'm');
+  assert.equal(defence(), 40 * 2);
+  core.startTurn(match); // the card and the course are for one turn only
+  assert.equal(defence(), 44); // no course yet: counted as defence
+});
+
+test('Trade Convoy, Rally, Recruit Crew and Sabotage do what their cards say, once', function () {
+  const play = (type, shipyard, target) => {
+    const match = twoWorldMatch();
+    core.startTurn(match);
+    const { aurora, nova } = match.worlds;
+    aurora.buildings.shipyard.level = shipyard;
+    nova.buildings.mine.storage = 20;
+    match.players.a1.inventory = [{ uid: 'c', type }];
+    core.playCard(match, 'a1', 'c', target);
+    assert.deepEqual(match.players.a1.inventory, []);
+    return { gold: aurora.gold, ore: aurora.ore, morale: aurora.stats.morale, ships: aurora.ships, stored: nova.buildings.mine.storage, energy: nova.stats.energy };
+  };
+  const before = { gold: 50, ore: 50, morale: 50, ships: 3, stored: 20, energy: 50 };
+  assert.deepEqual(play('convoy', 0), Object.assign({}, before, { gold: 65, ore: 60 }));
+  assert.deepEqual(play('rally', 0), Object.assign({}, before, { morale: 56 }));
+  assert.deepEqual(play('sabotage', 0, 'nova'), Object.assign({}, before, { stored: 10, energy: 46 }));
+  assert.deepEqual(play('recruit', 1), Object.assign({}, before, { ships: 4 }));
+  assert.throws(() => play('recruit', 0), /Fleet is at its cap/);
+});
+
+test('a crew cannot plan what its world cannot pay for', function () {
+  const match = twoWorldMatch();
+  match.turn = 2; // raids open
+  core.startTurn(match);
+  const { aurora } = match.worlds;
+  aurora.buildings.shipyard.level = 1;
+  Object.assign(aurora, { gold: 7, ore: 7 });
+  assert.throws(() => core.proposeBuild(match, 'a1', 'shield'), /Not enough resources/);
+  assert.throws(() => core.proposeShips(match, 'a1', 1), /Not enough resources/);
+  assert.throws(() => core.proposeAid(match, 'a1', 'nova', 'gold'), /Needs 20 gold/);
+  aurora.stats.energy = 9;
+  assert.throws(() => core.proposeRaid(match, 'a1', 'nova'), /Needs 10 Energy/);
+  aurora.ships = 1;
+  assert.throws(() => core.proposeRaid(match, 'a1', 'nova'), /Needs at least 2 ships/);
+});
+
+test('the world with the most Power wins the match; equal Power shares the win', function () {
+  const finish = (auroraGold, novaGold) => {
+    const match = twoWorldMatch();
+    match.maxTurns = 1;
+    core.startTurn(match);
+    neutralPoll(match, 'aurora');
+    neutralPoll(match, 'nova');
+    idleStations(match);
+    match.worlds.aurora.gold = auroraGold;
+    match.worlds.nova.gold = novaGold;
+    core.resolveTurn(match);
+    return { winners: match.results.winners, exp: ['a1', 'n1'].map(id => match.players[id].exp) };
+  };
+  // Every pilot voted (5 EXP) and finished (10); a win gives 30 more.
+  assert.deepEqual(finish(90, 50), { winners: ['aurora'], exp: [45, 15] });
+  assert.deepEqual(finish(50, 90), { winners: ['nova'], exp: [15, 45] });
+  assert.deepEqual(finish(50, 50), { winners: ['aurora', 'nova'], exp: [45, 45] });
 });
 
 test('the match summary comes from the changes actually applied: turning point, biggest raid, crew records', function () {
@@ -1156,6 +1320,14 @@ test('the server keeps rooms, accounts and the ranking across a restart', async 
   assert.equal(snapshot.lobby.reduce((n, w) => n + w.members.length, 0), 2);
   assert.equal((await first.post('/api/command', { code: host.code, token: host.token, type: 'start' })).ok, true);
   assert.equal((await fetch(first.base + '/server/server.js')).status, 404);
+  // In another room the host plays a match of one turn to its end, which puts them in the ranking.
+  const short = await first.post('/api/create', { name: 'Host', pin: '4321' });
+  for (const type of ['fillBots', 'start']) await first.post('/api/command', { code: short.code, token: short.token, type });
+  const room = first.app.rooms.get(short.code);
+  room.setConnected(short.playerId, 1, Date.now());
+  room.match.maxTurns = 1;
+  room.tick(room.deadline);
+  assert.equal(room.phase, 'ended');
   await first.app.stop(); // what Render's SIGTERM triggers
 
   const second = await startApp(storage);
@@ -1168,6 +1340,8 @@ test('the server keeps rooms, accounts and the ranking across a restart', async 
     assert.equal(view.match.turn, 1);
     assert.equal((await second.post('/api/create', { name: 'host', pin: '1111' })).status, 403);
     assert.equal((await second.post('/api/create', { name: 'host', pin: '4321' })).status, 200);
+    const ranking = await (await fetch(second.base + '/api/leaderboard')).json();
+    assert.deepEqual(ranking.players.map(p => [p.name, p.matches]), [['Host', 1]]);
   } finally {
     await second.app.stop();
   }
