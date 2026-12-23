@@ -226,6 +226,22 @@ test('an economic crisis warns first and only penalises a turn without recovery'
   assert.deepEqual(collapsed.bars, { publicApproval: 20, internationalTension: 30, economicState: 50, stateAuthority: 30, partyLoyalty: 50 });
 });
 
+test('an Approval Crisis warns first, then costs Economy, Loyalty and State Control; State Control under 30 drains Loyalty', function () {
+  const state = core.createInitialState(() => 0.5);
+  state.bars.publicApproval = 0;
+  const notices = [];
+  core.checkFailSafes(state, notices);
+  assert.ok(notices[0].includes('Approval is collapsing'));
+  assert.equal(state.bars.publicApproval, 0);
+  core.checkFailSafes(state, notices);
+  assert.deepEqual(state.bars, { publicApproval: 50, internationalTension: 30, economicState: 45, stateAuthority: 30, partyLoyalty: 40 });
+
+  const weak = core.createInitialState(() => 0.5);
+  weak.bars.stateAuthority = 29;
+  core.checkFailSafes(weak, []);
+  assert.equal(weak.bars.partyLoyalty, 59);
+});
+
 test('the Energy Core is checked before the passive +1: empty means The Lazarus Protocol', function () {
   const empty = core.createInitialState(() => 0.5);
   empty.energy = 0;
