@@ -4,12 +4,7 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 
 ## Sắp có
 
-- **Chơi đơn:** cảnh báo khủng hoảng đứng ngay trên tình huống và ở lại hết lượt. Trước đây nó che các lựa chọn trên điện thoại rồi biến mất sau 6 giây. (#56)
-- **Chơi đơn:** gợi ý ván đầu không còn che các lựa chọn, trên máy tính lẫn điện thoại. (#56)
-- **Chơi đơn:** dòng nhắc khi một chỉ số quá cao hoặc quá thấp được viết lại cho dễ hiểu và chỉ hiện ở lượt nó có tác dụng. (#56)
-- **Chơi đơn:** kết quả mỗi lượt và màn kết thúc chỉ hiện số nguyên, không còn số lẻ như 96.5. (#56)
-- **Chơi đơn:** hộp Cài đặt đóng được bằng phím Escape, và chơi bằng bàn phím không phải tìm lại chỗ khi đổi màn hình. Ctrl+F lại là tìm kiếm của trình duyệt, không còn mở ô nhập mã. (#56)
-- **Chơi đơn:** mã mở khóa Kho lưu trữ nay mở thật mọi hồ sơ, đúng như thông báo của nó. (#56)
+- **Fleet Council:** server không còn dừng vì một lệnh sai. Nếu một phòng gặp lỗi thì chỉ phòng đó đóng lại, và người trong phòng thấy ngay lý do trên màn hình chính; các phòng khác chơi tiếp. (#57)
 
 ## 22/12/2026
 
@@ -21,6 +16,12 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 - **Fleet Council:** trên điện thoại, trận đấu mở ra từ đầu trang; bỏ phiếu xong, trang đưa bạn tới đầu bản báo cáo rồi tới đầu cuộc bỏ phiếu mới. (#55)
 - **Fleet Council:** chữ mờ và chữ nhỏ dễ đọc hơn. Chơi bằng bàn phím thì nút đang chọn được giữ nguyên, không phải tìm lại từ đầu trang. (#55)
 - **Fleet Council:** ô đặt đóng tàu ghi đúng phí duy trì: mỗi lượt 1 vàng cho mỗi 2 tàu. Trước đây ô này ghi nhầm 1 vàng cho mỗi tàu; luật chơi không đổi. (#55)
+- **Chơi đơn:** cảnh báo khủng hoảng đứng ngay trên tình huống và ở lại hết lượt. Trước đây nó che các lựa chọn trên điện thoại rồi biến mất sau 6 giây. (#56)
+- **Chơi đơn:** gợi ý ván đầu không còn che các lựa chọn, trên máy tính lẫn điện thoại. (#56)
+- **Chơi đơn:** dòng nhắc khi một chỉ số quá cao hoặc quá thấp được viết lại cho dễ hiểu và chỉ hiện ở lượt nó có tác dụng. (#56)
+- **Chơi đơn:** kết quả mỗi lượt và màn kết thúc chỉ hiện số nguyên, không còn số lẻ như 96.5. (#56)
+- **Chơi đơn:** hộp Cài đặt đóng được bằng phím Escape, và chơi bằng bàn phím không phải tìm lại chỗ khi đổi màn hình. Ctrl+F lại là tìm kiếm của trình duyệt, không còn mở ô nhập mã. (#56)
+- **Chơi đơn:** mã mở khóa Kho lưu trữ nay mở thật mọi hồ sơ, đúng như thông báo của nó. (#56)
 - **Cả hai chế độ:** thêm một bản chơi trên GitHub Pages, https://thanhtq2701-alt.github.io/the-oval/, mở được ngay vì không phải chờ server thức dậy. Bản này có chơi đơn và luyện tập Fleet Council với bot; phòng online, bảng xếp hạng và góp ý vẫn ở trang chính. Mục "Game lưu những gì" ghi thêm GitHub và Google Fonts. (#51)
 - **Cả hai chế độ:** link có thể mở sẵn một ngôn ngữ: thêm `?lang=en` (tiếng Anh) hoặc `?lang=vi` (tiếng Việt) vào cuối địa chỉ. Các nút đổi ngôn ngữ vẫn dùng như cũ. (#49)
 - **Chơi đơn:** nút Chia sẻ lên X kể đúng ván bạn vừa chơi: số lượt, kết thúc, mức Ủng hộ và Kinh tế, bằng ngôn ngữ bạn đang dùng, kèm link game. (#52)

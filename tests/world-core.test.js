@@ -1011,6 +1011,38 @@ test('snapshots hide rival polls, raid plans and inventories', function () {
   assert.ok(view.me.inventory.length === 1);
 });
 
+test('a command can only name a world of this match; a name that every object has is not one', function () {
+  let now = 0;
+  const room = new Room({ code: 'NAME', seed: 5, now });
+  const ada = room.join('Ada', now);
+  room.setConnected(ada.id, 1, now);
+  const refusal = (type, payload) => room.command(ada.id, type, payload, now).error;
+  const names = ['__proto__', 'constructor', 'toString', ['__proto__'], 'nowhere', 7];
+  const everyObjectHas = Object.getOwnPropertyNames(Object.prototype).join();
+  assert.equal(refusal('settings', { worldCount: 3 }), undefined);
+  names.forEach(worldId => assert.equal(refusal('addBot', { worldId }), 'Unknown world.', String(worldId)));
+  ['fillBots', 'start'].forEach(type => assert.equal(refusal(type), undefined));
+  assert.throws(() => core.addPlayer(room.match, { id: 'p99', name: 'Cy', worldId: 'constructor' }), /Unknown world/);
+
+  while (room.match.turn < 3) {
+    names.forEach(targetId => {
+      room.match.players[ada.id].inventory = [{ uid: 'c1', type: 'sabotage' }];
+      assert.equal(refusal('proposeAid', { targetId, resource: 'gold' }), 'Choose another world.', String(targetId));
+      assert.equal(refusal('proposeTreaty', { targetId }), 'Choose another world.', String(targetId));
+      assert.equal(refusal('proposeRaid', { targetId }), 'Choose a rival world.', String(targetId));
+      assert.equal(refusal('playCard', { uid: 'c1', target: targetId }), 'Choose a rival world.', String(targetId));
+    });
+    for (const phase of ['report', 'vote']) {
+      room.tick(now = room.deadline);
+      assert.equal(room.phase, phase);
+    }
+  }
+  assert.equal(Object.getOwnPropertyNames(Object.prototype).join(), everyObjectHas);
+
+  ['constructor', 'length', '__proto__', -1, 0.5].forEach(index => assert.equal(refusal('signal', { index }), 'Unknown signal.', String(index)));
+  assert.equal(refusal('signal', { index: 0 }), undefined);
+});
+
 test('file storage round-trips JSON values and treats missing keys as empty', async function () {
   const storage = tempStorage();
   assert.equal(await storage.get('rooms'), null);
@@ -1195,6 +1227,35 @@ test('a JSON body that is not an object is a bad request, not a server error', a
   }
 });
 
+test('an error in one room closes that room only; the server and the other rooms go on', async function () {
+  const storage = tempStorage();
+  const { app, base, post } = await startApp(storage);
+  const broken = await post('/api/create', { name: 'Ada' });
+  const other = await post('/api/create', { name: 'Bo' });
+  const seats = [broken, await post('/api/join', { code: broken.code, name: 'Cy' })];
+  let connection = null; // of the second page
+  app.server.on('request', ({ url, socket }) => { if (url.includes(seats[1].token)) connection = socket; });
+  let watching = 0;
+  let ended = 0;
+  seats.forEach(({ token }) => http.get(`${base}/api/events?code=${broken.code}&token=${token}`, res => {
+    watching++;
+    res.resume().on('end', () => { ended++; });
+  }));
+  await until('both pages watch the room', () => watching === 2);
+  // The second page's connection is stuck, as on a phone that has gone to sleep: what is sent to it waits.
+  const waiting = [];
+  connection.write = (...sent) => { waiting.push(sent); return false; };
+  app.rooms.get(broken.code).tick = () => { throw new Error('a rule broke'); };
+  await until('one page hears that the room is gone', () => ended === 1);
+  delete connection.write;
+  waiting.forEach(sent => connection.write(...sent));
+  await until('the other hears it when its connection is back', () => ended === 2);
+  assert.equal((await post('/api/join', { code: broken.code, token: broken.token })).status, 404);
+  assert.equal((await post('/api/command', { code: other.code, token: other.token, type: 'addBot' })).status, 200);
+  await app.stop();
+  assert.deepEqual(await storage.get('rooms'), [other.code]);
+});
+
 test('a malformed address gets an answer, never stops the server and never leaves the public folders', async function () {
   const { app, base } = await startApp(tempStorage());
   // fetch() tidies an address before sending it; http.request sends it as written.
@@ -1259,6 +1320,7 @@ test('a reload or a server restart keeps the seat in an online room; only a room
     page.endStream();
     page.runTimers();
     await until('the page goes home', () => page.html().includes('The room is no longer available.'));
+    assert.ok(page.html().indexOf('The room is no longer available.') < page.html().indexOf('id="name"'), 'and says why where a phone shows it');
     assert.equal(page.session['fc.session'], undefined);
   } finally {
     await app.stop();

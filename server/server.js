@@ -232,8 +232,17 @@ function createApp(options) {
   function tickRooms() {
     const now = Date.now();
     rooms.forEach((room, code) => {
-      room.tick(now);
       const viewers = streams.get(code);
+      try {
+        room.tick(now);
+      } catch (error) {
+        // Thrown in a timer, it would end the process and every room with it: only this room closes.
+        log(error.stack || String(error));
+        rooms.delete(code);
+        streams.delete(code);
+        if (viewers) viewers.forEach(client => client.res.end());
+        return;
+      }
       if (now - room.lastActivity > ROOM_IDLE_MS && (!viewers || viewers.size === 0)) rooms.delete(code);
     });
   }

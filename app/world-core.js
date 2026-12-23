@@ -217,7 +217,7 @@
 
   // Pilots who join a running match bring one card.
   function addPlayer(match, info, starterCard) {
-    if (!match.worlds[info.worldId]) fail('Unknown world.');
+    if (!worldById(match, info.worldId)) fail('Unknown world.');
     const player = createPlayer(info);
     player.station = freeStation(match, info.worldId);
     match.players[player.id] = player;
@@ -266,6 +266,12 @@
     const player = match.players[playerId];
     if (!player) fail('You are not part of this match.');
     return player;
+  }
+
+  // A world named in a command: only the worlds of this match count. A plain lookup would also find what
+  // every object has ("__proto__", "constructor"), and the turn would break on it.
+  function worldById(match, id) {
+    return match.worldOrder.includes(id) ? match.worlds[id] : undefined;
   }
 
   // ── Polls ────────────────────────────────────────────────────────────────
@@ -598,7 +604,7 @@
   function proposeAid(match, playerId, targetId, resource) {
     const player = getPlayer(match, playerId);
     const world = match.worlds[player.worldId];
-    const target = match.worlds[targetId];
+    const target = worldById(match, targetId);
     const reason = aidLockReason(world, target, resource);
     if (reason) fail(reason + '.');
     world.aidPlan = { targetId, resource, amount: AID_AMOUNT, by: player.id, votes: { [player.id]: true } };
@@ -656,7 +662,7 @@
   function proposeTreaty(match, playerId, targetId) {
     const player = getPlayer(match, playerId);
     const world = match.worlds[player.worldId];
-    const target = match.worlds[targetId];
+    const target = worldById(match, targetId);
     const reason = treatyLockReason(match, world, target);
     if (reason) fail(reason + '.');
     world.treatyPlan = { targetId, answer: false, by: player.id, votes: { [player.id]: true } };
@@ -731,7 +737,7 @@
       if (world.ships >= fleetCap(world)) fail('Fleet is at its cap.');
       applyEffects(world, { ships: 1 });
     } else if (card.type === 'sabotage') {
-      const rival = match.worlds[target];
+      const rival = worldById(match, target);
       if (!rival || rival === world) fail('Choose a rival world.');
       Object.values(rival.buildings).forEach(b => { b.storage = Math.floor(b.storage / 2); });
       addStat(rival, 'energy', -4);
@@ -875,7 +881,7 @@
   function proposeRaid(match, playerId, targetId) {
     const player = getPlayer(match, playerId);
     const world = match.worlds[player.worldId];
-    const reason = raidLockReason(match, world, match.worlds[targetId]);
+    const reason = raidLockReason(match, world, worldById(match, targetId));
     if (reason) fail(reason);
     world.raid = { targetId, by: player.id, votes: { [player.id]: true } };
     log(match, `${player.name} proposed a raid on ${match.worlds[targetId].name}.`, world.id);
