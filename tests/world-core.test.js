@@ -1363,6 +1363,44 @@ test('PIN accounts protect a pilot name, lock after repeated wrong PINs and rank
   }
 });
 
+test('a pilot can be called Constructor or __proto__, with or without a PIN, also after a restart', async function () {
+  const storage = tempStorage();
+  const names = ['Constructor', '__proto__'];
+  for (const name of names) { // the second name arrives on a server that has loaded the first
+    const first = await startApp(storage);
+    try {
+      assert.equal((await first.post('/api/create', { name })).status, 200, name);
+      const pilot = await first.post('/api/create', { name, pin: '4321' });
+      assert.equal(pilot.status, 200, name);
+      assert.equal(pilot.registered, true);
+      assert.equal((await first.post('/api/create', { name })).error, `"${name}" is protected by a PIN. Enter its PIN to use this name.`);
+
+      // A match of one turn puts the pilot in the ranking.
+      for (const type of ['fillBots', 'start']) await first.post('/api/command', { code: pilot.code, token: pilot.token, type });
+      const room = first.app.rooms.get(pilot.code);
+      room.setConnected(pilot.playerId, 1, Date.now());
+      room.match.maxTurns = 1;
+      room.tick(room.deadline);
+      assert.equal(room.phase, 'ended');
+    } finally {
+      await first.app.stop();
+    }
+  }
+
+  const second = await startApp(storage);
+  try {
+    for (const name of names) {
+      assert.equal((await second.post('/api/create', { name })).status, 403, name);
+      assert.equal((await second.post('/api/create', { name, pin: '1111' })).error, 'Wrong PIN for this pilot name.');
+      assert.equal((await second.post('/api/create', { name, pin: '4321' })).registered, true, name);
+    }
+    const ranking = await (await fetch(second.base + '/api/leaderboard')).json();
+    assert.deepEqual(ranking.players.map(p => [p.name, p.matches]).sort(), [['Constructor', 1], ['__proto__', 1]]);
+  } finally {
+    await second.app.stop();
+  }
+});
+
 test('the server keeps rooms, accounts and the ranking across a restart', async function () {
   const storage = tempStorage();
   const first = await startApp(storage);

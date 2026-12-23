@@ -2,6 +2,10 @@
 
 Những thay đổi người chơi thấy được trong The Oval, mới nhất ở trên. Số trong ngoặc là số PR trên GitHub. Thay đổi kỹ thuật và lịch sử trước 15/11/2026: `docs/PROJECT.md`, mục 4.
 
+## Sắp có
+
+- **Fleet Council:** chơi online được với những tên như "Constructor". Trước đây server báo nhầm tên này đã có mã PIN bảo vệ, và nhập mã PIN thì báo lỗi. (#64)
+
 ## 23/12/2026
 
 - **Fleet Council:** bầu xong, ngay dưới phiếu của bạn có đồng hồ và những việc bạn còn quyết định được trong lượt: trạm của bạn và các kế hoạch của đội đang chờ phiếu. Trước đây trang trông như đứng yên cho tới khi hết giờ. (#62)

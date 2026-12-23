@@ -255,8 +255,9 @@ function createApp(options) {
 
   async function load() {
     const now = Date.now();
-    leaderboard = (await storage.get('leaderboard')) || {};
-    accounts = (await storage.get('accounts')) || {};
+    // Looked up by pilot name, so without the keys every object has: "Constructor" is a name too.
+    leaderboard = Object.assign(Object.create(null), await storage.get('leaderboard'));
+    accounts = Object.assign(Object.create(null), await storage.get('accounts'));
     stats = (await storage.get('stats')) || {};
     feedback = (await storage.get('feedback')) || [];
     const codes = (await storage.get('rooms')) || [];
