@@ -147,6 +147,7 @@ Cập nhật lần cuối: 23/12/2026. Bản tiếng Anh cho người ngoài d�
 | #65 | Giới hạn theo địa chỉ mạng: tạo 20 phòng mỗi giờ, thử vào phòng 60 lần mỗi 10 phút, sai PIN 5 lần cho một tên hoặc 20 lần cho mọi tên mỗi 10 phút; sai PIN từ nơi khác không còn khóa chủ tên; góp ý không lách được giới hạn bằng địa chỉ bịa (+1 test) |
 | #66 | Server gửi kèm header bảo mật ở mọi câu trả lời: `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'self'` (trang khác không nhúng được game trong khung); chưa có chính sách script vì `index.html` còn 16 đoạn xử lý viết trong HTML (+1 test) |
 | #67 | Fleet Council: hiện lại thông báo khi đề xuất đặt tàu, viện trợ và hiệp ước (trước đó không bao giờ hiện); xếp hạng luyện tập giữ được tên như "Constructor"; dòng phí nuôi tàu ghi rõ là làm tròn lên (+2 test) |
+| #68 | Tài liệu `docs/BALANCE.md` (tiếng Anh): đội bốn người có lợi thế trước một người không; cách đo, số trận thắng, thua, hòa của 10.000 trận, khoảng tin cậy 95% (50,4% đến 52,3%) và nhận xét |
 
 ## 5. Lỗi trong tài liệu cũ — đối chiếu
 
