@@ -129,6 +129,7 @@ The server is one Node.js process without packages. On [Render](https://render.c
 
 - **Web Service** (online rooms): Language `Node`, Build Command `npm install`, Start Command `npm start`, Health Check Path `/healthz`. Render provides `PORT`. The free plan sleeps after 15 minutes without visitors and takes about a minute to wake up.
 - **Storage:** set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (a free Upstash Redis database, REST API section) so rooms, accounts and the ranking survive restarts and deploys. Without them the server writes JSON files to `var/` (or `DATA_DIR`), which a free Render instance loses whenever it restarts. Changed rooms are saved every 15 seconds and on shutdown.
+- **Headers:** the server adds `nosniff`, a referrer policy, a permissions policy and `frame-ancestors 'self'` to every answer, so other sites cannot show the game in a frame. A static host sends its own headers instead.
 - **Without a server:** GitHub Pages, or any static host, can publish the repository root as it is. The solo story and Fleet Council practice work there; online rooms link to the server.
 
 On your own computer, `npm start` runs everything on port 8080 (`.\tools\start-online.cmd 9000` for another port on Windows). `.\tools\start-local.cmd` serves only the static pages on port 8000 and needs Python.

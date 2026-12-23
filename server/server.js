@@ -47,6 +47,14 @@ const TYPES = {
   '.png': 'image/png',
   '.ico': 'image/x-icon'
 };
+// Sent with every answer. Other sites cannot show the game in a frame, and a link out of the game does not pass on
+// the address of the page, which holds the room code. index.html has inline handlers, so there is no script policy yet.
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'Content-Security-Policy': "frame-ancestors 'self'"
+};
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -523,6 +531,7 @@ function createApp(options) {
   }
 
   const server = http.createServer((req, res) => {
+    Object.entries(SECURITY_HEADERS).forEach(([name, value]) => res.setHeader(name, value));
     const address = parseAddress(req.url);
     if (!address) {
       res.writeHead(400);

@@ -1605,6 +1605,30 @@ test('a malformed address gets an answer, never stops the server and never leave
   }
 });
 
+test('every answer of the server carries the security headers', async function () {
+  const { app, base, post } = await startApp(tempStorage());
+  try {
+    const host = await post('/api/create', { name: 'Ada' });
+    const answers = [
+      ['/', 'GET', 200], ['/world.html', 'GET', 200], ['/app/world-core.js', 'GET', 200], ['/web/world.css', 'GET', 200], ['/healthz', 'GET', 200],
+      ['/api/leaderboard', 'GET', 200], [`/api/events?code=${host.code}&token=${host.token}`, 'GET', 200],
+      ['/%', 'GET', 400], ['/nothing', 'GET', 404], ['/app/nothing.js', 'GET', 404], ['/api/nothing', 'GET', 405], ['/', 'POST', 405]
+    ];
+    for (const [route, method, status] of answers) {
+      const response = await fetch(base + route, { method });
+      const what = `${method} ${route}`;
+      assert.equal(response.status, status, what);
+      assert.equal(response.headers.get('x-content-type-options'), 'nosniff', what);
+      assert.equal(response.headers.get('referrer-policy'), 'same-origin', what);
+      assert.equal(response.headers.get('permissions-policy'), 'camera=(), microphone=(), geolocation=(), payment=()', what);
+      assert.equal(response.headers.get('content-security-policy'), "frame-ancestors 'self'", what);
+      await response.body.cancel();
+    }
+  } finally {
+    await app.stop();
+  }
+});
+
 test('a reload or a server restart keeps the seat in an online room; only a room that is gone leads home', async function () {
   const { app, base, post } = await startApp(tempStorage());
   try {
