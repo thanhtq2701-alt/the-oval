@@ -51,7 +51,7 @@ Những thay đổi người chơi thấy được trong The Oval, mới nhất 
 ## 14/12/2026
 
 - **Fleet Council:** công trình lên được cấp 4. Trận 14 lượt giờ vẫn còn mục tiêu để xây ở cuối trận. (#40)
-- **Fleet Council:** Sức mạnh tính công trình theo số vàng và quặng đã bỏ ra. Trước đây giữ tài nguyên trong kho lợi hơn nâng cấp; giờ xây không còn bị thiệt. (#40)
+- **Fleet Council:** Sức mạnh tính công trình theo số vàng và quặng đã bỏ ra. Trước đây giữ tài nguyên trong kho lợi hơn nâng cấp; giờ nâng cấp không còn làm giảm Sức mạnh. (#40)
 - **Fleet Council:** thêm hai gợi ý cho người mới: cách dùng trạm của mình và việc cần làm khi một thế giới khác mời ký hiệp ước. Các gợi ý được giãn ra ba lượt đầu để không dồn một lúc. (#39)
 - **Fleet Council:** hiệp ước thương mại giữa hai thế giới, trong trận có từ ba thế giới. Đội bạn bỏ phiếu gửi lời mời, lượt sau đội kia bỏ phiếu trả lời. Ký xong, mỗi bên nhận thêm vàng và quặng trong 3 lượt và không đột kích nhau. (#38)
 - **Fleet Council:** thêm 8 tình huống, trong đó có 5 khủng hoảng: bến tàu đóng băng, vị khách im lặng, mật mã bị đánh cắp... Trận 4 thế giới ít gặp lại tình huống cũ hơn hẳn. (#37)

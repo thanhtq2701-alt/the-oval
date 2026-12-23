@@ -1,6 +1,6 @@
 # The Oval: rules and files
 
-How the two modes work, how to put the server online, and what each file does. The numbers were checked against the code on 22 December 2026; if they ever differ, the code is right. Decisions, measurements and history are in [PROJECT.md](PROJECT.md) (in Vietnamese).
+How the two modes work, how to put the server online, and what each file does. The numbers were checked against the code on 23 December 2026; if they ever differ, the code is right. Decisions, measurements and history are in [PROJECT.md](PROJECT.md) (in Vietnamese).
 
 [Solo story](#solo-story) · [Fleet Council](#fleet-council) · [Putting the server online](#putting-the-server-online) · [Files](#files)
 
@@ -19,9 +19,9 @@ You are the Commander of a space station. A run lasts 20, 30 or 40 turns. Each t
 
 - **Situations.** There are 110: 22 each on the environment, the economy, war, civil rights and scandal.
 - **Shorter runs count more.** Choices move the bars 1.7 times as far in a 20-turn run and 1.25 times in a 30-turn run, so the story arcs still have time to start.
-- **Story arcs.** Convergence Route, The Scandal, The Revolution and The Permanent Record take over when the bars reach certain values. A run meets at most three of them.
+- **Story arcs.** Convergence Route, The Scandal and The Revolution can take over when the bars reach certain values. The Permanent Record opens on the last turn. A run meets at most three of the four.
 - **Warnings.** Low Approval or a failing economy brings one warning. If the next turn does not fix it, that bar goes back to 50 and the other bars pay for it.
-- **Party Loyalty** at 20 or below can lock two of the four options.
+- **Party Loyalty** below 20 can lock two of the four options.
 - **Hidden traits.** Empathy, Integrity, Courage and Ideology build the Moral Profile on the end screen.
 - **Saving.** The run is kept in your browser, so you can close the page and continue later.
 
@@ -33,7 +33,7 @@ A run can end early in five ways:
 - You resign or are removed during The Revolution.
 - Convergence Route reaches its last act.
 
-Every run closes with one of 14 endings. They are checked in a fixed order and the first one that fits wins. The Archives light up the endings you have reached, and each of them is also a title you can wear in Fleet Council.
+Every run closes with one of 14 endings. They are checked in a fixed order and the first one that fits wins; after Convergence Route, its last choice decides instead. The Archives light up the endings you have reached, and each of them is also a title you can wear in Fleet Council.
 
 ## Fleet Council
 
@@ -41,13 +41,13 @@ Every team is a world with 1 to 4 pilots, and a room holds 2 to 4 worlds. A matc
 
 ### Council votes
 
-- Each turn every world gets one situation with three or four options. Every pilot has one vote. Voting lasts 30, 45 or 75 seconds (45 by default) and the report after it 12 seconds.
+- Each turn every world gets one situation with three or four options. Every pilot has one vote. Voting lasts at most 30, 45 or 75 seconds (45 by default) and ends sooner once everyone has voted on the card and the crew plans and used their station. The report after it lasts 12 seconds, or until everyone presses Ready.
 - The option with the most votes wins. An exact tie takes the **average** of the tied options. With no votes at all, the option marked Default is used.
 - There are 45 situations. In 30 of them every option has a gain and a cost, and all options are worth about the same. The other 15 are crises, drawn about a third of the time: every option costs more than it gives, and the crew picks the least bad.
 
 ### Crew plans
 
-Anything that spends the world's resources or fleet is a plan the crew votes on: construction, ship orders (1 to 3 ships at 8 gold and 8 ore each), aid, raids and trade treaties. There is one plan of each kind per turn. It passes when the vote ends with more yes than no and at least half the crew saying yes.
+Anything that spends the world's resources or fleet is a plan the crew votes on: construction, ship orders (1 to 3 ships at 8 gold and 8 ore each, with a Shipyard), aid, raids and trade treaties. There is one plan of each kind per turn. It passes when the vote ends with more yes than no and at least half the crew saying yes.
 
 ### Buildings
 
@@ -65,7 +65,7 @@ The first four start at level 1, the others at level 0. The highest level is 4, 
 
 - **Output** depends on Economy: 50% at 0, 100% at 50, 150% at 100. It halves when Energy is below 25, stops at 0 Energy, and drops by a quarter when Morale is below 20.
 - **Storage** holds three turns of basic output. The rest is lost until someone harvests.
-- **Upkeep** every turn: 1 Morale, 2 Energy plus 1 for every 3 ships, and 1 gold for every 2 ships.
+- **Upkeep** every turn: 1 Morale, 2 Energy plus 1 for every 3 ships, and 1 gold for every 2 ships, rounded up.
 - **How far it goes:** in 10-turn matches between bots, the Command Core usually ends at level 2 or 3.
 - **The planet on the screen** is drawn from its state: buildings, ships in orbit, shields, blackouts, and smoke after a lost raid.
 
@@ -82,7 +82,7 @@ Every pilot holds one of four stations and can use it once per turn. Stations no
 
 ### Harvest and special cards
 
-Harvesting moves a building's storage to the treasury. It gives the pilot experience (EXP) and a 25% chance of a special card. A pilot holds at most five cards.
+Harvesting moves a building's storage to the treasury. It gives the pilot experience (EXP) and a 25% chance of a special card. A pilot holds at most five cards; in a smaller crew the limit grows with the plays per turn, up to 20 for a pilot alone against four.
 
 - **Overclock:** 50% more production this turn.
 - **Shield Matrix:** double defence this turn.
@@ -98,7 +98,7 @@ Every world starts with as many cards as the largest crew has pilots and can pla
 
 - **Raids** open on turn 2, need 2 ships and cost 10 Energy. Attack grows with ships and Energy; defence grows with ships, Security and the Shield Array. Both sides get a random swing of up to 15%, and the crew sees the expected numbers before it votes.
 - **A won raid** takes half of the rival's gold, 40% of its ore and half of its unharvested storage, plus 30 gold and 30 ore of spoils. The raided world is protected on the next turn.
-- **A repelled raid** pays the defender 15 gold and costs the attacker about a third of its ships.
+- **A repelled raid** pays the defender 15 gold and costs the attacker 35% of its ships, rounded up: two of four, three of seven.
 - **Aid** sends 20 gold or ore and arrives as 30. The giver gains 4 Morale and 2 Economy, and the receiver cannot raid the giver for 2 turns.
 - **Trade treaties** need three or four worlds. One crew votes to offer, the other votes on the answer next turn. Each side then gets 5 gold and 5 ore a turn for 3 turns, and neither can raid the other.
 
